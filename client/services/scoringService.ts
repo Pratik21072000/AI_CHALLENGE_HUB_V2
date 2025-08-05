@@ -1,7 +1,6 @@
 interface ScoringConfig {
   challengeBasePoints: number;
   missedDeadlinePenalty: number;
-  reworkPenalty: number;
 }
 
 export interface SubmissionScore {
