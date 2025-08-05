@@ -178,24 +178,7 @@ export default function ScoringConfig() {
                 </p>
               </div>
 
-              {/* Rework Penalty */}
-              <div className="space-y-2">
-                <Label htmlFor="reworkPenalty" className="text-sm font-medium">
-                  Rework Penalty
-                </Label>
-                <Input
-                  id="reworkPenalty"
-                  type="number"
-                  min="0"
-                  placeholder="100"
-                  value={config.reworkPenalty}
-                  onChange={(e) => handleInputChange('reworkPenalty', e.target.value)}
-                  className="max-w-xs"
-                />
-                <p className="text-sm text-gray-600">
-                  Points deducted for rework submissions
-                </p>
-              </div>
+
 
 
 
