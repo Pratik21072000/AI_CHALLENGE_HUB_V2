@@ -44,10 +44,6 @@ export default function QuickStateFix() {
   };
 
   const emergencyReset = async () => {
-    if (!confirm('This will reset ALL your challenge data. Are you sure?')) {
-      return;
-    }
-    
     try {
       const { emergencyStateReset } = await import('@/utils/debugAndFixState');
       emergencyStateReset(user.username);
