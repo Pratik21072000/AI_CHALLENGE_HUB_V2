@@ -248,40 +248,49 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
 
       // Process supporting documents with actual file storage
       const timestamp = Date.now();
-      const supportingDocs = await Promise.all(
-        formData.supportingDocs.map(async (file, index) => {
-          const fileId = `${user.username}-${challengeId}-${timestamp}-${index}`;
+      const supportingDocs = [];
 
-          // Store actual file content in localStorage for demo purposes
-          try {
-            const base64Content = await fileToBase64(file);
-            const fileData = {
-              id: fileId,
-              content: base64Content,
-              fileName: file.name,
-              fileSize: file.size,
-              mimeType: file.type
-            };
+      for (let index = 0; index < formData.supportingDocs.length; index++) {
+        const file = formData.supportingDocs[index];
+        const fileId = `${user.username}-${challengeId}-${timestamp}-${index}`;
 
-            // Store in localStorage with unique key
-            localStorage.setItem(`challengeHub_file_${fileId}`, JSON.stringify(fileData));
-            console.log('✅ Stored file:', file.name, 'Size:', file.size, 'bytes');
+        try {
+          const base64Content = await fileToBase64(file);
+          const fileData = {
+            id: fileId,
+            content: base64Content,
+            fileName: file.name,
+            fileSize: file.size,
+            mimeType: file.type
+          };
 
-            return {
-              fileUrl: fileId, // Use file ID as identifier for retrieval
+          // Store in localStorage with quota safety
+          const success = safeLocalStorageSet(`challengeHub_file_${fileId}`, JSON.stringify(fileData));
+          if (success) {
+            console.log('✅ Stored supporting file:', file.name, 'Size:', file.size, 'bytes');
+            supportingDocs.push({
+              fileUrl: fileId,
               fileName: file.name,
               fileSize: file.size
-            };
-          } catch (error) {
-            console.error('Failed to store file:', file.name, error);
-            return {
+            });
+          } else {
+            console.error('❌ Failed to store supporting file due to storage quota:', file.name);
+            // Add error file entry but continue with others
+            supportingDocs.push({
               fileUrl: `error-${fileId}`,
-              fileName: file.name,
+              fileName: `⚠️ ${file.name} (Storage Full)`,
               fileSize: file.size
-            };
+            });
           }
-        })
-      );
+        } catch (error) {
+          console.error('Failed to store supporting file:', file.name, error);
+          supportingDocs.push({
+            fileUrl: `error-${fileId}`,
+            fileName: `❌ ${file.name} (Error: ${error instanceof Error ? error.message : 'Unknown'})`,
+            fileSize: file.size
+          });
+        }
+      }
 
       // Create the frontend submission object using the backend ID
       const newSubmission: ChallengeSubmission = {
