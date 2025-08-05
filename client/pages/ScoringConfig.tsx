@@ -221,7 +221,7 @@ export default function ScoringConfig() {
                   ) : (
                     <Save className="w-4 h-4" />
                   )}
-                  {isSaving ? 'Saving...' : '✅ Save Configuration'}
+                  {isSaving ? 'Saving...' : 'Save Configuration'}
                 </Button>
               </div>
             </>
