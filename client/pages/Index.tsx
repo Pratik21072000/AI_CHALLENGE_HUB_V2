@@ -717,16 +717,52 @@ export default function Index() {
         {user && !canUserAcceptAnyChallenge(user.username) && (
           <div className="space-y-4 mb-6">
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="flex items-center">
-                <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
-                <div>
-                  <p className="role-header text-blue-800 font-medium">
-                    You have an active challenge in progress
-                  </p>
-                  <p className="role-description text-blue-700 mt-1">
-                    Complete your current challenge ({getUserActiveChallengeName(user.username)}) to accept another one.
-                  </p>
+              <div className="flex items-center justify-between">
+                <div className="flex items-center">
+                  <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
+                  <div>
+                    <p className="role-header text-blue-800 font-medium">
+                      You have an active challenge in progress
+                    </p>
+                    <p className="role-description text-blue-700 mt-1">
+                      Complete your current challenge ({getUserActiveChallengeName(user.username)}) to accept another one.
+                    </p>
+                  </div>
                 </div>
+
+                {/* Quick Fix Button */}
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    if (user?.username) {
+                      console.log('🔧 Diagnosing and fixing acceptance state...');
+                      const diagnosis = diagnoseAcceptanceIssue(user.username);
+                      console.log('📊 Diagnosis:', diagnosis);
+
+                      if (diagnosis.issues.length > 0) {
+                        const result = fixAcceptanceState(user.username);
+                        toast({
+                          title: result.success ? "✅ Issue Fixed" : "⚠️ Partial Fix",
+                          description: result.message,
+                          duration: 5000
+                        });
+
+                        if (result.success) {
+                          setTimeout(() => window.location.reload(), 2000);
+                        }
+                      } else {
+                        toast({
+                          title: "ℹ️ No Issues Found",
+                          description: "Your challenge acceptance state looks correct. The active challenge may be legitimate.",
+                        });
+                      }
+                    }
+                  }}
+                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                >
+                  Fix State
+                </Button>
               </div>
             </div>
 
