@@ -166,26 +166,45 @@ export const fixCommonStateIssues = (username: string) => {
       }
     });
 
-    // Fix 2: Create sample approved review for testing
+    // Fix 2: Create sample approved reviews for testing with dynamic points
     const userAcceptances = acceptances.filter((acc: any) => acc.username === username);
-    if (userAcceptances.length > 0 && reviews.length === 0) {
-      console.log('🔧 Creating sample approved review for testing');
-      
-      const firstAcceptance = userAcceptances[0];
-      const sampleReview = {
-        id: `rev_${username}_${firstAcceptance.challengeId}_${Date.now()}`,
-        submissionId: `${username}-${firstAcceptance.challengeId}`,
-        username: username,
-        challengeId: firstAcceptance.challengeId,
-        reviewerId: 'manager01',
-        status: 'Approved',
-        pointsAwarded: 500,
-        feedback: 'Excellent work! All requirements met.',
-        reviewedAt: new Date().toISOString()
-      };
+    if (userAcceptances.length > 0) {
+      // Check if we need sample reviews
+      const hasApprovedReviews = reviews.some((rev: any) =>
+        rev.username === username && rev.status === 'Approved' && rev.pointsAwarded > 0
+      );
 
-      reviews.push(sampleReview);
-      fixesApplied++;
+      if (!hasApprovedReviews) {
+        console.log('🔧 Creating sample approved reviews for testing');
+
+        userAcceptances.slice(0, 2).forEach((acceptance: any, index: number) => {
+          const submissionId = `${username}-${acceptance.challengeId}`;
+
+          // Don't create duplicate reviews
+          const existingReview = reviews.find((rev: any) => rev.submissionId === submissionId);
+          if (!existingReview) {
+            const basePoints = 500;
+            const pointsAwarded = index === 0 ? basePoints : basePoints - 50; // First on time, second late
+
+            const sampleReview = {
+              submissionId: submissionId,
+              challengeId: acceptance.challengeId,
+              username: username,
+              status: 'Approved',
+              reviewedBy: 'manager01',
+              reviewedAt: new Date().toISOString(),
+              reviewComment: `Excellent work! All requirements met. ${index === 0 ? 'Submitted on time.' : 'Submitted late but good quality.'}`,
+              pointsAwarded: pointsAwarded,
+              submissionDate: new Date().toISOString(),
+              commitmentDate: acceptance.committedDate,
+              isOnTime: index === 0
+            };
+
+            reviews.push(sampleReview);
+            fixesApplied++;
+          }
+        });
+      }
     }
 
     // Save fixes to localStorage
