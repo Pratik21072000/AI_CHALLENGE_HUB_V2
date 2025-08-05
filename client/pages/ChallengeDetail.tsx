@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Trophy, User, FileText, ArrowLeft, Upload, X, ThumbsUp, Users, Eye, Star, CheckCircle, Calendar, Code, AlertTriangle, Send } from 'lucide-react';
+import { Trophy, User, FileText, ArrowLeft, Upload, X, ThumbsUp, Users, Eye, Star, CheckCircle, Calendar, Code, AlertTriangle, Send, History } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { useChallenges } from '@/contexts/ChallengesContext';
 import { useChallengeAcceptance } from '@/contexts/ChallengeAcceptanceContext';
