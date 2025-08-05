@@ -174,9 +174,14 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    A comprehensive description of the challenge (minimum 50 characters)
-                  </FormDescription>
+                  <div className="flex justify-between text-sm">
+                    <FormDescription>
+                      A comprehensive description of the challenge (minimum 50 characters)
+                    </FormDescription>
+                    <span className={`${field.value?.length < 50 ? 'text-red-500' : 'text-gray-500'}`}>
+                      {field.value?.length || 0}/50 characters
+                    </span>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
