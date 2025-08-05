@@ -244,7 +244,7 @@ export default function ScoringConfig() {
                 <Button
                   variant="outline"
                   onClick={handleResetToDefaults}
-                  disabled={isSaving || isRecalculating}
+                  disabled={isSaving}
                   className="flex items-center gap-2"
                 >
                   <RefreshCw className="w-4 h-4" />
@@ -252,22 +252,8 @@ export default function ScoringConfig() {
                 </Button>
 
                 <Button
-                  variant="outline"
-                  onClick={handleRecalculatePoints}
-                  disabled={isSaving || isRecalculating}
-                  className="flex items-center gap-2 text-orange-600 border-orange-200 hover:text-orange-700 hover:bg-orange-50"
-                >
-                  {isRecalculating ? (
-                    <RefreshCw className="w-4 h-4 animate-spin" />
-                  ) : (
-                    <Calculator className="w-4 h-4" />
-                  )}
-                  {isRecalculating ? 'Recalculating...' : 'Recalculate Points'}
-                </Button>
-
-                <Button
                   onClick={handleSaveConfiguration}
-                  disabled={isSaving || isRecalculating}
+                  disabled={isSaving}
                   className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
                 >
                   {isSaving ? (
