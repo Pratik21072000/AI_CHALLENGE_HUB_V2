@@ -8,7 +8,9 @@ import {
   Upload,
   Search,
   FileText,
-  LogOut
+  LogOut,
+  Mail,
+  MailX
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
