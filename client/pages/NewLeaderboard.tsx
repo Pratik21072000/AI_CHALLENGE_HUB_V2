@@ -67,11 +67,22 @@ export default function NewLeaderboard() {
   // Load localStorage leaderboard data
   const loadLocalStorageLeaderboard = () => {
     try {
-      const leaderboardData = localStorageLeaderboard.generateLeaderboard();
+      let leaderboardData = localStorageLeaderboard.generateLeaderboard();
       const stats = localStorageLeaderboard.getLeaderboardStats();
 
+      // If no localStorage data exists, try to import from context data
+      if (leaderboardData.length === 0 && stats.totalSubmissions === 0) {
+        console.log('🔄 No localStorage leaderboard data found, attempting import from context...');
+        const importResult = localStorageLeaderboard.importFromContexts();
+
+        if (importResult.imported > 0) {
+          console.log(`✅ Imported ${importResult.imported} submissions from context data`);
+          leaderboardData = localStorageLeaderboard.generateLeaderboard();
+        }
+      }
+
       setLocalStorageLeaderboardData(leaderboardData);
-      setLeaderboardStats(stats);
+      setLeaderboardStats(localStorageLeaderboard.getLeaderboardStats());
 
       console.log('🏆 Loaded localStorage leaderboard:', {
         users: leaderboardData.length,
