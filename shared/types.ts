@@ -28,6 +28,7 @@ export interface ChallengeSubmission {
     fileSize: number;
   }[];
   status: 'Submitted' | 'Under Review' | 'Approved' | 'Rejected' | 'Needs Rework';
+  retentionUntil?: string; // ISO date string - challenges kept visible until this date for traceability
 }
 
 export interface SubmissionReview {
