@@ -95,35 +95,32 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     }
 
     try {
-      // Simulate file upload delay
-      await new Promise(resolve => setTimeout(resolve, 2500));
+      // Call the backend API to submit the solution
+      const submissionRequest = {
+        challengeId,
+        shortDescription: formData.shortDescription,
+        technologies: formData.technologies,
+        sourceCodeUrl: formData.sourceCodeUrl,
+        hostedAppUrl: formData.hostedAppUrl,
+        fileName: formData.solutionFile.name,
+        fileSize: formData.solutionFile.size
+      };
 
-      // Create mock file URLs (in real app, this would be from file upload service)
+      // Use the real API service to submit
+      const backendSubmission = await apiService.submitSolution(submissionRequest);
+
+      // Process supporting documents for frontend display
       const timestamp = Date.now();
-      const fileUrl = `/mock/submissions/${user.username}-${challengeId}-${timestamp}.${formData.solutionFile.name.split('.').pop()}`;
-
-      // Process supporting documents
       const supportingDocs = formData.supportingDocs.map((file, index) => ({
         fileUrl: `/mock/supporting-docs/${user.username}-${challengeId}-${timestamp}-${index}.${file.name.split('.').pop()}`,
         fileName: file.name,
         fileSize: file.size
       }));
 
+      // Create the frontend submission object using the backend ID
       const newSubmission: ChallengeSubmission = {
-        id: `${user.username}-${challengeId}`,
-        username: user.username,
-        challengeId,
-        submitted: true,
-        submittedAt: new Date().toISOString(),
-        fileUrl,
-        fileName: formData.solutionFile.name,
-        fileSize: formData.solutionFile.size,
-        shortDescription: formData.shortDescription,
-        technologies: formData.technologies,
-        sourceCodeUrl: formData.sourceCodeUrl,
-        hostedAppUrl: formData.hostedAppUrl,
+        ...backendSubmission,
         supportingDocs: supportingDocs.length > 0 ? supportingDocs : undefined,
-        status: 'Submitted'
       };
 
       setSubmissions(prev => {
