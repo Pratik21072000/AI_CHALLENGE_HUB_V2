@@ -31,6 +31,76 @@ interface ChallengesContextType {
 
 const ChallengesContext = createContext<ChallengesContextType | undefined>(undefined);
 
+// Helper function to send email notifications to subscribed employees
+const sendNewChallengeNotifications = async (challenge: Challenge) => {
+  try {
+    // Get subscription data from localStorage
+    const subscriptions = JSON.parse(localStorage.getItem('challengeHub_subscriptions') || '{}');
+    const subscribedUsers = Object.keys(subscriptions).filter(username => subscriptions[username]);
+
+    if (subscribedUsers.length === 0) {
+      console.log('📧 No users subscribed to challenge notifications');
+      return;
+    }
+
+    // For demo purposes, simulate sending emails
+    console.log('📧 Sending email notifications for new challenge:', challenge.title);
+    console.log('📧 Notifying subscribed users:', subscribedUsers);
+
+    // In a real application, this would call an email service API
+    const emailPromises = subscribedUsers.map(async (username) => {
+      // Simulate email sending with a mock API call
+      try {
+        console.log(`📧 Sending email to ${username} about challenge: ${challenge.title}`);
+
+        // Mock email content
+        const emailContent = {
+          to: `${username}@company.com`,
+          subject: `New Challenge Available: ${challenge.title}`,
+          body: `
+            Hi there!
+
+            A new challenge has been created and is now available for you to participate in:
+
+            Challenge: ${challenge.title}
+            Description: ${challenge.description}
+            Points: ${challenge.points}
+            Deadline: ${new Date(challenge.deadline).toLocaleDateString()}
+
+            Visit the dashboard to view details and accept the challenge.
+
+            Good luck!
+          `
+        };
+
+        // In a real app, you would call your email service here
+        // await emailService.send(emailContent);
+
+        return { username, status: 'sent', email: emailContent.to };
+      } catch (error) {
+        console.error(`❌ Failed to send email to ${username}:`, error);
+        return { username, status: 'failed', error };
+      }
+    });
+
+    const results = await Promise.all(emailPromises);
+    const successCount = results.filter(r => r.status === 'sent').length;
+
+    console.log(`✅ Email notifications sent: ${successCount}/${subscribedUsers.length} successful`);
+
+    // Show a toast notification to the challenge creator
+    if (typeof window !== 'undefined') {
+      // Use a custom event to trigger a toast since we can't directly access toast here
+      window.dispatchEvent(new CustomEvent('challengeHub:emailsSent', {
+        detail: { count: successCount, total: subscribedUsers.length, challengeTitle: challenge.title }
+      }));
+    }
+
+  } catch (error) {
+    console.error('❌ Error sending challenge notifications:', error);
+  }
+};
+
 // Helper function to sort challenges by latest first
 const sortChallengesByLatest = (challenges: Challenge[]): Challenge[] => {
   const sorted = [...challenges].sort((a, b) => {
