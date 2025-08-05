@@ -59,11 +59,21 @@ export default function QuickStateFix() {
   };
 
   const emergencyReset = async () => {
-    try {
-      const { emergencyStateReset } = await import('@/utils/debugAndFixState');
-      emergencyStateReset(user.username);
-    } catch (error) {
-      console.error('Failed to reset state:', error);
+    if (confirm('⚠️ EMERGENCY RESET: This will completely wipe your challenge activity data. Are you sure?')) {
+      try {
+        const { nuclearStateFix } = await import('@/utils/nuclearStateFix');
+        const result = nuclearStateFix(user.username);
+
+        if (result.success) {
+          alert('Emergency reset completed! Your challenge data has been cleared. Click OK to refresh.');
+          window.location.reload();
+        } else {
+          alert(`Emergency reset failed: ${result.message}`);
+        }
+      } catch (error) {
+        console.error('Failed to reset state:', error);
+        alert('Emergency reset failed. Please contact support.');
+      }
     }
   };
 
