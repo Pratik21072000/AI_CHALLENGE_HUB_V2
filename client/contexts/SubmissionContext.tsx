@@ -153,6 +153,30 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     }
 
     try {
+      // Store the main solution file if provided
+      let mainFileUrl = '';
+      if (formData.solutionFile && formData.solutionFile.size > 0) {
+        const timestamp = Date.now();
+        const mainFileId = `${user.username}-${challengeId}-main-${timestamp}`;
+
+        try {
+          const base64Content = await fileToBase64(formData.solutionFile);
+          const fileData = {
+            id: mainFileId,
+            content: base64Content,
+            fileName: formData.solutionFile.name,
+            fileSize: formData.solutionFile.size,
+            mimeType: formData.solutionFile.type
+          };
+
+          localStorage.setItem(`challengeHub_file_${mainFileId}`, JSON.stringify(fileData));
+          mainFileUrl = mainFileId;
+          console.log('✅ Stored main solution file:', formData.solutionFile.name);
+        } catch (error) {
+          console.error('Failed to store main solution file:', error);
+        }
+      }
+
       // Call the backend API to submit the solution
       const submissionRequest = {
         challengeId,
