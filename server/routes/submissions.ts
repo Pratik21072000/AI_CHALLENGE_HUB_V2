@@ -252,8 +252,9 @@ export const reviewSubmission: RequestHandler = (req, res) => {
 // GET /api/submissions/user/:username - Get user's submissions
 export const getUserSubmissions: RequestHandler = (req, res) => {
   const { username } = req.params;
-  const userSubmissions = submissions.filter(sub => sub.username === username);
-  
+  const userSubmissions = filterRetainedSubmissions(submissions)
+    .filter(sub => sub.username === username);
+
   res.status(200).json({
     success: true,
     data: userSubmissions
@@ -263,7 +264,8 @@ export const getUserSubmissions: RequestHandler = (req, res) => {
 // GET /api/submissions/challenge/:challengeId - Get challenge submissions
 export const getChallengeSubmissions: RequestHandler = (req, res) => {
   const { challengeId } = req.params;
-  const challengeSubmissions = submissions.filter(sub => sub.challengeId === challengeId);
+  const challengeSubmissions = filterRetainedSubmissions(submissions)
+    .filter(sub => sub.challengeId === challengeId);
 
   res.status(200).json({
     success: true,
