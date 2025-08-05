@@ -338,7 +338,7 @@ export default function Index() {
   }, [user, acceptances, getUserSubmission, getSubmissionReview, scoringRefreshKey]);
 
   // Function to get total points earned by all users for a challenge (for admin/manager display)
-  const getPointsEarnedByAllUsers = (challengeId: string) => {
+  const getPointsEarnedByAllUsers = React.useMemo(() => (challengeId: string) => {
     // Get all acceptances for this challenge
     const challengeAcceptances = acceptances.filter(acc => acc.challengeId === challengeId);
 
@@ -348,44 +348,28 @@ export default function Index() {
       const submission = getUserSubmission(acceptance.username, challengeId);
       const review = getSubmissionReview(`${acceptance.username}-${challengeId}`);
 
-      // Skip if no submission
-      if (!submission) return;
-
       // If there's a review with pointsAwarded set, use that (manager override)
       if (review?.pointsAwarded !== undefined && review.pointsAwarded !== null) {
         totalPoints += review.pointsAwarded;
         return;
       }
 
-      // Calculate points based on status and timing
-      const basePoints = 500;
-      const latePenalty = 50;
+      // Skip if no submission
+      if (!submission) return;
 
-      switch (review?.status) {
-        case 'Approved':
-          const committedDate = new Date(acceptance.committedDate);
-          const submittedDate = new Date(submission.submittedAt);
-          const isOnTime = submittedDate <= committedDate;
-          totalPoints += isOnTime ? basePoints : (basePoints - latePenalty);
-          break;
+      // Use scoring service for dynamic calculation based on current config
+      const score = scoringService.calculateSubmissionPoints(
+        review?.status || 'pending',
+        submission.submittedAt,
+        acceptance.committedDate,
+        challengeId
+      );
 
-        case 'Needs Rework':
-          const reworkPenalty = 100; // Default 100 point penalty for rework
-          totalPoints += Math.max(0, basePoints - reworkPenalty);
-          break;
-
-        case 'Rejected':
-          // 0 points for rejected
-          break;
-
-        default:
-          // No points for other statuses
-          break;
-      }
+      totalPoints += score.finalPoints;
     });
 
     return totalPoints;
-  };
+  }, [acceptances, getUserSubmission, getSubmissionReview, scoringRefreshKey]);
 
   // Function to get total points earned by all employees across ALL challenges (for admin dashboard)
   const getTotalPointsAllChallenges = () => {
