@@ -832,12 +832,16 @@ export default function ChallengeDetail() {
         {/* Tabs */}
         <div ref={submissionsTabRef}>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-2 mb-8">
+            <TabsList className="grid w-full grid-cols-3 mb-8">
               <TabsTrigger value="details" className="text-base font-medium">
                 Challenge Details
               </TabsTrigger>
               <TabsTrigger value="submissions" className="text-base font-medium">
                 Submissions ({submissionCount})
+              </TabsTrigger>
+              <TabsTrigger value="history" className="text-base font-medium flex items-center gap-1">
+                <History className="w-4 h-4" />
+                History
               </TabsTrigger>
             </TabsList>
 
