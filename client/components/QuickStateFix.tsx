@@ -96,8 +96,9 @@ export default function QuickStateFix() {
             variant="destructive"
             onClick={emergencyReset}
             className="text-xs"
+            title="Clears your acceptances and submissions but preserves challenges you created"
           >
-            Emergency Reset
+            Reset My Activity
           </Button>
         </div>
         
