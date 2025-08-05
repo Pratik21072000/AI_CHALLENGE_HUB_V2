@@ -58,7 +58,7 @@ export default function Layout({ children }: LayoutProps) {
 
     window.addEventListener('challengeHub:emailsSent', handleEmailsSent as EventListener);
     return () => window.removeEventListener('challengeHub:emailsSent', handleEmailsSent as EventListener);
-  }, [user?.role, toast]);
+  }, [user?.role]);
 
   // Save subscription status to localStorage
   const updateSubscriptionStatus = (subscribed: boolean) => {
