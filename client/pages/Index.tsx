@@ -22,6 +22,7 @@ import { useChallengeStatus } from '@/hooks/useChallengeStatus';
 import { Challenge, ChallengeStatus } from '@shared/types';
 import { toast } from '@/hooks/use-toast';
 import '@/utils/clearStuckChallenge';
+import { scoringService } from '@/services/scoringService';
 
 const statusColors = {
   'Open': 'bg-muted text-muted-foreground border-border', // Neutral for available
