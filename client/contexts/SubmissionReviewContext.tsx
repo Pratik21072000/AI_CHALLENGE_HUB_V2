@@ -65,39 +65,55 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
     return true;
   };
 
-  // Create review entries from submissions
+  // Create review entries from submissions (only after localStorage loading is complete)
   useEffect(() => {
-    const submissionReviews = submissions.map((submission: ChallengeSubmission): SubmissionReview => {
-      // Check if user has an acceptance record for timing
-      const acceptances = getChallengeAcceptances(submission.challengeId);
-      const userAcceptance = acceptances.find(acc => acc.username === submission.username);
-      
-      const commitmentDate = userAcceptance?.committedDate;
-      const submissionDate = submission.submittedAt;
-      
-      // Determine if submission is on time
-      const isOnTime = commitmentDate ? 
-        new Date(submissionDate) <= new Date(commitmentDate) : true;
+    if (!isLoadingFromStorage) {
+      const submissionReviews = submissions.map((submission: ChallengeSubmission): SubmissionReview => {
+        // Check if user has an acceptance record for timing
+        const acceptances = getChallengeAcceptances(submission.challengeId);
+        const userAcceptance = acceptances.find(acc => acc.username === submission.username);
 
-      return {
-        submissionId: submission.id || `${submission.username}-${submission.challengeId}`,
-        challengeId: submission.challengeId,
-        username: submission.username,
-        status: submission.status === 'Submitted' ? 'Pending Review' :
-                submission.status === 'Under Review' ? 'Pending Review' :
-                submission.status as 'Approved' | 'Rejected' | 'Needs Rework',
-        submissionDate: submission.submittedAt,
-        commitmentDate,
-        isOnTime
-      };
-    });
+        const commitmentDate = userAcceptance?.committedDate;
+        const submissionDate = submission.submittedAt;
 
-    setReviews(submissionReviews);
-    console.log('🔄 SubmissionReviewContext: Generated reviews from submissions');
-    console.log('  - Submissions count:', submissions.length);
-    console.log('  - Generated reviews count:', submissionReviews.length);
-    console.log('  - Reviews data:', submissionReviews);
-  }, [submissions]);
+        // Determine if submission is on time
+        const isOnTime = commitmentDate ?
+          new Date(submissionDate) <= new Date(commitmentDate) : true;
+
+        return {
+          submissionId: submission.id || `${submission.username}-${submission.challengeId}`,
+          challengeId: submission.challengeId,
+          username: submission.username,
+          status: submission.status === 'Submitted' ? 'Pending Review' :
+                  submission.status === 'Under Review' ? 'Pending Review' :
+                  submission.status as 'Approved' | 'Rejected' | 'Needs Rework',
+          submissionDate: submission.submittedAt,
+          commitmentDate,
+          isOnTime
+        };
+      });
+
+      // Merge with existing stored reviews
+      setReviews(prev => {
+        const merged = [...prev];
+        submissionReviews.forEach(generated => {
+          const existingIndex = merged.findIndex(r => r.submissionId === generated.submissionId);
+          if (existingIndex >= 0) {
+            // Keep stored review data but update with fresh submission data
+            merged[existingIndex] = { ...generated, ...merged[existingIndex] };
+          } else {
+            // Add new review if not in stored data
+            merged.push(generated);
+          }
+        });
+        return merged;
+      });
+
+      console.log('🔄 SubmissionReviewContext: Merged reviews from submissions');
+      console.log('  - Submissions count:', submissions.length);
+      console.log('  - Generated reviews count:', submissionReviews.length);
+    }
+  }, [submissions, isLoadingFromStorage]);
 
   // Load reviews from localStorage on mount
   useEffect(() => {
