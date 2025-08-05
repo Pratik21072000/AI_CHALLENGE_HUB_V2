@@ -72,7 +72,18 @@ export const debugUserState = (username: string) => {
 export const fixCorruptedState = (username: string) => {
   console.log('🔧 FIXING CORRUPTED STATE FOR:', username);
   console.log('====================================');
-  
+
+  // Safeguard: Check if we recently performed a fix to prevent infinite loops
+  const lastFixTime = localStorage.getItem('challengeHub_lastStateFix');
+  const now = Date.now();
+  if (lastFixTime && (now - parseInt(lastFixTime)) < 10000) { // 10 second cooldown
+    console.log('⏳ State fix was recently performed, skipping to prevent loops');
+    return false;
+  }
+
+  // Record that we're performing a fix
+  localStorage.setItem('challengeHub_lastStateFix', now.toString());
+
   try {
     // Get current state
     const state = debugUserState(username);
