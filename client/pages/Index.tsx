@@ -81,6 +81,7 @@ export default function Index() {
   const [isAcceptDialogOpen, setIsAcceptDialogOpen] = useState(false);
   const [selectedChallenge, setSelectedChallenge] = useState<Challenge | null>(null);
   const [isAcceptingChallenge, setIsAcceptingChallenge] = useState(false);
+  const [scoringRefreshKey, setScoringRefreshKey] = useState(0);
 
 
   // Current user from auth context
