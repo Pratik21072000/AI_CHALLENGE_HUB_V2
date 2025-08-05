@@ -33,13 +33,25 @@ export default function SubmissionOnlyDetailsDialog({
     submissionDetails = challenge.submissionDetails;
   } else if (submission) {
     // Create submission details from ChallengeSubmission object
+    const files = [];
+
+    // Add main solution file if it exists and has a stored file ID
+    if (submission.fileUrl && !submission.fileUrl.startsWith('/mock/') && !submission.fileUrl.startsWith('http')) {
+      files.push({ fileName: submission.fileName, fileId: submission.fileUrl });
+    }
+
+    // Add supporting documents
+    if (submission.supportingDocs) {
+      files.push(...submission.supportingDocs.map(doc => ({ fileName: doc.fileName, fileId: doc.fileUrl })));
+    }
+
     submissionDetails = {
       description: submission.shortDescription || 'No description provided',
       techStack: submission.technologies || '',
       sourceCodeUrl: submission.sourceCodeUrl || '',
       hostedAppUrl: submission.hostedAppUrl || '',
       additionalNotes: '', // Not available in ChallengeSubmission type
-      files: submission.supportingDocs?.map(doc => ({ fileName: doc.fileName, fileId: doc.fileUrl })) || []
+      files
     };
   }
 
