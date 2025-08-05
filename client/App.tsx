@@ -83,6 +83,14 @@ const App = () => {
   useEffect(() => {
     console.log('🚀 Challenge Hub App Starting - Initializing MySQL Backend');
 
+    // Check for old submission data format and auto-migrate
+    import('./utils/dataMigration').then(({ checkForOldDataAndRefresh }) => {
+      const needsRefresh = checkForOldDataAndRefresh();
+      if (needsRefresh) {
+        return; // Page will reload, don't continue with other initialization
+      }
+    });
+
     // Initialize demo data for localStorage persistence (without clearing existing data)
     import('./utils/demoDataInitializer').then(({ initializeDemoData }) => {
       // Only initialize if no data exists
