@@ -34,10 +34,20 @@ export default function ScoringConfig() {
     return <Navigate to="/" replace />;
   }
 
-  // Load scoring configuration on component mount
+  // Load scoring configuration and leaderboard data on component mount
   useEffect(() => {
     loadScoringConfig();
+    loadLeaderboardData();
   }, []);
+
+  const loadLeaderboardData = () => {
+    try {
+      const data = scoringService.getLeaderboardData();
+      setLeaderboardData(data.slice(0, 5)); // Show top 5 for preview
+    } catch (error) {
+      console.error('Error loading leaderboard data:', error);
+    }
+  };
 
   const loadScoringConfig = async () => {
     setIsLoading(true);
