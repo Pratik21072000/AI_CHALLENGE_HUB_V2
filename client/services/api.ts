@@ -10,6 +10,8 @@ import {
   ReviewSubmissionRequest,
   ReviewSubmissionResponse,
   GetUserDataResponse,
+  AuditLogEntry,
+  GetAuditLogResponse,
   ErrorResponse
 } from '@shared/api';
 import { createClient } from '@supabase/supabase-js';
