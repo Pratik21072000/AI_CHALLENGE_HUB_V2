@@ -151,13 +151,42 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
       // Use the real API service to submit
       const backendSubmission = await apiService.submitSolution(submissionRequest);
 
-      // Process supporting documents for frontend display
+      // Process supporting documents with actual file storage
       const timestamp = Date.now();
-      const supportingDocs = formData.supportingDocs.map((file, index) => ({
-        fileUrl: `/mock/supporting-docs/${user.username}-${challengeId}-${timestamp}-${index}.${file.name.split('.').pop()}`,
-        fileName: file.name,
-        fileSize: file.size
-      }));
+      const supportingDocs = await Promise.all(
+        formData.supportingDocs.map(async (file, index) => {
+          const fileId = `${user.username}-${challengeId}-${timestamp}-${index}`;
+
+          // Store actual file content in localStorage for demo purposes
+          try {
+            const base64Content = await fileToBase64(file);
+            const fileData = {
+              id: fileId,
+              content: base64Content,
+              fileName: file.name,
+              fileSize: file.size,
+              mimeType: file.type
+            };
+
+            // Store in localStorage with unique key
+            localStorage.setItem(`challengeHub_file_${fileId}`, JSON.stringify(fileData));
+            console.log('✅ Stored file:', file.name, 'Size:', file.size, 'bytes');
+
+            return {
+              fileUrl: fileId, // Use file ID as identifier for retrieval
+              fileName: file.name,
+              fileSize: file.size
+            };
+          } catch (error) {
+            console.error('Failed to store file:', file.name, error);
+            return {
+              fileUrl: `error-${fileId}`,
+              fileName: file.name,
+              fileSize: file.size
+            };
+          }
+        })
+      );
 
       // Create the frontend submission object using the backend ID
       const newSubmission: ChallengeSubmission = {
