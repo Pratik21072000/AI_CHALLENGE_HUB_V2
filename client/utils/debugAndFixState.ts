@@ -2,6 +2,52 @@
  * Comprehensive debugging and state cleanup utility
  */
 
+export const validateDataIntegrity = () => {
+  console.log('🔍 VALIDATING DATA INTEGRITY');
+  console.log('==============================');
+
+  try {
+    // Check if localStorage is accessible
+    if (typeof localStorage === 'undefined') {
+      console.error('❌ localStorage not available');
+      return false;
+    }
+
+    // Validate each data store
+    const stores = [
+      'challengeHub_challenges',
+      'challengeHub_acceptances',
+      'challengeHub_submissions',
+      'challengeHub_reviews'
+    ];
+
+    let allValid = true;
+
+    stores.forEach(store => {
+      try {
+        const data = localStorage.getItem(store);
+        if (data) {
+          JSON.parse(data); // Test if valid JSON
+          console.log(`✅ ${store}: Valid`);
+        } else {
+          console.log(`⚠️ ${store}: Empty (initializing)`);
+          localStorage.setItem(store, '[]');
+        }
+      } catch (error) {
+        console.error(`❌ ${store}: Corrupted JSON - resetting`);
+        localStorage.setItem(store, '[]');
+        allValid = false;
+      }
+    });
+
+    console.log(allValid ? '✅ Data integrity check passed' : '⚠️ Some data was reset due to corruption');
+    return allValid;
+  } catch (error) {
+    console.error('❌ Data integrity check failed:', error);
+    return false;
+  }
+};
+
 export const debugUserState = (username: string) => {
   console.log('🔍 DEBUGGING USER STATE FOR:', username);
   console.log('=====================================');
