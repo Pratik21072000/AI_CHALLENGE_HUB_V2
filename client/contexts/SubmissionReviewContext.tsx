@@ -96,7 +96,7 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
     console.log('  - Submissions count:', submissions.length);
     console.log('  - Generated reviews count:', submissionReviews.length);
     console.log('  - Reviews data:', submissionReviews);
-  }, [submissions, getChallengeAcceptances]);
+  }, [submissions]);
 
   // Load reviews from localStorage on mount
   useEffect(() => {
