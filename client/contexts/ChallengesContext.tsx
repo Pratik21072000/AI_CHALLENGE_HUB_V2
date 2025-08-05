@@ -60,16 +60,17 @@ const sendNewChallengeNotifications = async (challenge: Challenge) => {
           body: `
             Hi there!
 
-            A new challenge has been created and is now available for you to participate in:
+            A new challenge has been created and is now available:
 
             Challenge: ${challenge.title}
             Description: ${challenge.description}
             Points: ${challenge.points}
             Deadline: ${new Date(challenge.deadline).toLocaleDateString()}
 
-            Visit the dashboard to view details and accept the challenge.
+            Visit the dashboard to view details and learn more.
 
-            Good luck!
+            Best regards,
+            InnovatePlatform Team
           `
         };
 
