@@ -65,20 +65,29 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
       if (challengeIds.length === 0) {
         // No specific challenges, fetch all audit logs
         try {
+          console.log('🔍 Fetching all audit logs...');
           const logs = await apiService.getAuditLog('all');
           allLogs = logs;
+          console.log('✅ Fetched all audit logs:', logs.length, 'entries');
         } catch (err) {
-          console.debug('No audit logs found');
+          console.warn('⚠️ Failed to fetch all audit logs:', err);
+          // Don't treat this as an error if it's just network/API issues
+          if (err instanceof Error && err.message.includes('API calls temporarily disabled')) {
+            console.log('📱 API calls disabled, will retry later');
+            return;
+          }
         }
       } else {
         // Fetch audit logs for all specified challenges
+        console.log('🔍 Fetching audit logs for challenges:', challengeIds);
         for (const challengeId of challengeIds) {
           try {
             const logs = await apiService.getAuditLog(challengeId);
             allLogs.push(...logs);
+            console.log(`✅ Fetched ${logs.length} audit logs for challenge ${challengeId}`);
           } catch (err) {
-            // Silently fail for individual challenges - they might not have logs yet
-            console.debug(`No audit logs found for challenge ${challengeId}`);
+            console.warn(`⚠️ Failed to fetch audit logs for challenge ${challengeId}:`, err);
+            // Don't treat individual challenge failures as critical errors
           }
         }
       }
@@ -89,9 +98,13 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
       );
 
       setAuditLogs(sortedLogs);
+      console.log('📊 Total audit logs displayed:', sortedLogs.length);
     } catch (err) {
-      console.error('Failed to fetch audit logs:', err);
-      setError(err instanceof Error ? err.message : 'Failed to load audit history');
+      console.error('❌ Critical error fetching audit logs:', err);
+      // Only set error for critical failures, not network issues
+      if (err instanceof Error && !err.message.includes('Network')) {
+        setError(err.message);
+      }
     } finally {
       setLoading(false);
     }
