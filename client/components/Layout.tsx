@@ -154,7 +154,7 @@ export default function Layout({ children }: LayoutProps) {
                       className="text-green-700 border-green-300 bg-green-50 hover:text-orange-600 hover:bg-orange-50 hover:border-orange-300 flex items-center gap-2"
                     >
                       <Mail className="w-4 h-4 fill-current" />
-                      <span className="hidden md:inline">Subscribed</span>
+                      <span className="hidden md:inline">Unsubscribe</span>
                     </Button>
                   )}
                 </>
