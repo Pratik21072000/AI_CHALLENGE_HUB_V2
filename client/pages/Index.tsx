@@ -25,6 +25,7 @@ import '@/utils/clearStuckChallenge';
 import { scoringService } from '@/services/scoringService';
 import { debugDashboardState, fixCommonStateIssues } from '@/utils/stateDebugger';
 import { fixChallengeSubmissionFlow } from '@/utils/challengeFlowFixer';
+import { nuclearStateFix, validateSystemHealth } from '@/utils/nuclearStateFix';
 
 const statusColors = {
   'Open': 'bg-muted text-muted-foreground border-border', // Neutral for available
