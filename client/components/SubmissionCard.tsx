@@ -31,6 +31,7 @@ export interface SubmissionCardData {
   hasSubmission: boolean;
   shortDescription?: string;
   challenge?: any; // Optional challenge reference for sorting
+  retentionUntil?: string; // For showing retention period
 }
 
 interface SubmissionCardProps {
