@@ -205,13 +205,28 @@ export const reviewSubmission: RequestHandler = (req, res) => {
   
   // Update submission status
   submission.status = newStatus;
-  
+
+  // Create audit log entry
+  const auditEntry: AuditLogEntry = {
+    id: `audit${Date.now()}`,
+    challengeId: submission.challengeId,
+    action: action,
+    performedBy: reviewerUsername,
+    timestamp: new Date().toISOString(),
+    optionalComments: comment,
+    awardedPoints: pointsAwarded,
+    submissionId: submission.id,
+    targetUsername: submission.username
+  };
+
+  auditLogs.push(auditEntry);
+
   const response: ReviewSubmissionResponse = {
     success: true,
     review,
     message: `Submission ${action}ed successfully`
   };
-  
+
   res.status(200).json(response);
 };
 
