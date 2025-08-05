@@ -247,21 +247,57 @@ export default function ScoringConfig() {
                 </div>
               </div>
 
+              {/* Leaderboard Preview */}
+              {leaderboardData.length > 0 && (
+                <div className="mt-8 p-4 bg-gray-50 rounded-lg border">
+                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
+                    <TrendingUp className="w-5 h-5" />
+                    Current Leaderboard Preview (Top 5)
+                  </h3>
+                  <div className="space-y-2">
+                    {leaderboardData.map((user, index) => (
+                      <div key={user.username} className="flex justify-between items-center p-2 bg-white rounded border">
+                        <div className="flex items-center gap-3">
+                          <span className="font-bold text-gray-500">#{index + 1}</span>
+                          <span className="font-medium">{user.username}</span>
+                          <span className="text-sm text-gray-600">({user.challengeCount} challenges)</span>
+                        </div>
+                        <span className="font-bold text-blue-600">{user.totalPoints} pts</span>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
               {/* Action Buttons */}
               <div className="flex gap-3 pt-6">
                 <Button
                   variant="outline"
                   onClick={handleResetToDefaults}
-                  disabled={isSaving}
+                  disabled={isSaving || isRecalculating}
                   className="flex items-center gap-2"
                 >
                   <RefreshCw className="w-4 h-4" />
                   Reset to Defaults
                 </Button>
-                
+
+                <Button
+                  variant="outline"
+                  onClick={handleRecalculatePoints}
+                  disabled={isSaving || isRecalculating}
+                  className="flex items-center gap-2 text-orange-600 border-orange-200 hover:text-orange-700 hover:bg-orange-50"
+                >
+                  {isRecalculating ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Calculator className="w-4 h-4" />
+                  )}
+                  {isRecalculating ? 'Recalculating...' : 'Recalculate Points'}
+                </Button>
+
                 <Button
                   onClick={handleSaveConfiguration}
-                  disabled={isSaving}
+                  disabled={isSaving || isRecalculating}
                   className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
                 >
                   {isSaving ? (
