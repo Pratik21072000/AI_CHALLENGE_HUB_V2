@@ -12,6 +12,7 @@ interface ChallengeFormData {
   techStack: string[];
   points: number;
   penaltyPoints?: number;
+  attachments?: string[];
 }
 
 interface ChallengesContextType {
