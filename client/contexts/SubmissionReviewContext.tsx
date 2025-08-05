@@ -231,6 +231,12 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
       updateAcceptanceStatus(review.username, review.challengeId, 'Rejected');
       console.log('✅ Updated acceptance status to Rejected for', review.username, review.challengeId);
 
+      // Force refresh of acceptance data to ensure UI updates
+      window.dispatchEvent(new CustomEvent('challengeHub:acceptanceChanged'));
+      setTimeout(() => {
+        window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
+      }, 100);
+
       return true;
     } catch (error) {
       console.error('Error rejecting submission:', error);
