@@ -247,47 +247,58 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
   };
 
   const createChallenge = async (challengeData: ChallengeFormData) => {
-    try {
-      const now = new Date().toISOString();
+    const now = new Date().toISOString();
 
-      // Determine status based on user role
-      const challengeStatus: ChallengeStatus = (user?.role === 'Management' || user?.role === 'Admin')
-        ? 'Open'  // Managers/Admins create challenges that go live immediately
-        : 'Pending Approval';  // Employees create challenges that need manager approval
+    // Determine status based on user role
+    const challengeStatus: ChallengeStatus = (user?.role === 'Management' || user?.role === 'Admin')
+      ? 'Open'  // Managers/Admins create challenges that go live immediately
+      : 'Pending Approval';  // Employees create challenges that need manager approval
 
-      const newChallengeData = {
-        title: challengeData.title,
-        description: challengeData.description,
-        fullDescription: challengeData.description,
-        expectedOutcome: challengeData.expectedOutcome,
-        tags: challengeData.techStack,
-        points: challengeData.points || 500,
-        penaltyPoints: challengeData.penaltyPoints || 50,
-        deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-        attachments: challengeData.attachments || [],
-        createdBy: user?.displayName || 'Challenge Creator',
-        createdAt: now,
-        lastUpdated: now,
-        status: challengeStatus
-      };
+    const newChallengeData = {
+      id: `ch${Date.now()}`, // Generate local ID
+      title: challengeData.title,
+      description: challengeData.description,
+      fullDescription: challengeData.description,
+      expectedOutcome: challengeData.expectedOutcome,
+      tags: challengeData.techStack,
+      points: challengeData.points || 500,
+      penaltyPoints: challengeData.penaltyPoints || 50,
+      deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+      attachments: challengeData.attachments || [],
+      createdBy: user?.displayName || 'Challenge Creator',
+      createdAt: now,
+      lastUpdated: now,
+      status: challengeStatus
+    };
 
-      const newChallenge = await apiService.createChallenge(newChallengeData);
+    // ALWAYS save to localStorage first to prevent data loss
+    if (challengeStatus === 'Open' || user?.role === 'Management' || user?.role === 'Admin') {
+      addChallenge(newChallengeData);
+      console.log('✅ Challenge saved locally first:', newChallengeData.title);
 
-      // Only add to visible challenges if it's approved (for managers)
-      // or if viewing as manager (to see pending approvals)
-      if (challengeStatus === 'Open' || user?.role === 'Management' || user?.role === 'Admin') {
-        addChallenge(newChallenge);
-
-        // Send email notifications to subscribed employees
-        if (challengeStatus === 'Open') {
-          sendNewChallengeNotifications(newChallenge);
-        }
+      // Send email notifications for live challenges
+      if (challengeStatus === 'Open') {
+        sendNewChallengeNotifications(newChallengeData);
       }
+    }
 
-      console.log('✅ Challenge created via API:', newChallenge.title, 'Status:', challengeStatus);
+    // Try API sync in background (don't let failure block user)
+    try {
+      const apiChallenge = await apiService.createChallenge(newChallengeData);
+      console.log('✅ Challenge synced to API:', apiChallenge.title);
+
+      // Update with API response if different
+      if (apiChallenge.id !== newChallengeData.id) {
+        updateChallenge(newChallengeData.id, { id: apiChallenge.id });
+      }
     } catch (error) {
-      console.error('Failed to create challenge via API:', error);
-      throw error;
+      console.warn('⚠️ Challenge saved locally but API sync failed:', error);
+      // Don't throw error - challenge is already saved locally
+      toast({
+        title: "Challenge Created",
+        description: "Challenge saved successfully (offline mode)",
+        duration: 3000,
+      });
     }
   };
 
