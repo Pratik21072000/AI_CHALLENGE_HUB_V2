@@ -338,11 +338,20 @@ export default function Index() {
     const submission = getUserSubmission(user.username, challengeId);
     const review = getSubmissionReview(`${user.username}-${challengeId}`);
 
+    console.log(`🔍 Calculating points for challenge ${challengeId}:`, {
+      hasAcceptance: !!acceptance,
+      hasSubmission: !!submission,
+      hasReview: !!review,
+      reviewStatus: review?.status,
+      reviewPoints: review?.pointsAwarded
+    });
+
     // If no acceptance, no points earned
     if (!acceptance) return 0;
 
     // If there's a review with pointsAwarded set, use that (manager override)
     if (review?.pointsAwarded !== undefined && review.pointsAwarded !== null) {
+      console.log(`💰 Using review points for ${challengeId}:`, review.pointsAwarded);
       return review.pointsAwarded;
     }
 
@@ -357,6 +366,7 @@ export default function Index() {
       challengeId
     );
 
+    console.log(`📊 Calculated score for ${challengeId}:`, score);
     return score.finalPoints;
   }, [user, acceptances, getUserSubmission, getSubmissionReview, scoringRefreshKey]);
 
