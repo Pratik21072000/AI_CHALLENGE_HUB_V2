@@ -309,6 +309,7 @@ export default function ReviewChallenges() {
                   .map(c => c.id)}
                 maxEntries={5}
                 hasSubmissions={submissions.length > 0}
+                compact={true}
               />
             </div>
           </div>
