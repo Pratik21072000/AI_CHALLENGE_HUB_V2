@@ -279,9 +279,9 @@ export default function NewLeaderboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Header Section */}
-        <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-3">🏆 Leaderboard</h1>
-          <p className="text-lg text-gray-600 mb-4">
+        <div className="mb-8">
+          <h1 className="role-card-title font-bold text-gray-900 mb-2">🏆 Leaderboard</h1>
+          <p className="role-description text-gray-600">
             Track your progress and see how you rank among your peers in completing challenges
           </p>
           
