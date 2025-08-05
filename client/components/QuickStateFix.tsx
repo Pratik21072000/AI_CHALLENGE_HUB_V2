@@ -33,9 +33,8 @@ export default function QuickStateFix() {
       
       if (success) {
         console.log('✅ State fix completed');
-        setTimeout(() => {
-          window.location.reload();
-        }, 1000);
+        alert('State fixed! Click OK to refresh the page.');
+        window.location.reload();
       }
     } catch (error) {
       console.error('Failed to fix state:', error);
