@@ -171,21 +171,27 @@ export default function SubmissionCard({
               )}
             </div>
 
-            {/* Technology Tags */}
-            {submission.techTags && Array.isArray(submission.techTags) && submission.techTags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {submission.techTags.slice(0, 4).map((tech, index) => (
-                  <Badge key={index} variant="outline" className="text-xs px-2 py-1">
-                    {tech || 'Unknown'}
-                  </Badge>
-                ))}
-                {submission.techTags.length > 4 && (
-                  <Badge variant="outline" className="text-xs px-2 py-1">
-                    +{submission.techTags.length - 4} more
-                  </Badge>
-                )}
-              </div>
-            )}
+            {/* Technology Tags and Retention Indicator */}
+            <div className="flex flex-wrap gap-2 items-center">
+              {submission.techTags && Array.isArray(submission.techTags) && submission.techTags.length > 0 && (
+                <>
+                  {submission.techTags.slice(0, 4).map((tech, index) => (
+                    <Badge key={index} variant="outline" className="text-xs px-2 py-1">
+                      {tech || 'Unknown'}
+                    </Badge>
+                  ))}
+                  {submission.techTags.length > 4 && (
+                    <Badge variant="outline" className="text-xs px-2 py-1">
+                      +{submission.techTags.length - 4} more
+                    </Badge>
+                  )}
+                </>
+              )}
+              <RetentionIndicator
+                retentionUntil={submission.retentionUntil}
+                status={submission.status}
+              />
+            </div>
 
             {/* Action Buttons */}
             <div className="flex gap-2 pt-2 flex-wrap">
