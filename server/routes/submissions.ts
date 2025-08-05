@@ -16,15 +16,29 @@ let submissions: ChallengeSubmission[] = [];
 let reviews: SubmissionReview[] = [];
 let auditLogs: AuditLogEntry[] = [];
 
+// Helper function to filter submissions based on retention policy
+const filterRetainedSubmissions = (submissionList: ChallengeSubmission[]) => {
+  const now = new Date();
+  return submissionList.filter(sub => {
+    // Keep submissions that don't have a retention date yet (not reviewed)
+    if (!sub.retentionUntil) return true;
+
+    // Keep submissions that are still within retention period
+    return new Date(sub.retentionUntil) > now;
+  });
+};
+
 // GET /api/submissions - Get all submissions (with optional user filter)
 export const getAllSubmissions: RequestHandler = (req, res) => {
   const { userId } = req.query;
-  
-  let filteredSubmissions = submissions;
+
+  // First filter by retention policy
+  let filteredSubmissions = filterRetainedSubmissions(submissions);
+
   if (userId) {
-    filteredSubmissions = submissions.filter(sub => sub.username === userId);
+    filteredSubmissions = filteredSubmissions.filter(sub => sub.username === userId);
   }
-  
+
   res.status(200).json({
     success: true,
     data: filteredSubmissions
