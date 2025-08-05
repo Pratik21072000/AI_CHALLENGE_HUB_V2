@@ -26,6 +26,7 @@ interface ManagerAuditHistoryProps {
   challengeIds?: string[];  // If provided, show logs for specific challenges
   maxEntries?: number;      // Max number of entries to show
   hasSubmissions?: boolean; // Whether there are any submissions in the system
+  compact?: boolean;        // Whether to use compact header styling
 }
 
 const actionConfig = {
