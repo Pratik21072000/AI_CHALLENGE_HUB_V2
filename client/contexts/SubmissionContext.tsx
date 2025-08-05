@@ -100,13 +100,22 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
       try {
         console.log('🔄 Fetching submissions from backend...');
         const backendSubmissions = await apiService.getAllSubmissions();
+        console.log('✅ Backend submissions:', backendSubmissions.length, 'records');
+
+        // Always use backend data as source of truth
+        setSubmissions(backendSubmissions);
+
+        // If we have submissions, save them to localStorage
         if (backendSubmissions.length > 0) {
-          console.log('✅ Loaded submissions from backend:', backendSubmissions.length, 'records');
-          setSubmissions(backendSubmissions);
+          localStorage.setItem('challengeHub_submissions', JSON.stringify(backendSubmissions));
         }
       } catch (error) {
         console.warn('⚠️ Failed to fetch submissions from backend:', error);
-        // Continue using localStorage data
+        // If backend fails and we don't have any local submissions, clear localStorage
+        const currentSubmissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+        if (currentSubmissions.length === 0) {
+          setSubmissions([]);
+        }
       }
     };
 
