@@ -64,15 +64,63 @@ export default function NewLeaderboard() {
     return () => clearTimeout(timeout);
   }, [acceptances.length, submissions.length, reviews.length]);
 
+  // Load localStorage leaderboard data
+  const loadLocalStorageLeaderboard = () => {
+    try {
+      const leaderboardData = localStorageLeaderboard.generateLeaderboard();
+      const stats = localStorageLeaderboard.getLeaderboardStats();
+
+      setLocalStorageLeaderboardData(leaderboardData);
+      setLeaderboardStats(stats);
+
+      console.log('🏆 Loaded localStorage leaderboard:', {
+        users: leaderboardData.length,
+        totalPoints: stats.totalPoints,
+        totalSubmissions: stats.totalSubmissions
+      });
+    } catch (error) {
+      console.error('❌ Failed to load localStorage leaderboard:', error);
+      setLocalStorageLeaderboardData([]);
+    }
+  };
+
+  // Load on mount and listen for data changes
+  useEffect(() => {
+    loadLocalStorageLeaderboard();
+
+    const handleLeaderboardChange = () => {
+      console.log('🔄 Leaderboard data changed, reloading...');
+      loadLocalStorageLeaderboard();
+    };
+
+    const handleLeaderboardRebuilt = (event: CustomEvent) => {
+      console.log('🏗️ Leaderboard rebuilt:', event.detail);
+      loadLocalStorageLeaderboard();
+    };
+
+    window.addEventListener('leaderboard:dataChanged', handleLeaderboardChange);
+    window.addEventListener('leaderboard:rebuilt', handleLeaderboardRebuilt as EventListener);
+
+    return () => {
+      window.removeEventListener('leaderboard:dataChanged', handleLeaderboardChange);
+      window.removeEventListener('leaderboard:rebuilt', handleLeaderboardRebuilt as EventListener);
+    };
+  }, []);
+
   // Listen for leaderboard-specific refresh events
   useEffect(() => {
     const cleanup = onLeaderboardRefresh((reason) => {
       console.log('🏆 Leaderboard refreshing:', reason);
       setRefreshKey(prev => prev + 1);
+
+      // Also refresh localStorage leaderboard
+      if (useLocalStorageLeaderboard) {
+        loadLocalStorageLeaderboard();
+      }
     });
 
     return cleanup;
-  }, []);
+  }, [useLocalStorageLeaderboard]);
 
   // User display name and initials mapping
   const getUserInfo = (username: string) => {
