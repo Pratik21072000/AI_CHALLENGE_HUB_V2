@@ -61,6 +61,13 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
       setLoading(true);
       setError(null);
 
+      // Skip API calls if no submissions exist yet
+      if (!hasSubmissions) {
+        console.log('📝 No submissions exist yet, skipping audit log fetch');
+        setAuditLogs([]);
+        return;
+      }
+
       let allLogs: AuditLogEntry[] = [];
 
       if (challengeIds.length === 0) {
