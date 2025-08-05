@@ -21,6 +21,7 @@ export default function SubmissionOnlyDetailsDialog({
   isOpen,
   onOpenChange
 }: SubmissionOnlyDetailsDialogProps) {
+  const { downloadFile } = useSubmission();
   // Determine the source of submission details
   let submissionDetails: any = null;
 
