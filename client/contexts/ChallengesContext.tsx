@@ -142,6 +142,21 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
 
+  // Initialize demo subscription data if not exists
+  useEffect(() => {
+    const existingSubscriptions = localStorage.getItem('challengeHub_subscriptions');
+    if (!existingSubscriptions) {
+      // Set up some demo subscriptions for testing
+      const demoSubscriptions = {
+        'employee01': true,  // John Doe is subscribed
+        'employee02': false, // Lisa Thompson is not subscribed
+        'employee03': true   // Mike Chen is subscribed
+      };
+      localStorage.setItem('challengeHub_subscriptions', JSON.stringify(demoSubscriptions));
+      console.log('📧 Initialized demo subscription data:', demoSubscriptions);
+    }
+  }, []);
+
   // Load challenges from localStorage first, then sync with API
   useEffect(() => {
     const loadChallenges = async () => {
