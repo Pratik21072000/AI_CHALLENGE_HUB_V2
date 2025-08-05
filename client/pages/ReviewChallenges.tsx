@@ -274,11 +274,16 @@ export default function ReviewChallenges() {
 
         {/* Audit Log Toggle Button */}
         <div className="mb-8">
-          <div className="flex items-center justify-between mb-4">
+          <div className="flex items-center justify-center mb-6">
             <Button
               onClick={() => setIsAuditLogExpanded(!isAuditLogExpanded)}
               variant="secondary"
-              className="rounded-lg transition-all duration-200 hover:shadow-md"
+              size="lg"
+              className={`rounded-full transition-all duration-300 shadow-sm hover:shadow-md transform hover:scale-105 ${
+                isAuditLogExpanded
+                  ? 'bg-blue-100 border-blue-300 text-blue-800'
+                  : 'bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100'
+              }`}
             >
               {isAuditLogExpanded ? (
                 <>
