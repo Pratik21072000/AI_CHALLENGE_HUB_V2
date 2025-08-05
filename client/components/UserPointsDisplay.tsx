@@ -1,9 +1,10 @@
-import { useMemo, useEffect } from 'react';
+import { useMemo, useEffect, useState } from 'react';
 import { Trophy } from 'lucide-react';
 import { useChallengeAcceptance } from '@/contexts/ChallengeAcceptanceContext';
 import { useSubmission } from '@/contexts/SubmissionContext';
 import { useSubmissionReview } from '@/contexts/SubmissionReviewContext';
 import { useChallenges } from '@/contexts/ChallengesContext';
+import { scoringService } from '@/services/scoringService';
 
 interface UserPointsDisplayProps {
   userId: string;
