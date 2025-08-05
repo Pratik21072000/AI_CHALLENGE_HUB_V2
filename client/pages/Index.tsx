@@ -771,15 +771,28 @@ export default function Index() {
                   <Button
                     size="sm"
                     variant={likedChallenges.has(challenge.id) ? "default" : "outline"}
+                    disabled={likingInProgress.has(challenge.id)}
                     onClick={(e) => {
                       e.stopPropagation();
                       e.preventDefault();
                       toggleLike(challenge.id);
                     }}
-                    className={`h-9 ${likedChallenges.has(challenge.id) ? 'bg-red-500 hover:bg-red-600 text-white' : 'text-red-500 border-red-200 hover:bg-red-50'}`}
-                    title={likedChallenges.has(challenge.id) ? "Unlike this challenge" : "Like this challenge"}
+                    className={`h-9 ${
+                      likingInProgress.has(challenge.id)
+                        ? 'opacity-50 cursor-not-allowed'
+                        : likedChallenges.has(challenge.id)
+                          ? 'bg-red-500 hover:bg-red-600 text-white'
+                          : 'text-red-500 border-red-200 hover:bg-red-50'
+                    }`}
+                    title={
+                      likingInProgress.has(challenge.id)
+                        ? "Processing..."
+                        : likedChallenges.has(challenge.id)
+                          ? "Unlike this challenge"
+                          : "Like this challenge"
+                    }
                   >
-                    <ThumbsUp className={`w-4 h-4 ${likedChallenges.has(challenge.id) ? 'fill-current' : ''}`} />
+                    <ThumbsUp className={`w-4 h-4 ${likedChallenges.has(challenge.id) ? 'fill-current' : ''} ${likingInProgress.has(challenge.id) ? 'animate-pulse' : ''}`} />
                   </Button>
                 )}
 
