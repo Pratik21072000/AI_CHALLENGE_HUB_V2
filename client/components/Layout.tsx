@@ -30,7 +30,28 @@ export default function Layout({ children }: LayoutProps) {
   const navigate = useNavigate();
   const { user, logout, hasAccess } = useAuth();
 
+  // Subscription state management
+  const [isSubscribed, setIsSubscribed] = useState(false);
+
   const isActive = (path: string) => location.pathname === path;
+
+  // Load subscription status from localStorage on mount
+  useEffect(() => {
+    if (user?.username) {
+      const subscriptions = JSON.parse(localStorage.getItem('challengeHub_subscriptions') || '{}');
+      setIsSubscribed(subscriptions[user.username] || false);
+    }
+  }, [user?.username]);
+
+  // Save subscription status to localStorage
+  const updateSubscriptionStatus = (subscribed: boolean) => {
+    if (user?.username) {
+      const subscriptions = JSON.parse(localStorage.getItem('challengeHub_subscriptions') || '{}');
+      subscriptions[user.username] = subscribed;
+      localStorage.setItem('challengeHub_subscriptions', JSON.stringify(subscriptions));
+      setIsSubscribed(subscribed);
+    }
+  };
 
   const handleLogout = () => {
     logout();
