@@ -400,19 +400,79 @@ export default function NewLeaderboard() {
 
           {/* Leaderboard Stats */}
           {useLocalStorageLeaderboard && (
-            <div className="grid grid-cols-3 gap-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalUsers}</div>
-                <div className="text-sm text-blue-700">Total Users</div>
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalUsers}</div>
+                  <div className="text-sm text-blue-700">Total Users</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalSubmissions}</div>
+                  <div className="text-sm text-blue-700">Total Submissions</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalPoints}</div>
+                  <div className="text-sm text-blue-700">Total Points Awarded</div>
+                </div>
               </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalSubmissions}</div>
-                <div className="text-sm text-blue-700">Total Submissions</div>
-              </div>
-              <div className="text-center">
-                <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalPoints}</div>
-                <div className="text-sm text-blue-700">Total Points Awarded</div>
-              </div>
+
+              {/* Debug Controls */}
+              {import.meta.env.DEV && (
+                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <h3 className="font-semibold text-yellow-800 mb-2">🛠️ Debug Controls</h3>
+                  <div className="flex gap-2 flex-wrap">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const result = localStorageLeaderboard.importFromContexts();
+                        loadLocalStorageLeaderboard();
+                        alert(`Import completed: ${result.imported} imported, ${result.errors} errors`);
+                      }}
+                      className="text-green-600 border-green-200 hover:bg-green-50"
+                    >
+                      Import from Context
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const cleared = localStorageLeaderboard.clearAllSubmissions();
+                        loadLocalStorageLeaderboard();
+                        alert(`Cleared ${cleared} submission entries`);
+                      }}
+                      className="text-red-600 border-red-200 hover:bg-red-50"
+                    >
+                      Clear All Data
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        // Create sample submission data for testing
+                        localStorageLeaderboard.storeSubmission('employee01', 'ch1', {
+                          status: 'Approved',
+                          submittedDate: '2024-01-15',
+                          committedDate: '2024-01-16',
+                          challengeTitle: 'Sample Challenge 1'
+                        });
+                        localStorageLeaderboard.storeSubmission('employee02', 'ch2', {
+                          status: 'Rework',
+                          submittedDate: '2024-01-17',
+                          committedDate: '2024-01-16',
+                          reworkPenalty: 75,
+                          challengeTitle: 'Sample Challenge 2'
+                        });
+                        loadLocalStorageLeaderboard();
+                        alert('Added sample data for testing');
+                      }}
+                      className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                    >
+                      Add Sample Data
+                    </Button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>
