@@ -332,10 +332,63 @@ export default function NewLeaderboard() {
         
         {/* Header Section */}
         <div className="mb-8">
-          <h1 className="role-card-title font-bold text-gray-900 mb-2">🏆 Leaderboard</h1>
-          <p className="role-description text-gray-600">
-            Track your progress and see how you rank among your peers in completing challenges
-          </p>
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h1 className="role-card-title font-bold text-gray-900 mb-2">🏆 Leaderboard</h1>
+              <p className="role-description text-gray-600">
+                Track your progress and see how you rank among your peers in completing challenges
+              </p>
+            </div>
+
+            {/* Leaderboard Source Toggle */}
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium text-gray-700">Data Source:</label>
+                <select
+                  value={useLocalStorageLeaderboard ? 'localStorage' : 'context'}
+                  onChange={(e) => setUseLocalStorageLeaderboard(e.target.value === 'localStorage')}
+                  className="border border-gray-300 rounded px-3 py-1 text-sm"
+                >
+                  <option value="localStorage">localStorage (New)</option>
+                  <option value="context">Context Data (Legacy)</option>
+                </select>
+              </div>
+
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  if (useLocalStorageLeaderboard) {
+                    loadLocalStorageLeaderboard();
+                  } else {
+                    setRefreshKey(prev => prev + 1);
+                  }
+                }}
+                className="flex items-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Refresh
+              </Button>
+            </div>
+          </div>
+
+          {/* Leaderboard Stats */}
+          {useLocalStorageLeaderboard && (
+            <div className="grid grid-cols-3 gap-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalUsers}</div>
+                <div className="text-sm text-blue-700">Total Users</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalSubmissions}</div>
+                <div className="text-sm text-blue-700">Total Submissions</div>
+              </div>
+              <div className="text-center">
+                <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalPoints}</div>
+                <div className="text-sm text-blue-700">Total Points Awarded</div>
+              </div>
+            </div>
+          )}
         </div>
 
         {/* Time Filter Tabs */}
