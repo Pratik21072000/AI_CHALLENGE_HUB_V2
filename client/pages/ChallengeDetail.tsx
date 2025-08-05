@@ -19,6 +19,7 @@ import SubmitSolutionDialog, { SubmissionFormData } from '@/components/SubmitSol
 import ChallengeAcceptanceDialog from '@/components/ChallengeAcceptanceDialog';
 import SubmissionCard, { SubmissionCardData } from '@/components/SubmissionCard';
 import SubmissionOnlyDetailsDialog from '@/components/SubmissionOnlyDetailsDialog';
+import AuditHistoryTab from '@/components/AuditHistoryTab';
 import { storageService } from '@/services/storageService';
 import { getDefinitiveAcceptanceStatus } from '@/utils/definitiveAcceptanceCheck';
 import { getDirectAcceptanceStatus } from '@/utils/directAcceptanceCheck';
