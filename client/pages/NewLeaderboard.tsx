@@ -51,9 +51,13 @@ export default function NewLeaderboard() {
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all-time');
   const [refreshKey, setRefreshKey] = useState(0);
 
-  // Auto-refresh on data changes
+  // Auto-refresh on data changes (with debouncing to prevent infinite loops)
   useEffect(() => {
-    setRefreshKey(prev => prev + 1);
+    const timeout = setTimeout(() => {
+      setRefreshKey(prev => prev + 1);
+    }, 100); // Debounce to prevent rapid updates
+
+    return () => clearTimeout(timeout);
   }, [acceptances.length, submissions.length, reviews.length]);
 
   // Listen for leaderboard-specific refresh events
