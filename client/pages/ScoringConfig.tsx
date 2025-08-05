@@ -26,8 +26,6 @@ export default function ScoringConfig() {
   const [config, setConfig] = useState<ScoringConfig>(DEFAULT_CONFIG);
   const [isLoading, setIsLoading] = useState(false);
   const [isSaving, setIsSaving] = useState(false);
-  const [isRecalculating, setIsRecalculating] = useState(false);
-  const [leaderboardData, setLeaderboardData] = useState<Array<{username: string; totalPoints: number; challengeCount: number}>>([]);
 
   // Redirect if user doesn't have management access
   if (!hasAccess('Management')) {
