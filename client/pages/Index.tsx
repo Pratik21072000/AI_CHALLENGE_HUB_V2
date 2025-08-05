@@ -12,6 +12,7 @@ import Layout from '@/components/Layout';
 import CreateChallengeDialog from '@/components/CreateChallengeDialog';
 import EditChallengeDialog from '@/components/EditChallengeDialog';
 import ChallengeAcceptanceDialog from '@/components/ChallengeAcceptanceDialog';
+import QuickStateFix from '@/components/QuickStateFix';
 import { useChallenges } from '@/contexts/ChallengesContext';
 import { useChallengeAcceptance } from '@/contexts/ChallengeAcceptanceContext';
 import { useAuth } from '@/contexts/AuthContext';
