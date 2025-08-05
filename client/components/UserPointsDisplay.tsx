@@ -18,87 +18,65 @@ export default function UserPointsDisplay({ userId, userName }: UserPointsDispla
   const { submissions, getUserSubmission } = useSubmission();
   const { reviews, getSubmissionReview } = useSubmissionReview();
   const { getChallenge } = useChallenges();
+  const [refreshKey, setRefreshKey] = useState(0);
 
-  // Auto-refresh when data changes (via dependency array in useMemo)
+  // Listen for scoring configuration updates
+  useEffect(() => {
+    const handleScoringUpdate = () => {
+      setRefreshKey(prev => prev + 1);
+    };
 
-  // Calculate user's total points
+    window.addEventListener('challengeHub:scoringConfigUpdated', handleScoringUpdate);
+    return () => window.removeEventListener('challengeHub:scoringConfigUpdated', handleScoringUpdate);
+  }, []);
+
+  // Calculate user's total points using scoring service
   const totalPoints = useMemo(() => {
-    let total = 0;
+    // Use scoring service for consistent calculation
+    const calculatedTotal = scoringService.calculateUserTotalPoints(userId);
 
-    // Get all user's acceptances
-    const userAcceptances = acceptances.filter(acc => acc.username === userId);
+    // Fallback to legacy calculation if no data found in scoring service
+    if (calculatedTotal === 0) {
+      let total = 0;
+      const userAcceptances = acceptances.filter(acc => acc.username === userId);
 
-    userAcceptances.forEach(acceptance => {
-      const submission = getUserSubmission(userId, acceptance.challengeId);
-      const review = getSubmissionReview(`${userId}-${acceptance.challengeId}`);
-      const challenge = getChallenge(acceptance.challengeId);
+      userAcceptances.forEach(acceptance => {
+        const submission = getUserSubmission(userId, acceptance.challengeId);
+        const review = getSubmissionReview(`${userId}-${acceptance.challengeId}`);
 
-      // Only count if submission exists
-      if (!submission) return;
+        // Only count if submission exists
+        if (!submission) return;
 
-      let points = 0;
-      let reason = '';
-      let status = 'Pending';
-      
-      const committedDate = new Date(acceptance.committedDate);
-      const submittedDate = new Date(submission.submittedAt);
-      const isOnTime = submittedDate <= committedDate;
+        let points = 0;
+        let status = 'Pending';
 
-      // If manager set specific pointsAwarded, use that
-      if (review?.pointsAwarded !== undefined && review.pointsAwarded !== null) {
-        points = review.pointsAwarded;
-        status = review.status;
-        
-        switch (review.status) {
-          case 'Approved':
-            reason = points === 500 ? 'Approved (On Time)' : points === 450 ? 'Approved (Late)' : `Approved (${points} pts)`;
-            break;
-          case 'Needs Rework':
-            reason = `Needs Rework (${points} pts)`;
-            break;
-          case 'Rejected':
-            reason = 'Rejected (0 pts)';
-            break;
-          default:
-            reason = 'Under Review';
+        // If manager set specific pointsAwarded, use that
+        if (review?.pointsAwarded !== undefined && review.pointsAwarded !== null) {
+          points = review.pointsAwarded;
+          status = review.status;
+        } else if (review?.status) {
+          // Use scoring service for consistent calculation
+          const score = scoringService.calculateSubmissionPoints(
+            review.status,
+            submission.submittedAt,
+            acceptance.committedDate,
+            acceptance.challengeId
+          );
+          points = score.finalPoints;
+          status = review.status;
         }
-      } else if (review?.status) {
-        // Calculate based on status and timing
-        const basePoints = 500;
-        const latePenalty = 50;
-        status = review.status;
 
-        switch (review.status) {
-          case 'Approved':
-            points = isOnTime ? basePoints : (basePoints - latePenalty);
-            reason = isOnTime ? 'Approved (On Time)' : 'Approved (Late)';
-            break;
-            
-          case 'Needs Rework':
-            const reworkPenalty = 100;
-            points = Math.max(0, basePoints - reworkPenalty);
-            reason = 'Needs Rework';
-            break;
-            
-          case 'Rejected':
-            points = 0;
-            reason = 'Rejected';
-            break;
-            
-          default:
-            points = 0;
-            reason = 'Under Review';
+        // Only add to total if it's a final status that awards points
+        if (['Approved', 'Needs Rework', 'Rejected'].includes(status)) {
+          total += points;
         }
-      }
+      });
 
-      // Only add to total if it's a final status that awards points
-      if (['Approved', 'Needs Rework', 'Rejected'].includes(status)) {
-        total += points;
-      }
-    });
+      return total;
+    }
 
-    return total;
-  }, [acceptances, userId, getUserSubmission, getSubmissionReview, getChallenge]);
+    return calculatedTotal;
+  }, [acceptances, userId, getUserSubmission, getSubmissionReview, refreshKey]);
 
 
 
