@@ -89,8 +89,23 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
     }
   };
 
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
+    await fetchAllAuditLogs();
+    setIsRefreshing(false);
+  };
+
   useEffect(() => {
     fetchAllAuditLogs();
+  }, [challengeIds.join(',')]);
+
+  // Auto-refresh every 30 seconds to catch new audit entries
+  useEffect(() => {
+    const interval = setInterval(() => {
+      fetchAllAuditLogs();
+    }, 30000);
+
+    return () => clearInterval(interval);
   }, [challengeIds.join(',')]);
 
   const formatTimestamp = (timestamp: string) => {
