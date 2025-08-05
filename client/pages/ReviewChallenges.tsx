@@ -271,15 +271,46 @@ export default function ReviewChallenges() {
           </Card>
         </div>
 
-        {/* Audit History Section */}
+        {/* Audit Log Toggle Button */}
         <div className="mb-8">
-          <ManagerAuditHistory
-            challengeIds={challenges
-              .filter(c => submissions.some(s => s.challengeId === c.id))
-              .map(c => c.id)}
-            maxEntries={5}
-            hasSubmissions={submissions.length > 0}
-          />
+          <div className="flex items-center justify-between mb-4">
+            <Button
+              onClick={() => setIsAuditLogExpanded(!isAuditLogExpanded)}
+              variant="secondary"
+              className="rounded-lg transition-all duration-200 hover:shadow-md"
+            >
+              {isAuditLogExpanded ? (
+                <>
+                  <ChevronDown className="w-4 h-4 mr-2" />
+                  🔽 Hide Audit Log
+                </>
+              ) : (
+                <>
+                  <FileText className="w-4 h-4 mr-2" />
+                  📜 Audit Log
+                </>
+              )}
+            </Button>
+          </div>
+
+          {/* Collapsible Audit History Section */}
+          <div
+            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+              isAuditLogExpanded
+                ? 'max-h-screen opacity-100 transform translate-y-0'
+                : 'max-h-0 opacity-0 transform -translate-y-2'
+            }`}
+          >
+            <div className="pt-2">
+              <ManagerAuditHistory
+                challengeIds={challenges
+                  .filter(c => submissions.some(s => s.challengeId === c.id))
+                  .map(c => c.id)}
+                maxEntries={5}
+                hasSubmissions={submissions.length > 0}
+              />
+            </div>
+          </div>
         </div>
 
         {/* Pending Challenge Approvals */}
