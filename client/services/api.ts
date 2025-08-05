@@ -308,6 +308,14 @@ class ApiService {
     const response = await this.request<{ success: boolean; data: any[] }>('/api/users');
     return response.data;
   }
+
+  // Audit Log APIs
+  async getAuditLog(challengeId: string): Promise<AuditLogEntry[]> {
+    const response = await this.request<GetAuditLogResponse>(
+      `/api/submissions/audit/${challengeId}`
+    );
+    return response.data;
+  }
 }
 
 export const apiService = new ApiService();
