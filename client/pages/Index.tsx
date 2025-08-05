@@ -28,6 +28,7 @@ import { debugDashboardState, fixCommonStateIssues } from '@/utils/stateDebugger
 import { fixChallengeSubmissionFlow } from '@/utils/challengeFlowFixer';
 import { nuclearStateFix, validateSystemHealth } from '@/utils/nuclearStateFix';
 import { fixPointsSystemRendering, createSamplePointsData } from '@/utils/pointsSystemFixer';
+import { debugPointsCalculation, debugAllUserPoints, createSamplePointsData as createDebugPointsData } from '@/utils/pointsDebugger';
 
 const statusColors = {
   'Open': 'bg-muted text-muted-foreground border-border', // Neutral for available
@@ -363,41 +364,13 @@ export default function Index() {
   const calculateUserEarnedPoints = React.useMemo(() => (challengeId: string) => {
     if (!user) return 0;
 
-    // Get user's acceptance and submission for this challenge
-    const acceptance = acceptances.find(acc => acc.username === user.username && acc.challengeId === challengeId);
-    const submission = getUserSubmission(user.username, challengeId);
-    const review = getSubmissionReview(`${user.username}-${challengeId}`);
+    // Use comprehensive debugging for better insight
+    const debugResult = debugPointsCalculation(user.username, challengeId);
 
-    console.log(`🔍 Calculating points for challenge ${challengeId}:`, {
-      hasAcceptance: !!acceptance,
-      hasSubmission: !!submission,
-      hasReview: !!review,
-      reviewStatus: review?.status,
-      reviewPoints: review?.pointsAwarded
-    });
+    // Log detailed debugging info
+    console.log(`🔍 Points calculation for ${user.username} - Challenge ${challengeId}:`, debugResult);
 
-    // If no acceptance, no points earned
-    if (!acceptance) return 0;
-
-    // If there's a review with pointsAwarded set, use that (manager override)
-    if (review?.pointsAwarded !== undefined && review.pointsAwarded !== null) {
-      console.log(`💰 Using review points for ${challengeId}:`, review.pointsAwarded);
-      return review.pointsAwarded;
-    }
-
-    // If no submission yet, return 0
-    if (!submission) return 0;
-
-    // Use scoring service for dynamic calculation based on current config
-    const score = scoringService.calculateSubmissionPoints(
-      review?.status || 'pending',
-      submission.submittedAt,
-      acceptance.committedDate,
-      challengeId
-    );
-
-    console.log(`📊 Calculated score for ${challengeId}:`, score);
-    return score.finalPoints;
+    return debugResult.calculatedPoints;
   }, [user, acceptances, getUserSubmission, getSubmissionReview, scoringRefreshKey]);
 
   // Function to get total points earned by all users for a challenge (for admin/manager display)
@@ -405,32 +378,18 @@ export default function Index() {
     // Get all acceptances for this challenge
     const challengeAcceptances = acceptances.filter(acc => acc.challengeId === challengeId);
 
+    console.log(`🔍 Calculating total points for challenge ${challengeId} with ${challengeAcceptances.length} acceptances`);
+
     let totalPoints = 0;
 
     challengeAcceptances.forEach(acceptance => {
-      const submission = getUserSubmission(acceptance.username, challengeId);
-      const review = getSubmissionReview(`${acceptance.username}-${challengeId}`);
+      const debugResult = debugPointsCalculation(acceptance.username, challengeId);
+      totalPoints += debugResult.calculatedPoints;
 
-      // If there's a review with pointsAwarded set, use that (manager override)
-      if (review?.pointsAwarded !== undefined && review.pointsAwarded !== null) {
-        totalPoints += review.pointsAwarded;
-        return;
-      }
-
-      // Skip if no submission
-      if (!submission) return;
-
-      // Use scoring service for dynamic calculation based on current config
-      const score = scoringService.calculateSubmissionPoints(
-        review?.status || 'pending',
-        submission.submittedAt,
-        acceptance.committedDate,
-        challengeId
-      );
-
-      totalPoints += score.finalPoints;
+      console.log(`📊 ${acceptance.username}: ${debugResult.calculatedPoints} points (${debugResult.reason})`);
     });
 
+    console.log(`💰 Total points for challenge ${challengeId}: ${totalPoints}`);
     return totalPoints;
   }, [acceptances, getUserSubmission, getSubmissionReview, scoringRefreshKey]);
 
