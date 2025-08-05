@@ -13,13 +13,11 @@ import Layout from '@/components/Layout';
 interface ScoringConfig {
   challengeBasePoints: number;
   missedDeadlinePenalty: number;
-  reworkPenalty: number;
 }
 
 const DEFAULT_CONFIG: ScoringConfig = {
   challengeBasePoints: 500,
-  missedDeadlinePenalty: 50,
-  reworkPenalty: 100
+  missedDeadlinePenalty: 50
 };
 
 export default function ScoringConfig() {
