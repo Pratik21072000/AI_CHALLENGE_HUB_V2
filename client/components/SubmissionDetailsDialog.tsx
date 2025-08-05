@@ -12,11 +12,13 @@ interface SubmissionDetailsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export default function SubmissionDetailsDialog({ 
-  challenge, 
-  isOpen, 
-  onOpenChange 
+export default function SubmissionDetailsDialog({
+  challenge,
+  isOpen,
+  onOpenChange
 }: SubmissionDetailsDialogProps) {
+  const { downloadFile } = useSubmission();
+
   if (!challenge.submissionDetails) {
     return (
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -33,16 +35,6 @@ export default function SubmissionDetailsDialog({
   }
 
   const { submissionDetails } = challenge;
-
-  const handleDownload = (fileName: string) => {
-    // Create mock download for demo purposes
-    const element = document.createElement('a');
-    element.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(`Mock file content for: ${fileName}`);
-    element.download = fileName;
-    document.body.appendChild(element);
-    element.click();
-    document.body.removeChild(element);
-  };
 
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
