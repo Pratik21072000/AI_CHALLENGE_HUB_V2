@@ -30,10 +30,10 @@ export const useChallengeStatus = () => {
   // Debug logging to understand data state
   React.useEffect(() => {
     console.log('🔍 useChallengeStatus Data Check:');
-    console.log('  - Acceptances:', acceptances.length, acceptances);
-    console.log('  - Submissions:', submissions.length, submissions);
-    console.log('  - Reviews:', reviews.length, reviews);
-  }, [acceptances, submissions, reviews]);
+    console.log('  - Acceptances:', acceptances.length);
+    console.log('  - Submissions:', submissions.length);
+    console.log('  - Reviews:', reviews.length);
+  }, [acceptances.length, submissions.length, reviews.length]);
 
   // Define status hierarchy according to requirements
   const getEffectiveStatus = (username: string, challengeId: string): ChallengeStatus => {
