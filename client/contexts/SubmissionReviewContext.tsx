@@ -44,6 +44,7 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
   const { getChallengeAcceptances, updateAcceptanceStatus } = useChallengeAcceptance();
   const { getChallenge } = useChallenges();
   const [reviews, setReviews] = useState<SubmissionReview[]>([]);
+  const [isLoadingFromStorage, setIsLoadingFromStorage] = useState(true);
 
   // Helper function to validate submission ID format
   const validateSubmissionId = async (submissionId: string): Promise<boolean> => {
