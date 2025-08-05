@@ -164,7 +164,7 @@ export default function SubmissionDetailsDialog({
                     <Button
                       size="sm"
                       variant="ghost"
-                      onClick={() => handleDownload(fileName)}
+                      onClick={() => downloadFile(fileName)}
                       className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
                     >
                       <Download className="w-4 h-4 mr-1" />
