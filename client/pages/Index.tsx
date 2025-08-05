@@ -29,6 +29,7 @@ import { fixChallengeSubmissionFlow } from '@/utils/challengeFlowFixer';
 import { nuclearStateFix, validateSystemHealth } from '@/utils/nuclearStateFix';
 import { fixPointsSystemRendering, createSamplePointsData } from '@/utils/pointsSystemFixer';
 import { debugPointsCalculation, debugAllUserPoints, createSamplePointsData as createDebugPointsData } from '@/utils/pointsDebugger';
+import { diagnoseAcceptanceIssue, fixAcceptanceState } from '@/utils/challengeAcceptanceFixer';
 
 const statusColors = {
   'Open': 'bg-muted text-muted-foreground border-border', // Neutral for available
