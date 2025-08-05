@@ -1,7 +1,6 @@
 import "./global.css";
 import React, { useEffect } from "react";
 import { DataPersistenceMonitor } from "./utils/dataPersistenceMonitor";
-import DataMigration from "./utils/dataMigration";
 import { storageService } from "./services/storageService";
 import { initializeDemoData } from "./utils/demoDataInitializer";
 // Removed problematic data reset utilities that were clearing data on refresh
