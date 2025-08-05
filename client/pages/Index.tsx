@@ -73,6 +73,7 @@ export default function Index() {
       return new Set();
     }
   });
+  const [likingInProgress, setLikingInProgress] = useState<Set<string>>(new Set());
   const [editingChallenge, setEditingChallenge] = useState<Challenge | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 6;
