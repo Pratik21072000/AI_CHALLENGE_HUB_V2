@@ -61,6 +61,26 @@ export default function Index() {
   // Refresh all data when component mounts (user navigates back to dashboard)
   React.useEffect(() => {
     console.log('🔄 Dashboard mounted - refreshing all data');
+
+    // Check scoring configuration
+    const scoringConfig = localStorage.getItem('challengeHub_scoring_config');
+    if (scoringConfig) {
+      console.log('⚙️ Scoring config found:', JSON.parse(scoringConfig));
+    } else {
+      console.log('⚠️ No scoring config found, using defaults (500 base points, 50 penalty)');
+    }
+
+    // Check basic data
+    const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+    const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+    const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+
+    console.log('📊 Data summary:', {
+      acceptances: acceptances.length,
+      submissions: submissions.length,
+      reviews: reviews.length
+    });
+
     refreshAcceptances();
 
     // Debug and fix state issues in development
