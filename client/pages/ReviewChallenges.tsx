@@ -270,6 +270,14 @@ export default function ReviewChallenges() {
           </Card>
         </div>
 
+        {/* Audit History Section */}
+        <div className="mb-8">
+          <ManagerAuditHistory
+            challengeIds={challenges.map(c => c.id)}
+            maxEntries={5}
+          />
+        </div>
+
         {/* Pending Challenge Approvals */}
         {pendingChallenges.length > 0 && (
           <div className="mb-8">
