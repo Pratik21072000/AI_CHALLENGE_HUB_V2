@@ -4,6 +4,7 @@ import { useSubmission, ChallengeSubmission } from './SubmissionContext';
 import { useChallengeAcceptance } from './ChallengeAcceptanceContext';
 import { useChallenges } from './ChallengesContext';
 import { storageService } from '@/services/storageService';
+import { scoringService } from '@/services/scoringService';
 
 export interface SubmissionReview {
   submissionId: string;
