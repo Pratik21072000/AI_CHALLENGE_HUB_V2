@@ -18,7 +18,8 @@ import {
   FileText,
   Clock,
   AlertTriangle,
-  History
+  History,
+  ChevronDown
 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import ManagerAuditHistory from '@/components/ManagerAuditHistory';
