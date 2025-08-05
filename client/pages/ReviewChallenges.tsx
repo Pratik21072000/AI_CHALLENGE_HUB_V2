@@ -517,6 +517,15 @@ export default function ReviewChallenges() {
                       <Eye className="w-4 h-4 mr-1" />
                       View Details
                     </Button>
+
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => window.open(`/challenge/${item.submission.challengeId}#history`, '_blank')}
+                    >
+                      <History className="w-4 h-4 mr-1" />
+                      View History
+                    </Button>
                     
                     <div className="flex gap-2 ml-auto">
                       <Button
