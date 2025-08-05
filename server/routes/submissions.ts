@@ -245,9 +245,36 @@ export const getUserSubmissions: RequestHandler = (req, res) => {
 export const getChallengeSubmissions: RequestHandler = (req, res) => {
   const { challengeId } = req.params;
   const challengeSubmissions = submissions.filter(sub => sub.challengeId === challengeId);
-  
+
   res.status(200).json({
     success: true,
     data: challengeSubmissions
   });
+};
+
+// GET /api/submissions/audit/:challengeId - Get audit log for a challenge
+export const getAuditLog: RequestHandler = (req, res) => {
+  const { challengeId } = req.params;
+
+  if (!challengeId) {
+    const error: ErrorResponse = {
+      success: false,
+      error: 'BAD_REQUEST',
+      message: 'Challenge ID is required'
+    };
+    return res.status(400).json(error);
+  }
+
+  // Get audit logs for this challenge, sorted by timestamp (most recent first)
+  const challengeAuditLogs = auditLogs
+    .filter(log => log.challengeId === challengeId)
+    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+
+  const response: GetAuditLogResponse = {
+    success: true,
+    data: challengeAuditLogs,
+    message: `Found ${challengeAuditLogs.length} audit entries`
+  };
+
+  res.status(200).json(response);
 };
