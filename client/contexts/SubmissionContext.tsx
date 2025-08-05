@@ -441,7 +441,8 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     getSubmissionCount,
     updateSubmissionStatus,
     removeSubmission,
-    downloadFile
+    downloadFile,
+    cleanupOldFiles
   };
 
   return (
