@@ -136,25 +136,25 @@ export default function Layout({ children }: LayoutProps) {
                 <>
                   {!isSubscribed ? (
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={handleSubscribe}
                       title="Subscribe to new challenge notifications"
-                      className="text-green-600 hover:text-green-700 hover:bg-green-50 flex items-center gap-2"
+                      className="text-green-600 border-green-200 hover:text-green-700 hover:bg-green-50 hover:border-green-300 flex items-center gap-2"
                     >
                       <Mail className="w-4 h-4" />
                       <span className="hidden md:inline">Subscribe</span>
                     </Button>
                   ) : (
                     <Button
-                      variant="ghost"
+                      variant="outline"
                       size="sm"
                       onClick={handleUnsubscribe}
-                      title="Unsubscribe from new challenge notifications"
-                      className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 flex items-center gap-2"
+                      title="You're subscribed to new challenge notifications - Click to unsubscribe"
+                      className="text-green-700 border-green-300 bg-green-50 hover:text-orange-600 hover:bg-orange-50 hover:border-orange-300 flex items-center gap-2"
                     >
-                      <MailX className="w-4 h-4" />
-                      <span className="hidden md:inline">Unsubscribe</span>
+                      <Mail className="w-4 h-4 fill-current" />
+                      <span className="hidden md:inline">Subscribed</span>
                     </Button>
                   )}
                 </>
