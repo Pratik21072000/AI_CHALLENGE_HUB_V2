@@ -237,27 +237,7 @@ export default function ScoringConfig() {
 
 
 
-              {/* Leaderboard Preview */}
-              {leaderboardData.length > 0 && (
-                <div className="mt-8 p-4 bg-gray-50 rounded-lg border">
-                  <h3 className="font-semibold text-gray-900 mb-3 flex items-center gap-2">
-                    <TrendingUp className="w-5 h-5" />
-                    Current Leaderboard Preview (Top 5)
-                  </h3>
-                  <div className="space-y-2">
-                    {leaderboardData.map((user, index) => (
-                      <div key={user.username} className="flex justify-between items-center p-2 bg-white rounded border">
-                        <div className="flex items-center gap-3">
-                          <span className="font-bold text-gray-500">#{index + 1}</span>
-                          <span className="font-medium">{user.username}</span>
-                          <span className="text-sm text-gray-600">({user.challengeCount} challenges)</span>
-                        </div>
-                        <span className="font-bold text-blue-600">{user.totalPoints} pts</span>
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              )}
+
 
               {/* Action Buttons */}
               <div className="flex gap-3 pt-6">
