@@ -152,11 +152,11 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
                       {...field}
                     />
                   </FormControl>
-                  <div className="flex justify-between text-sm">
-                    <FormDescription>
-                      A clear, descriptive title for your challenge (minimum 10 characters)
-                    </FormDescription>
-                    <span className={`${field.value?.length < 10 ? 'text-red-500' : 'text-green-600'}`}>
+                  <FormDescription className="text-sm text-gray-600 mt-1">
+                    A clear, descriptive title for your challenge (minimum 10 characters)
+                  </FormDescription>
+                  <div className="mt-2 text-right">
+                    <span className={`text-xs font-medium ${field.value?.length < 10 ? 'text-red-500' : 'text-green-600'}`}>
                       {field.value?.length || 0} characters {field.value?.length >= 10 ? '✓' : `(need ${10 - (field.value?.length || 0)} more)`}
                     </span>
                   </div>
