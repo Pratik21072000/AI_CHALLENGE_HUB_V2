@@ -308,7 +308,7 @@ export default function Index() {
           title: "Challenge Accepted!",
           description: `Challenge accepted! You committed to complete it by ${new Date(committedDate).toLocaleDateString()}.`,
         });
-        console.log('�� Challenge accepted successfully for user:', user.username, 'Challenge:', selectedChallenge.id);
+        console.log('✅ Challenge accepted successfully for user:', user.username, 'Challenge:', selectedChallenge.id);
 
         // Mark that user accepted from dashboard for auto-recovery
         sessionStorage.setItem('challengeAcceptedFrom', 'dashboard');
@@ -697,6 +697,25 @@ export default function Index() {
                   className="text-red-600 border-red-200 hover:bg-red-50 font-bold"
                 >
                   💥 Nuclear Reset
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    console.log('🎯 Fixing points system rendering...');
+                    const result = fixPointsSystemRendering();
+                    toast({
+                      title: result.success ? "🎯 Points System Fixed" : "❌ Fix Failed",
+                      description: `Applied ${result.fixes.length} fixes`,
+                      duration: 3000
+                    });
+                    if (result.success) {
+                      setTimeout(() => window.location.reload(), 2000);
+                    }
+                  }}
+                  className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                >
+                  Fix Points
                 </Button>
                 <Button
                   size="sm"
