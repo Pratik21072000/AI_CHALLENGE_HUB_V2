@@ -202,9 +202,14 @@ export const reviewSubmission: RequestHandler = (req, res) => {
   review.reviewedAt = new Date().toISOString();
   review.reviewComment = comment;
   review.pointsAwarded = pointsAwarded;
-  
+
   // Update submission status
   submission.status = newStatus;
+
+  // Set retention period for traceability (challenges remain visible for 7 days after review)
+  const retentionDate = new Date();
+  retentionDate.setDate(retentionDate.getDate() + 7);
+  submission.retentionUntil = retentionDate.toISOString();
 
   // Create audit log entry
   const auditEntry: AuditLogEntry = {
