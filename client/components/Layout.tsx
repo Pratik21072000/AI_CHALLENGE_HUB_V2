@@ -47,10 +47,10 @@ export default function Layout({ children }: LayoutProps) {
   useEffect(() => {
     const handleEmailsSent = (event: CustomEvent) => {
       const { count, total, challengeTitle } = event.detail;
-      if (user?.role === 'Management' || user?.role === 'Admin') {
+      if (user?.role === 'Management' || user?.role === 'Admin' || user?.role === 'Employee') {
         toast({
           title: "Email Notifications Sent!",
-          description: `Notified ${count}/${total} subscribed employees about "${challengeTitle}"`,
+          description: `Notified ${count}/${total} subscribed users about "${challengeTitle}"`,
           duration: 5000,
         });
       }
