@@ -6,7 +6,6 @@ import {
   Trophy,
   Home,
   Upload,
-  Bell,
   Search,
   FileText,
   LogOut
