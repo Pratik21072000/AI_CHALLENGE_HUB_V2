@@ -296,6 +296,31 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     });
   };
 
+  const downloadFile = (fileUrl: string) => {
+    try {
+      // Retrieve file from localStorage
+      const fileData = localStorage.getItem(`challengeHub_file_${fileUrl}`);
+      if (!fileData) {
+        console.error('File not found:', fileUrl);
+        return;
+      }
+
+      const { content, fileName, mimeType } = JSON.parse(fileData);
+
+      // Create download link
+      const link = document.createElement('a');
+      link.href = content; // base64 data URL
+      link.download = fileName;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      console.log('✅ Downloaded file:', fileName);
+    } catch (error) {
+      console.error('Failed to download file:', error);
+    }
+  };
+
   const value: SubmissionContextType = {
     submissions,
     submitSolution,
@@ -303,7 +328,8 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     getUserSubmission,
     getSubmissionCount,
     updateSubmissionStatus,
-    removeSubmission
+    removeSubmission,
+    downloadFile
   };
 
   return (
