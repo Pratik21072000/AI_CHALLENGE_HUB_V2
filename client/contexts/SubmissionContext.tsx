@@ -231,6 +231,7 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
       // Create the frontend submission object using the backend ID
       const newSubmission: ChallengeSubmission = {
         ...backendSubmission,
+        fileUrl: mainFileUrl || backendSubmission.fileUrl, // Use stored file ID or fallback to backend URL
         supportingDocs: supportingDocs.length > 0 ? supportingDocs : undefined,
       };
 
