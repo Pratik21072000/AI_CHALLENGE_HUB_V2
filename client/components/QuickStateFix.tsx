@@ -25,19 +25,34 @@ export default function QuickStateFix() {
 
   const fixState = async () => {
     setIsFixing(true);
-    
+
     try {
-      // Import the fix utility
+      // First try standard fix
       const { fixCorruptedState } = await import('@/utils/debugAndFixState');
       const success = fixCorruptedState(user.username);
-      
+
       if (success) {
-        console.log('✅ State fix completed');
+        console.log('✅ Standard state fix completed');
         alert('State fixed! Click OK to refresh the page.');
         window.location.reload();
+      } else {
+        // If standard fix fails, try submission flow fix
+        console.log('🔧 Standard fix failed, trying submission flow fix...');
+        const { fixChallengeSubmissionFlow } = await import('@/utils/challengeFlowFixer');
+        const flowResult = fixChallengeSubmissionFlow(user.username);
+
+        if (flowResult.success && flowResult.fixesApplied.length > 0) {
+          console.log('✅ Submission flow fix completed');
+          alert(`Applied ${flowResult.fixesApplied.length} fixes! Click OK to refresh.`);
+          window.location.reload();
+        } else {
+          console.log('⚠️ Basic fixes didn\'t work, user should try Nuclear Reset');
+          alert('Basic fixes completed but you may still have issues. Try the Nuclear Reset option in the debug controls if problems persist.');
+        }
       }
     } catch (error) {
       console.error('Failed to fix state:', error);
+      alert('Fix failed. Please try the Nuclear Reset option in debug controls.');
     } finally {
       setIsFixing(false);
     }
