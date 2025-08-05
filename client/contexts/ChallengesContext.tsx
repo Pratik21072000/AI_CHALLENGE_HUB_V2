@@ -276,6 +276,17 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
       addChallenge(newChallengeData);
       console.log('✅ Challenge saved locally first:', newChallengeData.title);
 
+      // Verify the save worked
+      const savedChallenges = JSON.parse(localStorage.getItem('challengeHub_challenges') || '[]');
+      const challengeExists = savedChallenges.some((ch: any) => ch.id === newChallengeData.id);
+
+      if (!challengeExists) {
+        console.error('❌ Challenge save verification failed - attempting recovery');
+        // Force save again
+        savedChallenges.unshift(newChallengeData);
+        localStorage.setItem('challengeHub_challenges', JSON.stringify(savedChallenges));
+      }
+
       // Send email notifications for live challenges
       if (challengeStatus === 'Open') {
         sendNewChallengeNotifications(newChallengeData);
