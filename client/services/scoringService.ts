@@ -82,8 +82,10 @@ class ScoringService {
         break;
 
       case 'rework':
-        penalties += config.reworkPenalty;
-        finalPoints = basePoints - config.reworkPenalty;
+        // Default rework penalty (managers can override this when reviewing)
+        const defaultReworkPenalty = 100;
+        penalties += defaultReworkPenalty;
+        finalPoints = basePoints - defaultReworkPenalty;
         if (isLate) {
           penalties += config.missedDeadlinePenalty;
           finalPoints -= config.missedDeadlinePenalty;
