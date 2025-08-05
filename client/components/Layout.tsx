@@ -60,11 +60,6 @@ export default function Layout({ children }: LayoutProps) {
 
             {/* Navigation and User */}
             <div className="flex items-center space-x-4">
-              <ThemeToggle />
-
-              <Button variant="ghost" size="icon">
-                <Bell className="w-5 h-5" />
-              </Button>
               
               <Avatar className="w-8 h-8">
                 <AvatarImage src="/placeholder.svg" />
