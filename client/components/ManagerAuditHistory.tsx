@@ -190,6 +190,15 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
             <Badge variant="outline" className="text-sm">
               {auditLogs.length} total
             </Badge>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={handleManualRefresh}
+              disabled={isRefreshing}
+            >
+              <RotateCcw className={`w-4 h-4 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+              Refresh
+            </Button>
             {auditLogs.length > maxEntries && (
               <Dialog>
                 <DialogTrigger asChild>
