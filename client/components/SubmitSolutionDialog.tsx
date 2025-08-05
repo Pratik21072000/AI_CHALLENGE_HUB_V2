@@ -102,10 +102,34 @@ export default function SubmitSolutionDialog({
 
   const handleFileUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(event.target.files || []);
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB limit
+
+    // Filter files by size and show warnings for oversized files
+    const validFiles: File[] = [];
+    const oversizedFiles: string[] = [];
+
+    files.forEach(file => {
+      if (file.size <= MAX_FILE_SIZE) {
+        validFiles.push(file);
+      } else {
+        const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+        oversizedFiles.push(`${file.name} (${sizeMB}MB)`);
+      }
+    });
+
+    // Add valid files to form data
     setFormData(prev => ({
       ...prev,
-      solutionFiles: [...prev.solutionFiles, ...files]
+      solutionFiles: [...prev.solutionFiles, ...validFiles]
     }));
+
+    // Show warning for oversized files
+    if (oversizedFiles.length > 0) {
+      alert(`The following files exceed the 5MB limit and were not added:\n\n${oversizedFiles.join('\n')}\n\nSuggestions:\n• Compress files using zip/rar\n• Upload to cloud storage and share the link\n• Use smaller file formats`);
+    }
+
+    // Clear the input to allow re-uploading the same file
+    event.target.value = '';
   };
 
   const removeFile = (index: number) => {
