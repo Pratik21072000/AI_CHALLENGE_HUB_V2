@@ -40,15 +40,8 @@ export default function ScoringConfig() {
   const loadScoringConfig = async () => {
     setIsLoading(true);
     try {
-      // Try to load from localStorage first (for demo purposes)
-      const storedConfig = localStorage.getItem('challengeHub_scoring_config');
-      if (storedConfig) {
-        const parsedConfig = JSON.parse(storedConfig);
-        setConfig(parsedConfig);
-      } else {
-        // Use default config if none stored
-        setConfig(DEFAULT_CONFIG);
-      }
+      const loadedConfig = scoringService.getScoringConfig();
+      setConfig(loadedConfig);
     } catch (error) {
       console.error('Error loading scoring config:', error);
       toast({
@@ -56,6 +49,7 @@ export default function ScoringConfig() {
         description: "Failed to load scoring configuration. Using default values.",
         variant: "destructive"
       });
+      setConfig(DEFAULT_CONFIG);
     } finally {
       setIsLoading(false);
     }
