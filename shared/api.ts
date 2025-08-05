@@ -125,3 +125,26 @@ export interface ErrorResponse {
   error: string;
   message: string;
 }
+
+// Audit Log Types
+export interface AuditLogEntry {
+  id: string;
+  challengeId: string;
+  action: 'approve' | 'reject' | 'rework';
+  performedBy: string;
+  timestamp: string;
+  optionalComments?: string;
+  awardedPoints?: number;
+  submissionId?: string;
+  targetUsername?: string;
+}
+
+export interface GetAuditLogRequest {
+  challengeId: string;
+}
+
+export interface GetAuditLogResponse {
+  success: boolean;
+  data: AuditLogEntry[];
+  message?: string;
+}
