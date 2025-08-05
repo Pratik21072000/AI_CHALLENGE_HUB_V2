@@ -296,21 +296,25 @@ export default function ReviewChallenges() {
 
           {/* Collapsible Audit History Section */}
           <div
-            className={`transition-all duration-300 ease-in-out overflow-hidden ${
+            className={`transition-all duration-500 ease-in-out overflow-hidden ${
               isAuditLogExpanded
-                ? 'max-h-screen opacity-100 transform translate-y-0'
-                : 'max-h-0 opacity-0 transform -translate-y-2'
+                ? 'max-h-[800px] opacity-100 transform translate-y-0'
+                : 'max-h-0 opacity-0 transform -translate-y-4'
             }`}
           >
-            <div className="pt-2">
-              <ManagerAuditHistory
-                challengeIds={challenges
-                  .filter(c => submissions.some(s => s.challengeId === c.id))
-                  .map(c => c.id)}
-                maxEntries={5}
-                hasSubmissions={submissions.length > 0}
-                compact={true}
-              />
+            <div className={`transition-all duration-300 ${isAuditLogExpanded ? 'pt-4' : 'pt-0'}`}>
+              {isAuditLogExpanded && (
+                <div className="animate-in slide-in-from-top-2 duration-300">
+                  <ManagerAuditHistory
+                    challengeIds={challenges
+                      .filter(c => submissions.some(s => s.challengeId === c.id))
+                      .map(c => c.id)}
+                    maxEntries={5}
+                    hasSubmissions={submissions.length > 0}
+                    compact={true}
+                  />
+                </div>
+              )}
             </div>
           </div>
         </div>
