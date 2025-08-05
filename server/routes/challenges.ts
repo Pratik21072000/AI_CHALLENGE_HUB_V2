@@ -21,6 +21,7 @@ let legacyChallenges: Challenge[] = [
     points: 1200,
     penaltyPoints: 100,
     deadline: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    attachments: ['dashboard-wireframes.pdf', 'design-system-guide.pdf', 'api-documentation.docx'],
     createdBy: 'Sarah Wilson',
     createdAt: new Date().toISOString()
   },
