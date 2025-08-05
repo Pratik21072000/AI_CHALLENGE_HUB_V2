@@ -19,7 +19,7 @@ export const checkForOldDataAndRefresh = () => {
     try {
       const parsed = JSON.parse(submissions);
       const hasOldFormat = parsed.some((sub: any) => isOldSubmissionFormat(sub.id));
-      
+
       if (hasOldFormat) {
         console.log('🔄 Detected old data format, clearing and refreshing...');
         clearOldSubmissionData();
@@ -32,3 +32,12 @@ export const checkForOldDataAndRefresh = () => {
   }
   return false;
 };
+
+// Add manual migration function to window for debugging
+if (typeof window !== 'undefined') {
+  (window as any).fixSubmissionData = () => {
+    console.log('🔧 Manual submission data fix triggered');
+    clearOldSubmissionData();
+    window.location.reload();
+  };
+}
