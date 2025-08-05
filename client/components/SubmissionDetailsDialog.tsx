@@ -4,6 +4,7 @@ import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } f
 import { Separator } from '@/components/ui/separator';
 import { ExternalLink, Code, Globe, FileText, Calendar, User, Download } from 'lucide-react';
 import { Challenge } from '@shared/types';
+import { useSubmission } from '@/contexts/SubmissionContext';
 
 interface SubmissionDetailsDialogProps {
   challenge: Challenge;
