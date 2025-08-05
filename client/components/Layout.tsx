@@ -19,6 +19,7 @@ import CreateChallengeDialog from '@/components/CreateChallengeDialog';
 import UserPointsDisplay from '@/components/UserPointsDisplay';
 import PointsSystemMonitor from '@/components/PointsSystemMonitor';
 import MySQLStatusIndicator from '@/components/MySQLStatusIndicator';
+import { toast } from '@/hooks/use-toast';
 
 interface LayoutProps {
   children: React.ReactNode;
