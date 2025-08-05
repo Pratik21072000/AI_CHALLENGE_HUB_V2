@@ -46,9 +46,17 @@ interface SubmissionContextType {
 
 const SubmissionContext = createContext<SubmissionContextType | undefined>(undefined);
 
-// Helper function to convert File to base64 string
+// Helper function to convert File to base64 string with size validation
 const fileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
+    // File size limit: 2MB per file (base64 will be ~33% larger)
+    const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+
+    if (file.size > MAX_FILE_SIZE) {
+      reject(new Error(`File "${file.name}" is too large. Maximum size is 2MB.`));
+      return;
+    }
+
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
@@ -60,6 +68,39 @@ const fileToBase64 = (file: File): Promise<string> => {
     };
     reader.onerror = (error) => reject(error);
   });
+};
+
+// Helper function to safely store data with quota error handling
+const safeLocalStorageSet = (key: string, value: string): boolean => {
+  try {
+    localStorage.setItem(key, value);
+    return true;
+  } catch (error) {
+    if (error instanceof Error && error.name === 'QuotaExceededError') {
+      console.error('❌ localStorage quota exceeded for key:', key);
+      console.error('Available storage space exhausted. Consider deleting old files.');
+      return false;
+    }
+    console.error('❌ localStorage error:', error);
+    return false;
+  }
+};
+
+// Helper function to get available localStorage space estimate
+const getLocalStorageUsage = (): { used: number; available: number } => {
+  let used = 0;
+  for (let key in localStorage) {
+    if (localStorage.hasOwnProperty(key)) {
+      used += localStorage[key].length + key.length;
+    }
+  }
+
+  // Rough estimate - actual limits vary by browser
+  const estimated_limit = 5 * 1024 * 1024; // 5MB estimate
+  return {
+    used,
+    available: Math.max(0, estimated_limit - used)
+  };
 };
 
 // Mock initial submissions for testing
