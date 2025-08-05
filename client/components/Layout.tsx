@@ -13,7 +13,6 @@ import {
 import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
 import CreateChallengeDialog from '@/components/CreateChallengeDialog';
-import ThemeToggle from '@/components/ThemeToggle';
 import UserPointsDisplay from '@/components/UserPointsDisplay';
 import PointsSystemMonitor from '@/components/PointsSystemMonitor';
 import MySQLStatusIndicator from '@/components/MySQLStatusIndicator';
