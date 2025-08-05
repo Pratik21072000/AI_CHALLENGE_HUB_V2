@@ -110,8 +110,9 @@ export default function ReviewSubmissionCard({
 
   const handleRework = () => {
     if (reworkComment.trim()) {
-      onRework(submission.id, reworkComment.trim());
+      onRework(submission.id, reworkComment.trim(), reworkPenalty);
       setReworkComment('');
+      setReworkPenalty(50); // Reset to default
       setIsReworkDialogOpen(false);
     }
   };
