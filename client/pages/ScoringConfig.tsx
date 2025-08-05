@@ -235,17 +235,7 @@ export default function ScoringConfig() {
                 </p>
               </div>
 
-              {/* Scoring Logic Explanation */}
-              <div className="mt-8 p-4 bg-blue-50 rounded-lg border border-blue-200">
-                <h3 className="font-semibold text-blue-900 mb-2">🧠 Scoring Logic</h3>
-                <div className="text-sm text-blue-800 space-y-1">
-                  <p>• <strong>Approved + on time</strong> → Full base points ({config.challengeBasePoints})</p>
-                  <p>• <strong>Approved + late</strong> → {config.challengeBasePoints} - {config.missedDeadlinePenalty} = {config.challengeBasePoints - config.missedDeadlinePenalty} points</p>
-                  <p>• <strong>Rework</strong> → {config.challengeBasePoints} - {config.reworkPenalty} = {config.challengeBasePoints - config.reworkPenalty} points</p>
-                  <p>• <strong>Denied/Reject</strong> → 0 points</p>
-                  <p>• <strong>Not submitted yet</strong> → 0 points</p>
-                </div>
-              </div>
+
 
               {/* Leaderboard Preview */}
               {leaderboardData.length > 0 && (
