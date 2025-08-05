@@ -209,52 +209,101 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
   }
 
   return (
-    <Card>
-      <CardHeader>
-        <CardTitle className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <History className="w-5 h-5 text-blue-600" />
-            Recent Review History
+    <Card className={compact ? 'shadow-sm' : ''}>
+      {!compact && (
+        <CardHeader>
+          <CardTitle className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <History className="w-5 h-5 text-blue-600" />
+              Recent Review History
+            </div>
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="text-sm">
+                {auditLogs.length} total
+              </Badge>
+              <Button
+                variant="outline"
+                size="sm"
+                onClick={handleManualRefresh}
+                disabled={isRefreshing}
+              >
+                <RotateCcw className={`w-4 h-4 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+                Refresh
+              </Button>
+              {auditLogs.length > maxEntries && (
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="outline" size="sm">
+                      <Eye className="w-4 h-4 mr-1" />
+                      View All
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle className="flex items-center gap-2">
+                        <History className="w-5 h-5" />
+                        Complete Review History ({auditLogs.length} entries)
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-3 mt-4">
+                      {auditLogs.map((log) => (
+                        <AuditLogCard key={log.id} log={log} />
+                      ))}
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              )}
+            </div>
+          </CardTitle>
+        </CardHeader>
+      )}
+      {compact && (
+        <CardHeader className="pb-4">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-2">
+              <History className="w-4 h-4 text-blue-600" />
+              <span className="text-lg font-semibold">Review History</span>
+              <Badge variant="outline" className="text-xs">
+                {auditLogs.length} entries
+              </Badge>
+            </div>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="ghost"
+                size="sm"
+                onClick={handleManualRefresh}
+                disabled={isRefreshing}
+              >
+                <RotateCcw className={`w-3 h-3 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+                Refresh
+              </Button>
+              {auditLogs.length > maxEntries && (
+                <Dialog>
+                  <DialogTrigger asChild>
+                    <Button variant="ghost" size="sm">
+                      <Eye className="w-3 h-3 mr-1" />
+                      View All
+                    </Button>
+                  </DialogTrigger>
+                  <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                    <DialogHeader>
+                      <DialogTitle className="flex items-center gap-2">
+                        <History className="w-5 h-5" />
+                        Complete Review History ({auditLogs.length} entries)
+                      </DialogTitle>
+                    </DialogHeader>
+                    <div className="space-y-3 mt-4">
+                      {auditLogs.map((log) => (
+                        <AuditLogCard key={log.id} log={log} />
+                      ))}
+                    </div>
+                  </DialogContent>
+                </Dialog>
+              )}
+            </div>
           </div>
-          <div className="flex items-center gap-2">
-            <Badge variant="outline" className="text-sm">
-              {auditLogs.length} total
-            </Badge>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleManualRefresh}
-              disabled={isRefreshing}
-            >
-              <RotateCcw className={`w-4 h-4 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
-              Refresh
-            </Button>
-            {auditLogs.length > maxEntries && (
-              <Dialog>
-                <DialogTrigger asChild>
-                  <Button variant="outline" size="sm">
-                    <Eye className="w-4 h-4 mr-1" />
-                    View All
-                  </Button>
-                </DialogTrigger>
-                <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
-                  <DialogHeader>
-                    <DialogTitle className="flex items-center gap-2">
-                      <History className="w-5 h-5" />
-                      Complete Review History ({auditLogs.length} entries)
-                    </DialogTitle>
-                  </DialogHeader>
-                  <div className="space-y-3 mt-4">
-                    {auditLogs.map((log) => (
-                      <AuditLogCard key={log.id} log={log} />
-                    ))}
-                  </div>
-                </DialogContent>
-              </Dialog>
-            )}
-          </div>
-        </CardTitle>
-      </CardHeader>
+        </CardHeader>
+      )}
       <CardContent>
         {auditLogs.length === 0 ? (
           <div className="text-center py-8">
