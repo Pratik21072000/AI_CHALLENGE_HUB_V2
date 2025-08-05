@@ -114,11 +114,12 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
     if (!user || user.role !== 'Management') return false;
 
     try {
-      // Simulate API call
-      await new Promise(resolve => setTimeout(resolve, 1500));
-
       const review = reviews.find(r => r.submissionId === submissionId);
       if (!review) return false;
+
+      // Call the real API endpoint that creates audit logs
+      const apiService = await import('@/services/api');
+      await apiService.apiService.reviewSubmission(submissionId, 'approve', comment);
 
       // Backend-based point calculation logic
       const basePoints = 500; // Fixed backend value, not displayed in UI
