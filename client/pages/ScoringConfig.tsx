@@ -94,9 +94,6 @@ export default function ScoringConfig() {
       // Update all existing submission points with new configuration
       scoringService.updateAllSubmissionPoints();
 
-      // Refresh leaderboard preview
-      loadLeaderboardData();
-
       toast({
         title: "✅ Configuration Saved",
         description: "Scoring configuration updated and all submission points recalculated successfully.",
