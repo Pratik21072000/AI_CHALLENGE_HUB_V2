@@ -295,12 +295,38 @@ export default function NewLeaderboard() {
     return entries;
   }, [acceptances, submissions, reviews, timeFilter, refreshKey]);
 
+  // Convert localStorage data to match LeaderboardEntry format
+  const convertedLocalStorageData: LeaderboardEntry[] = localStorageLeaderboardData.map(lsUser => {
+    const userInfo = getUserInfo(lsUser.userId);
+    return {
+      username: lsUser.userId,
+      displayName: lsUser.name,
+      initials: userInfo.initials,
+      rank: lsUser.rank,
+      totalPoints: lsUser.totalPoints,
+      challengesCompleted: lsUser.challengesCompleted,
+      departmentRole: userInfo.departmentRole,
+      statusBreakdown: {
+        approved: lsUser.submissions.filter(s => s.status === 'Approved').length,
+        rework: lsUser.submissions.filter(s => s.status === 'Rework').length,
+        rejected: lsUser.submissions.filter(s => s.status === 'Denied').length
+      }
+    };
+  });
+
+  // Select data source based on toggle
+  const leaderboardData = useLocalStorageLeaderboard ? convertedLocalStorageData : contextLeaderboardData;
+
   // Split data into top 3 and others
   const topThree = leaderboardData.slice(0, 3);
   const otherRanks = leaderboardData.slice(3);
 
   // Calculate total stats
-  const totalStats = {
+  const totalStats = useLocalStorageLeaderboard ? {
+    participants: leaderboardStats.totalUsers,
+    totalPoints: leaderboardStats.totalPoints,
+    totalChallenges: leaderboardStats.totalSubmissions
+  } : {
     participants: leaderboardData.length,
     totalPoints: leaderboardData.reduce((sum, entry) => sum + entry.totalPoints, 0),
     totalChallenges: leaderboardData.reduce((sum, entry) => sum + entry.challengesCompleted, 0)
