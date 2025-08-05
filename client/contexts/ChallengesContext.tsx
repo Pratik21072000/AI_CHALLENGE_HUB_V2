@@ -143,8 +143,20 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
 
-  // Initialize demo subscription data if not exists
+  // Initialize demo subscription data if not exists and validate data integrity
   useEffect(() => {
+    // First, validate data integrity
+    const validateIntegrity = async () => {
+      try {
+        const { validateDataIntegrity } = await import('@/utils/debugAndFixState');
+        validateDataIntegrity();
+      } catch (error) {
+        console.warn('Could not load data validation utility:', error);
+      }
+    };
+
+    validateIntegrity();
+
     const existingSubscriptions = localStorage.getItem('challengeHub_subscriptions');
     if (!existingSubscriptions) {
       // Set up some demo subscriptions for testing
