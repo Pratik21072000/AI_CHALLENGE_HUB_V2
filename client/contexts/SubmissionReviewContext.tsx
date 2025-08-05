@@ -121,23 +121,16 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
     if (storedReviews) {
       try {
         const loadedReviews = JSON.parse(storedReviews);
-        // Merge with current submission-based reviews
-        setReviews(prev => {
-          const merged = [...prev];
-          loadedReviews.forEach((stored: SubmissionReview) => {
-            const existingIndex = merged.findIndex(r => r.submissionId === stored.submissionId);
-            if (existingIndex >= 0) {
-              merged[existingIndex] = { ...merged[existingIndex], ...stored };
-            } else {
-              merged.push(stored);
-            }
-          });
-          return merged;
-        });
+        setReviews(loadedReviews);
+        console.log('✅ Loaded reviews from localStorage:', loadedReviews.length, 'records');
+        console.log('  - Review details:', loadedReviews);
       } catch (error) {
-        console.error('Error loading reviews:', error);
+        console.error('❌ Error loading reviews from localStorage:', error);
       }
+    } else {
+      console.log('📝 No stored reviews found, starting fresh');
     }
+    setIsLoadingFromStorage(false);
   }, []);
 
   // Save reviews to localStorage whenever they change
