@@ -260,7 +260,10 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
             <History className="w-12 h-12 text-gray-300 mx-auto mb-3" />
             <h3 className="text-sm font-medium text-gray-900 mb-1">No Review History</h3>
             <p className="text-sm text-gray-500">
-              Review history will appear here as you approve, reject, or request rework on submissions.
+              {!hasSubmissions
+                ? "No submissions have been made yet. Review history will appear here once employees submit solutions."
+                : "Review history will appear here as you approve, reject, or request rework on submissions."
+              }
             </p>
           </div>
         ) : (
