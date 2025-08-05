@@ -115,7 +115,8 @@ export default function ScoringConfig() {
   };
 
   return (
-    <div className="max-w-4xl mx-auto p-6">
+    <Layout>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
       <div className="mb-8">
         <div className="flex items-center gap-3 mb-2">
           <Settings className="w-8 h-8 text-blue-600" />
@@ -124,7 +125,7 @@ export default function ScoringConfig() {
         <p className="text-gray-600">Configure point values for challenge creation and penalty rules</p>
       </div>
 
-      <Card>
+        <Card className="max-w-4xl">
         <CardHeader>
           <CardTitle>Point System Configuration</CardTitle>
           <CardDescription>
@@ -228,7 +229,8 @@ export default function ScoringConfig() {
             </>
           )}
         </CardContent>
-      </Card>
-    </div>
+        </Card>
+      </div>
+    </Layout>
   );
 }
