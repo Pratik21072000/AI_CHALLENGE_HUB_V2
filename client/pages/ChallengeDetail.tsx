@@ -948,11 +948,33 @@ export default function ChallengeDetail() {
                       {challenge.attachments && challenge.attachments.length > 0 ? (
                         <div className="space-y-2">
                           {challenge.attachments.map((attachment, index) => (
-                            <div key={index} className="flex items-center space-x-3 p-3 bg-orange-50 border border-orange-200 rounded-lg hover:bg-orange-100 transition-colors cursor-pointer">
-                              <FileText className="w-4 h-4 text-orange-600 flex-shrink-0" />
-                              <span className="text-orange-800 hover:text-orange-900 font-medium text-sm truncate">
-                                {attachment}
-                              </span>
+                            <div key={index} className="flex items-center justify-between space-x-3 p-3 bg-orange-50 border border-orange-200 rounded-lg hover:bg-orange-100 transition-colors">
+                              <div className="flex items-center space-x-3 flex-1 min-w-0">
+                                <FileText className="w-4 h-4 text-orange-600 flex-shrink-0" />
+                                <span className="text-orange-800 font-medium text-sm truncate">
+                                  {attachment}
+                                </span>
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() => {
+                                  // Create a mock download since we don't have actual files
+                                  const element = document.createElement('a');
+                                  element.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(`Mock file content for: ${attachment}`);
+                                  element.download = attachment;
+                                  document.body.appendChild(element);
+                                  element.click();
+                                  document.body.removeChild(element);
+                                  toast({
+                                    title: "Download Started",
+                                    description: `Downloading ${attachment}...`,
+                                  });
+                                }}
+                                className="text-orange-600 hover:text-orange-700 hover:bg-orange-200 p-2 h-8 w-8"
+                              >
+                                <Download className="w-4 h-4" />
+                              </Button>
                             </div>
                           ))}
                         </div>
