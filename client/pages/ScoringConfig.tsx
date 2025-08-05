@@ -85,16 +85,22 @@ export default function ScoringConfig() {
         throw new Error('Rework Penalty cannot be negative');
       }
 
-      // Save to localStorage (in real app, this would be an API call)
-      localStorage.setItem('challengeHub_scoring_config', JSON.stringify(config));
+      // Save configuration using scoring service
+      const saved = scoringService.saveScoringConfig(config);
+      if (!saved) {
+        throw new Error('Failed to save configuration');
+      }
 
-      // TODO: In real implementation, also update existing challenge submissions
-      // await updateExistingSubmissionPoints(config);
+      // Update all existing submission points with new configuration
+      scoringService.updateAllSubmissionPoints();
 
       toast({
         title: "✅ Configuration Saved",
-        description: "Scoring configuration has been updated successfully.",
+        description: "Scoring configuration updated and all submission points recalculated successfully.",
       });
+
+      // Trigger custom event for other components to refresh
+      window.dispatchEvent(new CustomEvent('challengeHub:scoringConfigUpdated'));
     } catch (error) {
       console.error('Error saving scoring config:', error);
       toast({
