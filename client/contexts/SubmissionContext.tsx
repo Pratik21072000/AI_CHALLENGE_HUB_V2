@@ -384,6 +384,54 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     }
   };
 
+  const cleanupOldFiles = (daysToKeep: number = 7) => {
+    try {
+      const cutoffTime = Date.now() - (daysToKeep * 24 * 60 * 60 * 1000);
+      const keysToRemove: string[] = [];
+      let totalSize = 0;
+
+      // Find old file entries
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('challengeHub_file_')) {
+          try {
+            const data = localStorage.getItem(key);
+            if (data) {
+              totalSize += data.length;
+              // Extract timestamp from file ID pattern
+              const match = key.match(/-(\d+)-/);
+              if (match) {
+                const timestamp = parseInt(match[1]);
+                if (timestamp < cutoffTime) {
+                  keysToRemove.push(key);
+                }
+              }
+            }
+          } catch (error) {
+            // If we can't parse, consider it for removal
+            keysToRemove.push(key);
+          }
+        }
+      }
+
+      // Remove old files
+      let removedSize = 0;
+      keysToRemove.forEach(key => {
+        const data = localStorage.getItem(key);
+        if (data) removedSize += data.length;
+        localStorage.removeItem(key);
+      });
+
+      console.log(`🧹 Cleaned up ${keysToRemove.length} old files, freed ${(removedSize / 1024 / 1024).toFixed(1)}MB`);
+      console.log(`📊 Total file storage: ${(totalSize / 1024 / 1024).toFixed(1)}MB`);
+
+      return { removed: keysToRemove.length, freedSpace: removedSize };
+    } catch (error) {
+      console.error('Error during file cleanup:', error);
+      return { removed: 0, freedSpace: 0 };
+    }
+  };
+
   const value: SubmissionContextType = {
     submissions,
     submitSolution,
