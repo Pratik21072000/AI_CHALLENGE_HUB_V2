@@ -57,6 +57,16 @@ export default function Index() {
     console.log('🔄 Dashboard mounted - refreshing all data');
     refreshAcceptances();
   }, [refreshAcceptances]);
+
+  // Listen for scoring configuration updates
+  React.useEffect(() => {
+    const handleScoringUpdate = () => {
+      setScoringRefreshKey(prev => prev + 1);
+    };
+
+    window.addEventListener('challengeHub:scoringConfigUpdated', handleScoringUpdate);
+    return () => window.removeEventListener('challengeHub:scoringConfigUpdated', handleScoringUpdate);
+  }, []);
   const [statusFilter, setStatusFilter] = useState<string>(() => {
     return localStorage.getItem('challengeHub_statusFilter') || 'all';
   });
