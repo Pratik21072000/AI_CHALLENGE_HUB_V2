@@ -517,9 +517,41 @@ export default function NewLeaderboard() {
               <div className="text-center py-12">
                 <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-xl font-medium text-gray-900 mb-2">No Rankings Available</h3>
-                <p className="text-gray-500">
-                  Complete and get your challenges reviewed to appear on the leaderboard!
-                </p>
+                {useLocalStorageLeaderboard ? (
+                  <div>
+                    <p className="text-gray-500 mb-4">
+                      No rankings available. Submit and review challenges to see rankings.
+                    </p>
+                    <div className="flex justify-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const result = localStorageLeaderboard.importFromContexts();
+                          if (result.imported > 0) {
+                            loadLocalStorageLeaderboard();
+                            alert(`Imported ${result.imported} submissions from context data!`);
+                          } else {
+                            alert('No data to import from context.');
+                          }
+                        }}
+                        className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                      >
+                        Import Existing Data
+                      </Button>
+                    </div>
+                    <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <p className="text-xs text-yellow-800">
+                        💡 Limitation Note: Leaderboard reflects data only from this browser/session.
+                        Final scoring will sync once backend storage is enabled.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-gray-500">
+                    Complete and get your challenges reviewed to appear on the leaderboard!
+                  </p>
+                )}
               </div>
             ) : (
               <div className="space-y-2">
