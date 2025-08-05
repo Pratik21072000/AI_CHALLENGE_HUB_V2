@@ -3,19 +3,20 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
-import { 
-  History, 
-  CheckCircle, 
-  XCircle, 
-  RefreshCw, 
-  User, 
-  Clock, 
+import {
+  History,
+  CheckCircle,
+  XCircle,
+  RefreshCw,
+  User,
+  Clock,
   MessageSquare,
   Trophy,
   Loader2,
   AlertCircle,
   Eye,
-  Calendar
+  Calendar,
+  RotateCcw
 } from 'lucide-react';
 import { AuditLogEntry } from '@shared/api';
 import { apiService } from '@/services/api';
