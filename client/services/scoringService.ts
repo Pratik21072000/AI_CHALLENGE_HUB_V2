@@ -125,24 +125,36 @@ class ScoringService {
    */
   calculateUserTotalPoints(username: string): number {
     try {
-      // Get all submissions for the user
+      // Get all user data
       const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
       const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
-      
+      const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+
       // Get user's acceptances
       const userAcceptances = acceptances.filter((acc: any) => acc.username === username);
-      
+
       let totalPoints = 0;
 
       userAcceptances.forEach((acceptance: any) => {
-        // Find corresponding submission
-        const submission = submissions.find((sub: any) => 
+        // Find corresponding submission and review
+        const submission = submissions.find((sub: any) =>
           sub.challengeId === acceptance.challengeId && sub.username === username
         );
 
-        if (submission) {
+        const review = reviews.find((rev: any) =>
+          rev.challengeId === acceptance.challengeId && rev.username === username
+        );
+
+        // Priority 1: Use points from review if available (manager set points)
+        if (review && review.pointsAwarded !== undefined && review.pointsAwarded !== null) {
+          totalPoints += review.pointsAwarded;
+          return;
+        }
+
+        // Priority 2: Calculate based on review status
+        if (review && submission) {
           const score = this.calculateSubmissionPoints(
-            submission.status || 'pending',
+            review.status || 'pending',
             submission.submittedAt,
             acceptance.committedDate,
             acceptance.challengeId
@@ -151,6 +163,7 @@ class ScoringService {
         }
       });
 
+      console.log(`💰 Calculated total points for ${username}:`, totalPoints);
       return totalPoints;
     } catch (error) {
       console.error('Error calculating user total points:', error);
