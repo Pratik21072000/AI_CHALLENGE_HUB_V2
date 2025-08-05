@@ -19,7 +19,8 @@ import {
   getAllReviews,
   reviewSubmission,
   getUserSubmissions,
-  getChallengeSubmissions
+  getChallengeSubmissions,
+  getAuditLog
 } from "./routes/submissions";
 import {
   getUserData,
