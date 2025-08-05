@@ -45,6 +45,25 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
   const { getChallenge } = useChallenges();
   const [reviews, setReviews] = useState<SubmissionReview[]>([]);
 
+  // Helper function to validate submission ID format
+  const validateSubmissionId = async (submissionId: string): Promise<boolean> => {
+    if (!submissionId || (!submissionId.startsWith('sub') && submissionId.includes('-ch'))) {
+      console.error('❌ Invalid submission ID format:', submissionId);
+      console.log('🔄 This appears to be an old submission format. Please refresh the page.');
+
+      // Show user-friendly error
+      const { toast } = await import('@/hooks/use-toast');
+      toast({
+        title: "Data Sync Issue",
+        description: "Please refresh the page to sync with the latest data.",
+        variant: "destructive"
+      });
+
+      return false;
+    }
+    return true;
+  };
+
   // Create review entries from submissions
   useEffect(() => {
     const submissionReviews = submissions.map((submission: ChallengeSubmission): SubmissionReview => {
