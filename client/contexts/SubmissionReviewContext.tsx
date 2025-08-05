@@ -271,12 +271,17 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
       const apiService = await import('@/services/api');
       await apiService.apiService.reviewSubmission(submissionId, 'rework', comment);
 
-      // Backend-based point calculation for rework
-      const basePoints = 500; // Fixed backend value
-      const penaltyAmount = customPenalty || 75; // Use custom penalty or default to 75
-
-      // Rework Logic: Deduct custom penalty from 500 and store as final awarded points
-      const pointsAwarded = Math.max(0, basePoints - penaltyAmount);
+      // Use scoring service for dynamic point calculation
+      const score = scoringService.calculateSubmissionPoints(
+        'Rework',
+        review.submissionDate,
+        review.commitmentDate,
+        review.challengeId
+      );
+      // Allow custom penalty override if provided
+      const pointsAwarded = customPenalty !== undefined ?
+        Math.max(0, score.basePoints - customPenalty) :
+        score.finalPoints;
 
       setReviews(prev => {
         const updated = prev.map(r =>
