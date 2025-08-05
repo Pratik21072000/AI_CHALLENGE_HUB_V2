@@ -1,0 +1,308 @@
+import React, { useState, useEffect } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { 
+  History, 
+  CheckCircle, 
+  XCircle, 
+  RefreshCw, 
+  User, 
+  Clock, 
+  MessageSquare,
+  Trophy,
+  Loader2,
+  AlertCircle,
+  Eye,
+  Calendar
+} from 'lucide-react';
+import { AuditLogEntry } from '@shared/api';
+import { apiService } from '@/services/api';
+import { toast } from '@/hooks/use-toast';
+
+interface ManagerAuditHistoryProps {
+  challengeIds?: string[];  // If provided, show logs for specific challenges
+  maxEntries?: number;      // Max number of entries to show
+}
+
+const actionConfig = {
+  approve: {
+    color: 'bg-green-50 text-green-700 border-green-200',
+    icon: CheckCircle,
+    label: 'Approved',
+    bgColor: 'bg-green-100'
+  },
+  reject: {
+    color: 'bg-red-50 text-red-700 border-red-200',
+    icon: XCircle,
+    label: 'Rejected',
+    bgColor: 'bg-red-100'
+  },
+  rework: {
+    color: 'bg-orange-50 text-orange-700 border-orange-200',
+    icon: RefreshCw,
+    label: 'Rework Requested',
+    bgColor: 'bg-orange-100'
+  }
+};
+
+export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10 }: ManagerAuditHistoryProps) {
+  const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [showFullHistory, setShowFullHistory] = useState(false);
+
+  const fetchAllAuditLogs = async () => {
+    try {
+      setLoading(true);
+      setError(null);
+      
+      if (challengeIds.length === 0) {
+        // If no specific challenges, we'll show a message
+        setAuditLogs([]);
+        return;
+      }
+
+      // Fetch audit logs for all specified challenges
+      const allLogs: AuditLogEntry[] = [];
+      for (const challengeId of challengeIds) {
+        try {
+          const logs = await apiService.getAuditLog(challengeId);
+          allLogs.push(...logs);
+        } catch (err) {
+          console.warn(`Failed to fetch audit logs for challenge ${challengeId}:`, err);
+        }
+      }
+
+      // Sort all logs by timestamp (most recent first)
+      const sortedLogs = allLogs.sort((a, b) => 
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      );
+
+      setAuditLogs(sortedLogs);
+    } catch (err) {
+      console.error('Failed to fetch audit logs:', err);
+      setError(err instanceof Error ? err.message : 'Failed to load audit history');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchAllAuditLogs();
+  }, [challengeIds.join(',')]);
+
+  const formatTimestamp = (timestamp: string) => {
+    return new Date(timestamp).toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const getUserDisplayName = (username: string) => {
+    const nameMap: Record<string, string> = {
+      'employee01': 'John Doe',
+      'employee02': 'Lisa Thompson', 
+      'employee03': 'Mike Chen',
+      'manager01': 'Sarah Wilson'
+    };
+    return nameMap[username] || username;
+  };
+
+  const displayedLogs = showFullHistory ? auditLogs : auditLogs.slice(0, maxEntries);
+
+  if (loading) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <History className="w-5 h-5 text-blue-600" />
+            Recent Review History
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-center py-8">
+            <div className="text-center">
+              <Loader2 className="w-6 h-6 text-blue-600 mx-auto mb-2 animate-spin" />
+              <p className="text-sm text-gray-600">Loading history...</p>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  if (error) {
+    return (
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2">
+            <History className="w-5 h-5 text-blue-600" />
+            Recent Review History
+          </CardTitle>
+        </CardHeader>
+        <CardContent>
+          <div className="flex items-center justify-center py-8">
+            <div className="text-center">
+              <AlertCircle className="w-6 h-6 text-red-600 mx-auto mb-2" />
+              <p className="text-sm text-gray-600 mb-2">{error}</p>
+              <Button 
+                onClick={fetchAllAuditLogs}
+                variant="outline"
+                size="sm"
+              >
+                Try Again
+              </Button>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
+  return (
+    <Card>
+      <CardHeader>
+        <CardTitle className="flex items-center justify-between">
+          <div className="flex items-center gap-2">
+            <History className="w-5 h-5 text-blue-600" />
+            Recent Review History
+          </div>
+          <div className="flex items-center gap-2">
+            <Badge variant="outline" className="text-sm">
+              {auditLogs.length} total
+            </Badge>
+            {auditLogs.length > maxEntries && (
+              <Dialog>
+                <DialogTrigger asChild>
+                  <Button variant="outline" size="sm">
+                    <Eye className="w-4 h-4 mr-1" />
+                    View All
+                  </Button>
+                </DialogTrigger>
+                <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+                  <DialogHeader>
+                    <DialogTitle className="flex items-center gap-2">
+                      <History className="w-5 h-5" />
+                      Complete Review History ({auditLogs.length} entries)
+                    </DialogTitle>
+                  </DialogHeader>
+                  <div className="space-y-3 mt-4">
+                    {auditLogs.map((log) => (
+                      <AuditLogCard key={log.id} log={log} />
+                    ))}
+                  </div>
+                </DialogContent>
+              </Dialog>
+            )}
+          </div>
+        </CardTitle>
+      </CardHeader>
+      <CardContent>
+        {auditLogs.length === 0 ? (
+          <div className="text-center py-8">
+            <History className="w-12 h-12 text-gray-300 mx-auto mb-3" />
+            <h3 className="text-sm font-medium text-gray-900 mb-1">No Review History</h3>
+            <p className="text-sm text-gray-500">
+              Review history will appear here as you approve, reject, or request rework on submissions.
+            </p>
+          </div>
+        ) : (
+          <div className="space-y-3">
+            {displayedLogs.map((log) => (
+              <AuditLogCard key={log.id} log={log} compact />
+            ))}
+            {auditLogs.length > maxEntries && !showFullHistory && (
+              <div className="text-center pt-2">
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  onClick={() => setShowFullHistory(true)}
+                  className="text-blue-600 hover:text-blue-800"
+                >
+                  Show {auditLogs.length - maxEntries} more entries
+                </Button>
+              </div>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}
+
+function AuditLogCard({ log, compact = false }: { log: AuditLogEntry; compact?: boolean }) {
+  const config = actionConfig[log.action];
+  const ActionIcon = config.icon;
+  
+  const formatTimestamp = (timestamp: string) => {
+    return new Date(timestamp).toLocaleString('en-US', {
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  const getUserDisplayName = (username: string) => {
+    const nameMap: Record<string, string> = {
+      'employee01': 'John Doe',
+      'employee02': 'Lisa Thompson', 
+      'employee03': 'Mike Chen',
+      'manager01': 'Sarah Wilson'
+    };
+    return nameMap[username] || username;
+  };
+
+  return (
+    <div className={`flex items-start space-x-3 p-3 ${compact ? 'bg-gray-50' : 'bg-white border'} rounded-lg`}>
+      {/* Action Icon */}
+      <div className={`flex-shrink-0 w-8 h-8 rounded-full ${config.bgColor} flex items-center justify-center`}>
+        <ActionIcon className="w-4 h-4 text-gray-700" />
+      </div>
+      
+      {/* Content */}
+      <div className="flex-1 min-w-0">
+        <div className="flex items-center justify-between mb-1">
+          <div className="flex items-center gap-2">
+            <Badge className={`${config.color} text-xs font-medium`}>
+              {config.label}
+            </Badge>
+            {log.awardedPoints !== undefined && log.awardedPoints > 0 && (
+              <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50 text-xs">
+                <Trophy className="w-3 h-3 mr-1" />
+                +{log.awardedPoints}
+              </Badge>
+            )}
+          </div>
+          <div className="flex items-center text-xs text-gray-500">
+            <Clock className="w-3 h-3 mr-1" />
+            {formatTimestamp(log.timestamp)}
+          </div>
+        </div>
+        
+        <div className="text-sm text-gray-700">
+          <span className="font-medium">{getUserDisplayName(log.performedBy)}</span>
+          <span className="ml-1">
+            {log.action === 'approve' ? 'approved' : 
+             log.action === 'reject' ? 'rejected' : 'requested rework for'}
+          </span>
+          {log.targetUsername && (
+            <span className="ml-1">
+              submission by <span className="font-medium">{getUserDisplayName(log.targetUsername)}</span>
+            </span>
+          )}
+        </div>
+        
+        {log.optionalComments && !compact && (
+          <div className="mt-2 text-xs text-gray-600 italic">
+            "{log.optionalComments}"
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
