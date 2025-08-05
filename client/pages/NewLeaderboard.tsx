@@ -220,8 +220,8 @@ export default function NewLeaderboard() {
     return records.sort((a, b) => new Date(b.submittedDate).getTime() - new Date(a.submittedDate).getTime());
   };
 
-  // Generate leaderboard data from SQL-like submission data
-  const leaderboardData = useMemo(() => {
+  // Generate leaderboard data from SQL-like submission data (context data)
+  const contextLeaderboardData = useMemo(() => {
     const userStats = new Map<string, {
       totalPoints: number;
       challengesCompleted: number;
