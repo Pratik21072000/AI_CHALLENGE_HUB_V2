@@ -42,6 +42,7 @@ interface SubmissionContextType {
   updateSubmissionStatus?: (username: string, challengeId: string, status: ChallengeSubmission['status']) => void;
   removeSubmission: (username: string, challengeId: string) => void;
   downloadFile: (fileUrl: string) => void;
+  cleanupOldFiles: (daysToKeep?: number) => { removed: number; freedSpace: number };
 }
 
 const SubmissionContext = createContext<SubmissionContextType | undefined>(undefined);
