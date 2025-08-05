@@ -50,11 +50,18 @@ const SubmissionContext = createContext<SubmissionContextType | undefined>(undef
 // Helper function to convert File to base64 string with size validation
 const fileToBase64 = (file: File): Promise<string> => {
   return new Promise((resolve, reject) => {
-    // File size limit: 2MB per file (base64 will be ~33% larger)
-    const MAX_FILE_SIZE = 2 * 1024 * 1024; // 2MB
+    // File size limit: 5MB per file (increased from 2MB)
+    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+
+    // Format file size for user-friendly display
+    const formatFileSize = (bytes: number): string => {
+      if (bytes < 1024) return `${bytes} B`;
+      if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
+      return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+    };
 
     if (file.size > MAX_FILE_SIZE) {
-      reject(new Error(`File "${file.name}" is too large. Maximum size is 2MB.`));
+      reject(new Error(`File "${file.name}" is too large (${formatFileSize(file.size)}). Maximum size is 5MB. Please compress your file or use a cloud storage link instead.`));
       return;
     }
 
