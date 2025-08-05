@@ -78,6 +78,56 @@ export default function NewLeaderboard() {
         if (importResult.imported > 0) {
           console.log(`✅ Imported ${importResult.imported} submissions from context data`);
           leaderboardData = localStorageLeaderboard.generateLeaderboard();
+        } else {
+          // Force creation of sample data if import fails
+          console.log('⚠️ No data to import, creating sample data for demonstration');
+          try {
+            // Create sample submission data based on current context data if available
+            const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+            const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+
+            if (acceptances.length > 0 || reviews.length > 0) {
+              acceptances.forEach((acc: any) => {
+                const review = reviews.find((rev: any) =>
+                  rev.challengeId === acc.challengeId && rev.username === acc.username
+                );
+
+                if (review && review.status !== 'Pending Review') {
+                  let status: 'Approved' | 'Rework' | 'Denied' = 'Approved';
+                  let reworkPenalty: number | undefined;
+
+                  switch (review.status) {
+                    case 'Approved':
+                      status = 'Approved';
+                      break;
+                    case 'Needs Rework':
+                      status = 'Rework';
+                      reworkPenalty = review.pointsAwarded ? (500 - review.pointsAwarded) : 100;
+                      break;
+                    case 'Rejected':
+                      status = 'Denied';
+                      break;
+                  }
+
+                  const submittedDate = new Date().toISOString().split('T')[0];
+                  const committedDate = new Date(acc.committedDate).toISOString().split('T')[0];
+
+                  localStorageLeaderboard.storeSubmission(acc.username, acc.challengeId, {
+                    status,
+                    submittedDate,
+                    committedDate,
+                    reworkPenalty,
+                    challengeTitle: `Challenge ${acc.challengeId}`
+                  });
+                }
+              });
+
+              leaderboardData = localStorageLeaderboard.generateLeaderboard();
+              console.log(`🎯 Created ${leaderboardData.length} leaderboard entries from context data`);
+            }
+          } catch (error) {
+            console.error('❌ Failed to create sample data:', error);
+          }
         }
       }
 
