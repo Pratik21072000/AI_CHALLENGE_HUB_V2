@@ -274,7 +274,7 @@ export default function ReviewChallenges() {
 
         {/* Audit Log Toggle Button */}
         <div className="mb-8">
-          <div className="flex items-center justify-center mb-6">
+          <div className="flex items-center justify-end mb-6">
             <Button
               onClick={() => setIsAuditLogExpanded(!isAuditLogExpanded)}
               variant="secondary"
