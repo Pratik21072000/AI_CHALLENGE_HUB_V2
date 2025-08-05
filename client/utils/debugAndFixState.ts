@@ -293,6 +293,7 @@ if (typeof window !== 'undefined') {
   (window as any).debugUserState = debugUserState;
   (window as any).fixCorruptedState = fixCorruptedState;
   (window as any).emergencyStateReset = emergencyStateReset;
+  (window as any).validateDataIntegrity = validateDataIntegrity;
   
   // Quick helpers
   (window as any).debugMyState = () => {
