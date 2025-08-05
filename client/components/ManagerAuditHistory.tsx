@@ -60,18 +60,26 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
       setLoading(true);
       setError(null);
 
-      // Always try to fetch logs, even if no specific challengeIds
-      const challengesToCheck = challengeIds.length > 0 ? challengeIds : ['all'];
+      let allLogs: AuditLogEntry[] = [];
 
-      // Fetch audit logs for all specified challenges
-      const allLogs: AuditLogEntry[] = [];
-      for (const challengeId of challengesToCheck) {
+      if (challengeIds.length === 0) {
+        // No specific challenges, fetch all audit logs
         try {
-          const logs = await apiService.getAuditLog(challengeId);
-          allLogs.push(...logs);
+          const logs = await apiService.getAuditLog('all');
+          allLogs = logs;
         } catch (err) {
-          // Silently fail for individual challenges - they might not have logs yet
-          console.debug(`No audit logs found for challenge ${challengeId}`);
+          console.debug('No audit logs found');
+        }
+      } else {
+        // Fetch audit logs for all specified challenges
+        for (const challengeId of challengeIds) {
+          try {
+            const logs = await apiService.getAuditLog(challengeId);
+            allLogs.push(...logs);
+          } catch (err) {
+            // Silently fail for individual challenges - they might not have logs yet
+            console.debug(`No audit logs found for challenge ${challengeId}`);
+          }
         }
       }
 
