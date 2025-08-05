@@ -53,6 +53,7 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [showFullHistory, setShowFullHistory] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
   const fetchAllAuditLogs = async () => {
     try {
