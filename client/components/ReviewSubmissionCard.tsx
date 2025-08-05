@@ -39,7 +39,7 @@ interface ReviewSubmissionCardProps {
   submission: ReviewSubmissionData;
   onApprove: (submissionId: string, comment?: string) => void;
   onReject: (submissionId: string, comment: string) => void;
-  onRework: (submissionId: string, comment: string) => void;
+  onRework: (submissionId: string, comment: string, penalty?: number) => void;
   isProcessing?: boolean;
 }
 
