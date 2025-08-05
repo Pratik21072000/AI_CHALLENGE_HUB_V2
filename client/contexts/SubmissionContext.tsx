@@ -195,6 +195,13 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     }
 
     try {
+      // Check available storage space first
+      const storageInfo = getLocalStorageUsage();
+      console.log('📊 localStorage usage:', {
+        used: `${(storageInfo.used / 1024 / 1024).toFixed(1)}MB`,
+        available: `${(storageInfo.available / 1024 / 1024).toFixed(1)}MB`
+      });
+
       // Store the main solution file if provided
       let mainFileUrl = '';
       if (formData.solutionFile && formData.solutionFile.size > 0) {
@@ -211,11 +218,17 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
             mimeType: formData.solutionFile.type
           };
 
-          localStorage.setItem(`challengeHub_file_${mainFileId}`, JSON.stringify(fileData));
-          mainFileUrl = mainFileId;
-          console.log('✅ Stored main solution file:', formData.solutionFile.name);
+          const success = safeLocalStorageSet(`challengeHub_file_${mainFileId}`, JSON.stringify(fileData));
+          if (success) {
+            mainFileUrl = mainFileId;
+            console.log('✅ Stored main solution file:', formData.solutionFile.name);
+          } else {
+            console.error('❌ Failed to store main solution file due to storage quota');
+            throw new Error(`Storage quota exceeded. Cannot store file "${formData.solutionFile.name}". Please reduce file size or remove old files.`);
+          }
         } catch (error) {
           console.error('Failed to store main solution file:', error);
+          throw error; // Re-throw to stop submission
         }
       }
 
