@@ -299,27 +299,17 @@ export default function ReviewChallenges() {
             </Button>
           </div>
 
-          {/* Collapsible Audit History Section */}
-          <div
-            className={`transition-all duration-500 ease-in-out overflow-hidden ${
-              isAuditLogExpanded
-                ? 'max-h-[800px] opacity-100 transform translate-y-0'
-                : 'max-h-0 opacity-0 transform -translate-y-4'
-            }`}
-          >
-            <div className={`transition-all duration-300 ${isAuditLogExpanded ? 'pt-4' : 'pt-0'}`}>
-              {isAuditLogExpanded && (
-                <div className="animate-in slide-in-from-top-2 duration-300 p-4 bg-gradient-to-b from-blue-50/50 to-transparent rounded-lg border border-blue-100/50">
-                  <ManagerAuditHistory
-                    challengeIds={challenges
-                      .filter(c => submissions.some(s => s.challengeId === c.id))
-                      .map(c => c.id)}
-                    maxEntries={5}
-                    hasSubmissions={submissions.length > 0}
-                    compact={true}
-                  />
-                </div>
-              )}
+          {/* Always Visible Audit History Section */}
+          <div className="pt-4">
+            <div className="p-4 bg-gradient-to-b from-blue-50/50 to-transparent rounded-lg border border-blue-100/50">
+              <ManagerAuditHistory
+                challengeIds={challenges
+                  .filter(c => submissions.some(s => s.challengeId === c.id))
+                  .map(c => c.id)}
+                maxEntries={isAuditLogExpanded ? 10 : 5}
+                hasSubmissions={submissions.length > 0}
+                compact={!isAuditLogExpanded}
+              />
             </div>
           </div>
         </div>
