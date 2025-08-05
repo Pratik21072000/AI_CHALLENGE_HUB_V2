@@ -187,6 +187,7 @@ const App = () => {
                       <Route path="/my-submissions" element={<ProtectedRoute><MySubmissions /></ProtectedRoute>} />
                       <Route path="/review-challenges" element={<ProtectedRoute><ReviewChallenges /></ProtectedRoute>} />
                       <Route path="/leaderboard" element={<ProtectedRoute><NewLeaderboard /></ProtectedRoute>} />
+                      <Route path="/scoring-config" element={<ProtectedRoute><ScoringConfig /></ProtectedRoute>} />
                       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                       <Route path="*" element={<NotFound />} />
                     </Routes>
