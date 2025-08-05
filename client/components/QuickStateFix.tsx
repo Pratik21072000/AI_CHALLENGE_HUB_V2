@@ -62,8 +62,8 @@ export default function QuickStateFix() {
       </CardHeader>
       <CardContent className="space-y-3">
         <p className="text-sm text-orange-700">
-          If you're seeing "You have an active challenge" but you didn't accept one, 
-          your challenge status might be corrupted.
+          If you're seeing "You have an active challenge" but you didn't accept one,
+          your challenge status might be corrupted. Try "Fix Status" first - it's safe and preserves your data.
         </p>
         
         <div className="flex gap-2 flex-wrap">
