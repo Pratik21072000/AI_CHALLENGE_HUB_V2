@@ -51,6 +51,9 @@ export default function NewLeaderboard() {
   const { getChallenge } = useChallenges();
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all-time');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [localStorageLeaderboardData, setLocalStorageLeaderboardData] = useState<LeaderboardUser[]>([]);
+  const [leaderboardStats, setLeaderboardStats] = useState<LeaderboardStats>({ totalUsers: 0, totalSubmissions: 0, totalPoints: 0 });
+  const [useLocalStorageLeaderboard, setUseLocalStorageLeaderboard] = useState(true);
 
   // Auto-refresh on data changes (with debouncing to prevent infinite loops)
   useEffect(() => {
