@@ -164,13 +164,15 @@ export const fixCorruptedState = (username: string) => {
     window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
     
     console.log('✅ State cleanup completed!');
-    
+    console.log('🔄 Triggering data refresh events...');
+
     // Debug again to show results
     setTimeout(() => {
       console.log('\n📊 STATE AFTER CLEANUP:');
       debugUserState(username);
+      console.log('💡 If issues persist, try refreshing the page manually.');
     }, 500);
-    
+
     return true;
   } catch (error) {
     console.error('Error fixing corrupted state:', error);
