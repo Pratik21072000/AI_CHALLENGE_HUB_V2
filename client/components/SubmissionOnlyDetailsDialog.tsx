@@ -41,6 +41,16 @@ export default function SubmissionOnlyDetailsDialog({
     };
   }
 
+  const handleDownload = (fileName: string) => {
+    // Create mock download for demo purposes
+    const element = document.createElement('a');
+    element.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(`Mock file content for: ${fileName}`);
+    element.download = fileName;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
+
   if (!submissionDetails) {
     return (
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
