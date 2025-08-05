@@ -8,6 +8,7 @@ import { toast } from '@/hooks/use-toast';
 import { useAuth } from '@/contexts/AuthContext';
 import { Navigate } from 'react-router-dom';
 import { scoringService } from '@/services/scoringService';
+import Layout from '@/components/Layout';
 
 interface ScoringConfig {
   challengeBasePoints: number;
