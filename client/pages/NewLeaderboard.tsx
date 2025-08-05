@@ -12,6 +12,7 @@ import { useSubmission } from '@/contexts/SubmissionContext';
 import { useSubmissionReview } from '@/contexts/SubmissionReviewContext';
 import { useChallenges } from '@/contexts/ChallengesContext';
 import { onLeaderboardRefresh } from '@/utils/leaderboardRefresh';
+import { localStorageLeaderboard, LeaderboardUser, LeaderboardStats } from '@/services/localStorageLeaderboard';
 
 interface LeaderboardEntry {
   username: string;
