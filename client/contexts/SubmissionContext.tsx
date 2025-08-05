@@ -203,6 +203,17 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
         available: `${(storageInfo.available / 1024 / 1024).toFixed(1)}MB`
       });
 
+      // If storage is getting full (less than 1MB available), try cleanup
+      if (storageInfo.available < 1024 * 1024) { // Less than 1MB
+        console.log('⚠️ Storage space low, attempting cleanup...');
+        const cleanupResult = cleanupOldFiles(3); // Keep files from last 3 days
+        if (cleanupResult.removed > 0) {
+          console.log(`🧹 Freed ${(cleanupResult.freedSpace / 1024 / 1024).toFixed(1)}MB by removing ${cleanupResult.removed} old files`);
+        } else {
+          console.warn('⚠️ No old files to clean up. Storage space is critically low.');
+        }
+      }
+
       // Store the main solution file if provided
       let mainFileUrl = '';
       if (formData.solutionFile && formData.solutionFile.size > 0) {
