@@ -121,3 +121,15 @@ export interface Badge {
   icon: string;
   points: number;
 }
+
+export interface AuditLogEntry {
+  id: string;
+  challengeId: string;
+  action: 'approve' | 'reject' | 'rework';
+  performedBy: string;
+  timestamp: string;
+  optionalComments?: string;
+  awardedPoints?: number;
+  submissionId?: string;
+  targetUsername?: string;
+}
