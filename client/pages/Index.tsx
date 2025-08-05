@@ -93,6 +93,32 @@ export default function Index() {
   React.useEffect(() => {
     setScoringRefreshKey(prev => prev + 1);
   }, [submissions.length, reviews.length, acceptances.length]);
+
+  // Additional auto-refresh triggers
+  React.useEffect(() => {
+    const handleDataChanges = () => {
+      console.log('🔄 Data changed, refreshing scores...');
+      setScoringRefreshKey(prev => prev + 1);
+    };
+
+    const events = [
+      'challengeHub:reviewChanged',
+      'challengeHub:submissionChanged',
+      'challengeHub:challengeAccepted',
+      'challengeHub:challengeSubmitted',
+      'challengeHub:managerReviewed'
+    ];
+
+    events.forEach(event => {
+      window.addEventListener(event, handleDataChanges);
+    });
+
+    return () => {
+      events.forEach(event => {
+        window.removeEventListener(event, handleDataChanges);
+      });
+    };
+  }, []);
   const [statusFilter, setStatusFilter] = useState<string>(() => {
     return localStorage.getItem('challengeHub_statusFilter') || 'all';
   });
