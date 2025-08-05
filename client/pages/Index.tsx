@@ -597,6 +597,45 @@ export default function Index() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
 
 
+        {/* Debug Controls for Tech Lead (Development Only) */}
+        {import.meta.env.DEV && user && (
+          <div className="mb-4 p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="font-semibold text-yellow-800">🛠️ Tech Lead Debug Controls</h3>
+                <p className="text-sm text-yellow-700">Development environment debug utilities</p>
+              </div>
+              <div className="flex gap-2">
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    console.log('🔍 Running state diagnostics...');
+                    debugDashboardState(user.username);
+                  }}
+                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                >
+                  Debug State
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    console.log('🔧 Applying fixes...');
+                    const fixes = fixCommonStateIssues(user.username);
+                    if (fixes > 0) {
+                      setTimeout(() => window.location.reload(), 1000);
+                    }
+                  }}
+                  className="text-green-600 border-green-200 hover:bg-green-50"
+                >
+                  Fix & Reload
+                </Button>
+              </div>
+            </div>
+          </div>
+        )}
+
         {/* Stats Cards - Consistent for all roles */}
         <div className={`grid grid-cols-1 gap-6 mb-8 ${user?.role === 'Management' || user?.role === 'Admin' ? 'md:grid-cols-4' : 'md:grid-cols-3'}`}>
           <Card className="cursor-pointer hover:shadow-md transition-shadow duration-200">
