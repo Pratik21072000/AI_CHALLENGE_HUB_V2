@@ -151,7 +151,8 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
       const demoSubscriptions = {
         'employee01': true,  // John Doe is subscribed
         'employee02': false, // Lisa Thompson is not subscribed
-        'employee03': true   // Mike Chen is subscribed
+        'employee03': true,  // Mike Chen is subscribed
+        'manager01': false   // Sarah Wilson is not subscribed initially
       };
       localStorage.setItem('challengeHub_subscriptions', JSON.stringify(demoSubscriptions));
       console.log('📧 Initialized demo subscription data:', demoSubscriptions);
