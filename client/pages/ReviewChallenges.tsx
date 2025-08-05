@@ -270,17 +270,16 @@ export default function ReviewChallenges() {
           </Card>
         </div>
 
-        {/* Audit History Section - Only show if there are submissions */}
-        {submissions.length > 0 && (
-          <div className="mb-8">
-            <ManagerAuditHistory
-              challengeIds={challenges
-                .filter(c => submissions.some(s => s.challengeId === c.id))
-                .map(c => c.id)}
-              maxEntries={5}
-            />
-          </div>
-        )}
+        {/* Audit History Section */}
+        <div className="mb-8">
+          <ManagerAuditHistory
+            challengeIds={challenges
+              .filter(c => submissions.some(s => s.challengeId === c.id))
+              .map(c => c.id)}
+            maxEntries={5}
+            hasSubmissions={submissions.length > 0}
+          />
+        </div>
 
         {/* Pending Challenge Approvals */}
         {pendingChallenges.length > 0 && (
