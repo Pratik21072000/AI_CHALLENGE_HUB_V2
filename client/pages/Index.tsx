@@ -67,6 +67,11 @@ export default function Index() {
     window.addEventListener('challengeHub:scoringConfigUpdated', handleScoringUpdate);
     return () => window.removeEventListener('challengeHub:scoringConfigUpdated', handleScoringUpdate);
   }, []);
+
+  // Auto-refresh scores when data changes
+  React.useEffect(() => {
+    setScoringRefreshKey(prev => prev + 1);
+  }, [submissions.length, reviews.length, acceptances.length]);
   const [statusFilter, setStatusFilter] = useState<string>(() => {
     return localStorage.getItem('challengeHub_statusFilter') || 'all';
   });
