@@ -252,10 +252,10 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
                 mainFileUrl = mainFileId;
                 console.log('✅ Stored main solution file after emergency cleanup:', formData.solutionFile.name);
               } else {
-                throw new Error(`Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 2MB each) or delete old submissions.`);
+                throw new Error(`Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 5MB each) or delete old submissions.`);
               }
             } else {
-              throw new Error(`Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 2MB each) or delete old submissions.`);
+              throw new Error(`Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 5MB each) or delete old submissions.`);
             }
           }
         } catch (error) {
