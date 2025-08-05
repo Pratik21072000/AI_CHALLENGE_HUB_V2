@@ -286,10 +286,18 @@ export const getAuditLog: RequestHandler = (req, res) => {
     return res.status(400).json(error);
   }
 
-  // Get audit logs for this challenge, sorted by timestamp (most recent first)
-  const challengeAuditLogs = auditLogs
-    .filter(log => log.challengeId === challengeId)
-    .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  let challengeAuditLogs: AuditLogEntry[];
+
+  if (challengeId === 'all') {
+    // Get all audit logs across all challenges
+    challengeAuditLogs = auditLogs
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  } else {
+    // Get audit logs for this specific challenge
+    challengeAuditLogs = auditLogs
+      .filter(log => log.challengeId === challengeId)
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
 
   const response: GetAuditLogResponse = {
     success: true,
