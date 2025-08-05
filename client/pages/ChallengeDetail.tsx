@@ -505,8 +505,8 @@ export default function ChallengeDetail() {
           : submissionData.techStack.join(', '),
         sourceCodeUrl: submissionData.sourceCodeUrl,
         hostedAppUrl: submissionData.hostedUrl,
-        solutionFile: new File([], 'solution.txt'), // Mock file
-        supportingDocs: []
+        solutionFile: submissionData.solutionFiles[0] || new File([], 'solution.txt'), // Use first uploaded file or mock
+        supportingDocs: submissionData.solutionFiles.slice(1) // Use remaining files as supporting docs
       });
 
       if (submissionSuccess) {
