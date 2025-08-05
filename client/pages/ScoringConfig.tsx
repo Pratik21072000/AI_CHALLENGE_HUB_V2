@@ -71,31 +71,6 @@ export default function ScoringConfig() {
     });
   };
 
-  const handleRecalculatePoints = async () => {
-    setIsRecalculating(true);
-    try {
-      scoringService.updateAllSubmissionPoints();
-      loadLeaderboardData(); // Refresh leaderboard preview
-
-      toast({
-        title: "✅ Points Recalculated",
-        description: "All submission points have been recalculated based on current configuration.",
-      });
-
-      // Trigger event for other components to refresh
-      window.dispatchEvent(new CustomEvent('challengeHub:scoringConfigUpdated'));
-    } catch (error) {
-      console.error('Error recalculating points:', error);
-      toast({
-        title: "Error Recalculating Points",
-        description: "Failed to recalculate submission points.",
-        variant: "destructive"
-      });
-    } finally {
-      setIsRecalculating(false);
-    }
-  };
-
   const handleSaveConfiguration = async () => {
     setIsSaving(true);
     try {
