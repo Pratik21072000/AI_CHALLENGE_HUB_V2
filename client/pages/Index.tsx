@@ -719,7 +719,7 @@ export default function Index() {
                 {/* Creator Name */}
                 <div className="flex items-center role-description text-gray-500 mb-2">
                   <User className="w-4 h-4 mr-1" />
-                  <span>By {challenge.createdBy}</span>
+                  <span>Created By {challenge.createdBy}</span>
                 </div>
               </CardHeader>
 
