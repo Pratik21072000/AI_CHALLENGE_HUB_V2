@@ -1064,6 +1064,11 @@ export default function ChallengeDetail() {
                 </CardContent>
               </Card>
             </TabsContent>
+
+            {/* History Tab */}
+            <TabsContent value="history">
+              <AuditHistoryTab challengeId={challenge.id} />
+            </TabsContent>
           </Tabs>
         </div>
       </div>
