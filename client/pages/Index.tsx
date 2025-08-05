@@ -307,7 +307,7 @@ export default function Index() {
   };
 
   // Function to get final awarded points for current user based on submission status
-  const calculateUserEarnedPoints = (challengeId: string) => {
+  const calculateUserEarnedPoints = React.useMemo(() => (challengeId: string) => {
     if (!user) return 0;
 
     // Get user's acceptance and submission for this challenge
@@ -315,40 +315,27 @@ export default function Index() {
     const submission = getUserSubmission(user.username, challengeId);
     const review = getSubmissionReview(`${user.username}-${challengeId}`);
 
-    // If no acceptance or submission, no points earned
-    if (!acceptance || !submission) return 0;
+    // If no acceptance, no points earned
+    if (!acceptance) return 0;
 
     // If there's a review with pointsAwarded set, use that (manager override)
     if (review?.pointsAwarded !== undefined && review.pointsAwarded !== null) {
       return review.pointsAwarded;
     }
 
-    // Calculate points based on status and timing
-    const basePoints = 500; // Base points for any challenge
-    const latePenalty = 50;  // Penalty for late submission
+    // If no submission yet, return 0
+    if (!submission) return 0;
 
-    switch (review?.status) {
-      case 'Approved':
-        // Check if submitted on time
-        const committedDate = new Date(acceptance.committedDate);
-        const submittedDate = new Date(submission.submittedAt);
-        const isOnTime = submittedDate <= committedDate;
+    // Use scoring service for dynamic calculation based on current config
+    const score = scoringService.calculateSubmissionPoints(
+      review?.status || 'pending',
+      submission.submittedAt,
+      acceptance.committedDate,
+      challengeId
+    );
 
-        return isOnTime ? basePoints : (basePoints - latePenalty);
-
-      case 'Needs Rework':
-        // If manager set specific pointsAwarded, use that, otherwise apply default penalty
-        const reworkPenalty = 100; // Default 100 point penalty for rework
-        return Math.max(0, basePoints - reworkPenalty);
-
-      case 'Rejected':
-        return 0;
-
-      default:
-        // No review yet or other status
-        return 0;
-    }
-  };
+    return score.finalPoints;
+  }, [user, acceptances, getUserSubmission, getSubmissionReview, scoringRefreshKey]);
 
   // Function to get total points earned by all users for a challenge (for admin/manager display)
   const getPointsEarnedByAllUsers = (challengeId: string) => {
