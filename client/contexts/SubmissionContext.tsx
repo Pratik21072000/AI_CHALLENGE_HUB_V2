@@ -483,3 +483,66 @@ export function useSubmission() {
   }
   return context;
 }
+
+// Add storage management utilities to window for debugging
+if (typeof window !== 'undefined') {
+  (window as any).storageUtils = {
+    checkUsage: () => {
+      const usage = getLocalStorageUsage();
+      console.log('📊 Storage Usage:', {
+        used: `${(usage.used / 1024 / 1024).toFixed(2)}MB`,
+        available: `${(usage.available / 1024 / 1024).toFixed(2)}MB`,
+        usedPercentage: `${((usage.used / (usage.used + usage.available)) * 100).toFixed(1)}%`
+      });
+      return usage;
+    },
+
+    listFiles: () => {
+      const files = [];
+      for (let i = 0; i < localStorage.length; i++) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('challengeHub_file_')) {
+          const data = localStorage.getItem(key);
+          if (data) {
+            try {
+              const fileInfo = JSON.parse(data);
+              files.push({
+                key,
+                fileName: fileInfo.fileName,
+                size: `${(data.length / 1024).toFixed(1)}KB`,
+                mimeType: fileInfo.mimeType
+              });
+            } catch (e) {
+              files.push({ key, error: 'Invalid data' });
+            }
+          }
+        }
+      }
+      console.table(files);
+      return files;
+    },
+
+    emergencyCleanup: () => {
+      console.log('🚨 Performing emergency cleanup...');
+      let removed = 0;
+      let freedSize = 0;
+
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key && key.startsWith('challengeHub_file_')) {
+          const data = localStorage.getItem(key);
+          if (data) {
+            freedSize += data.length;
+            localStorage.removeItem(key);
+            removed++;
+          }
+        }
+      }
+
+      console.log(`🧹 Emergency cleanup complete: ${removed} files removed, ${(freedSize / 1024 / 1024).toFixed(1)}MB freed`);
+      return { removed, freedSize };
+    }
+  };
+
+  console.log('💡 Storage utilities available: window.storageUtils.checkUsage(), .listFiles(), .emergencyCleanup()');
+}
