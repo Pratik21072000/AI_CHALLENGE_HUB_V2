@@ -747,6 +747,23 @@ export default function Index() {
               </CardContent>
               
               <CardFooter className="flex gap-2 pt-4">
+                {/* Like Button - Only show for approved challenges */}
+                {user && getUserChallengeStatus(user.username, challenge.id).effectiveStatus === 'Approved' && (
+                  <Button
+                    size="sm"
+                    variant={likedChallenges.has(challenge.id) ? "default" : "outline"}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      toggleLike(challenge.id);
+                    }}
+                    className={`h-9 ${likedChallenges.has(challenge.id) ? 'bg-red-500 hover:bg-red-600 text-white' : 'text-red-500 border-red-200 hover:bg-red-50'}`}
+                    title={likedChallenges.has(challenge.id) ? "Unlike this challenge" : "Like this challenge"}
+                  >
+                    <ThumbsUp className={`w-4 h-4 ${likedChallenges.has(challenge.id) ? 'fill-current' : ''}`} />
+                  </Button>
+                )}
+
                 {/* View Details Button */}
                 <Button
                   size="sm"
