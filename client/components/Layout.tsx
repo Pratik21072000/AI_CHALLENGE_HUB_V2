@@ -57,6 +57,24 @@ export default function Layout({ children }: LayoutProps) {
     logout();
     navigate('/login');
   };
+
+  const handleSubscribe = () => {
+    updateSubscriptionStatus(true);
+    toast({
+      title: "Subscribed Successfully!",
+      description: "You will now receive email notifications when new challenges are created.",
+      duration: 3000,
+    });
+  };
+
+  const handleUnsubscribe = () => {
+    updateSubscriptionStatus(false);
+    toast({
+      title: "Unsubscribed",
+      description: "You will no longer receive email notifications for new challenges.",
+      duration: 3000,
+    });
+  };
   
   return (
     <div className="min-h-screen bg-gray-50">
