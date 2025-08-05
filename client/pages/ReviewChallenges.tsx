@@ -53,6 +53,7 @@ export default function ReviewChallenges() {
   const [reviewComment, setReviewComment] = useState('');
   const [customPenalty, setCustomPenalty] = useState<string>('75');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAuditLogExpanded, setIsAuditLogExpanded] = useState(false);
 
   // Access control - only managers can access this page
   if (!user || (user.role !== 'Management' && user.role !== 'Admin')) {
