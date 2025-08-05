@@ -1,17 +1,20 @@
 import { RequestHandler } from "express";
-import { 
-  ChallengeSubmission, 
+import {
+  ChallengeSubmission,
   SubmissionReview,
-  SubmitSolutionRequest, 
+  SubmitSolutionRequest,
   SubmitSolutionResponse,
   ReviewSubmissionRequest,
   ReviewSubmissionResponse,
-  ErrorResponse 
+  AuditLogEntry,
+  GetAuditLogResponse,
+  ErrorResponse
 } from "@shared/api";
 
 // In-memory database (replace with real DB in production)
 let submissions: ChallengeSubmission[] = [];
 let reviews: SubmissionReview[] = [];
+let auditLogs: AuditLogEntry[] = [];
 
 // GET /api/submissions - Get all submissions (with optional user filter)
 export const getAllSubmissions: RequestHandler = (req, res) => {
