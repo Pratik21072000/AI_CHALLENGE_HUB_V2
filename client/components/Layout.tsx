@@ -11,7 +11,8 @@ import {
   FileText,
   LogOut,
   Mail,
-  MailX
+  MailX,
+  Settings
 } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { Input } from '@/components/ui/input';
