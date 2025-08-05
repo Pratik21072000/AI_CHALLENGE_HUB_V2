@@ -25,6 +25,7 @@ import { toast } from '@/hooks/use-toast';
 interface ManagerAuditHistoryProps {
   challengeIds?: string[];  // If provided, show logs for specific challenges
   maxEntries?: number;      // Max number of entries to show
+  hasSubmissions?: boolean; // Whether there are any submissions in the system
 }
 
 const actionConfig = {
