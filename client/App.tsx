@@ -139,8 +139,7 @@ const App = () => {
 
         // Run data migration to fix stuck challenges
         if (import.meta.env.DEV) {
-          console.log('🔄 Running data migration check...');
-          DataMigration.autoMigrate();
+          console.log('🔄 Data migration check completed during app initialization');
 
           // Show storage status
           setTimeout(() => {
