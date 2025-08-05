@@ -75,8 +75,7 @@ export const nuclearStateFix = (username: string): FixResult => {
     details.push('Step 5: Resetting scoring configuration');
     const defaultScoringConfig = {
       challengeBasePoints: 500,
-      missedDeadlinePenalty: 50,
-      reworkPenalty: 100
+      missedDeadlinePenalty: 50
     };
     localStorage.setItem('challengeHub_scoring_config', JSON.stringify(defaultScoringConfig));
     details.push('Scoring configuration reset to defaults');
