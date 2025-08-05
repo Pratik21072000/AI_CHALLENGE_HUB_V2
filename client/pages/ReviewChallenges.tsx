@@ -309,7 +309,7 @@ export default function ReviewChallenges() {
           >
             <div className={`transition-all duration-300 ${isAuditLogExpanded ? 'pt-4' : 'pt-0'}`}>
               {isAuditLogExpanded && (
-                <div className="animate-in slide-in-from-top-2 duration-300">
+                <div className="animate-in slide-in-from-top-2 duration-300 p-4 bg-gradient-to-b from-blue-50/50 to-transparent rounded-lg border border-blue-100/50">
                   <ManagerAuditHistory
                     challengeIds={challenges
                       .filter(c => submissions.some(s => s.challengeId === c.id))
