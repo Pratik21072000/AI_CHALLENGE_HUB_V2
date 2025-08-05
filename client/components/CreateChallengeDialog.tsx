@@ -76,7 +76,8 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
         expectedOutcome: pendingData.acceptanceCriteria,
         techStack: techArray,
         points: 500, // Default 500 points
-        penaltyPoints: 50 // Default 50 penalty
+        penaltyPoints: 50, // Default 50 penalty
+        attachments: selectedFiles.map(file => file.name) // Save file names as attachments
       });
 
       // Also call the optional callback if provided
