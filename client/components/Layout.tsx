@@ -43,6 +43,23 @@ export default function Layout({ children }: LayoutProps) {
     }
   }, [user?.username]);
 
+  // Listen for email notification events
+  useEffect(() => {
+    const handleEmailsSent = (event: CustomEvent) => {
+      const { count, total, challengeTitle } = event.detail;
+      if (user?.role === 'Management' || user?.role === 'Admin') {
+        toast({
+          title: "Email Notifications Sent!",
+          description: `Notified ${count}/${total} subscribed employees about "${challengeTitle}"`,
+          duration: 5000,
+        });
+      }
+    };
+
+    window.addEventListener('challengeHub:emailsSent', handleEmailsSent as EventListener);
+    return () => window.removeEventListener('challengeHub:emailsSent', handleEmailsSent as EventListener);
+  }, [user?.role, toast]);
+
   // Save subscription status to localStorage
   const updateSubscriptionStatus = (subscribed: boolean) => {
     if (user?.username) {
