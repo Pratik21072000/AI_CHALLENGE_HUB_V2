@@ -254,7 +254,7 @@ export default function SubmitSolutionDialog({
                       Upload solution files
                     </span>
                     <span className="block text-xs text-gray-500 mt-1">
-                      ZIP, PDF, DOC, images up to 10MB each
+                      ZIP, PDF, DOC, images up to 5MB each
                     </span>
                   </label>
                   <input
