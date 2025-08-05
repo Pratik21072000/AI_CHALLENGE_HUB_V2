@@ -61,15 +61,27 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
   // We'll use a ref to avoid circular dependency issues
   const updateAcceptanceStatusRef = React.useRef<((username: string, challengeId: string, newStatus: 'Accepted' | 'Submitted' | 'Completed' | 'Withdrawn') => void) | null>(null);
 
-  // Load submissions from localStorage on mount
+  // Load submissions from localStorage on mount and migrate old format
   useEffect(() => {
     const storedSubmissions = localStorage.getItem('challengeHub_submissions');
     if (storedSubmissions) {
       try {
         const loaded = JSON.parse(storedSubmissions);
-        setSubmissions(loaded);
-        console.log('✅ Loaded submissions from localStorage:', loaded.length, 'records');
-      console.log('   Submissions details:', loaded);
+
+        // Check if submissions have old ID format and need migration
+        const needsMigration = loaded.some((sub: ChallengeSubmission) =>
+          sub.id && !sub.id.startsWith('sub') && sub.id.includes('-ch')
+        );
+
+        if (needsMigration) {
+          console.log('🔄 Detected old submission format, clearing localStorage for re-sync');
+          localStorage.removeItem('challengeHub_submissions');
+          setSubmissions(INITIAL_SUBMISSIONS);
+        } else {
+          setSubmissions(loaded);
+          console.log('✅ Loaded submissions from localStorage:', loaded.length, 'records');
+          console.log('   Submissions details:', loaded);
+        }
       } catch (error) {
         console.error('Error loading submissions:', error);
         setSubmissions(INITIAL_SUBMISSIONS);
