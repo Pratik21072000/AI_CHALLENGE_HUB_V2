@@ -414,6 +414,15 @@ export default function Index() {
   };
 
   const toggleLike = (challengeId: string) => {
+    // Prevent rapid clicking
+    if (likingInProgress.has(challengeId)) {
+      return;
+    }
+
+    // Add to in-progress set
+    setLikingInProgress(prev => new Set(prev).add(challengeId));
+
+    // Update likes
     setLikedChallenges(prev => {
       const newSet = new Set(prev);
       if (newSet.has(challengeId)) {
@@ -423,6 +432,15 @@ export default function Index() {
       }
       return newSet;
     });
+
+    // Remove from in-progress after a short delay
+    setTimeout(() => {
+      setLikingInProgress(prev => {
+        const newSet = new Set(prev);
+        newSet.delete(challengeId);
+        return newSet;
+      });
+    }, 300); // 300ms delay to prevent rapid clicking
   };
 
   // Get all unique technologies from challenges
