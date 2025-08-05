@@ -60,10 +60,10 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
         new Date(submissionDate) <= new Date(commitmentDate) : true;
 
       return {
-        submissionId: `${submission.username}-${submission.challengeId}`,
+        submissionId: submission.id || `${submission.username}-${submission.challengeId}`,
         challengeId: submission.challengeId,
         username: submission.username,
-        status: submission.status === 'Submitted' ? 'Pending Review' : 
+        status: submission.status === 'Submitted' ? 'Pending Review' :
                 submission.status === 'Under Review' ? 'Pending Review' :
                 submission.status as 'Approved' | 'Rejected' | 'Needs Rework',
         submissionDate: submission.submittedAt,
