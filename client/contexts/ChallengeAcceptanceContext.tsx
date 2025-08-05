@@ -215,6 +215,8 @@ export function ChallengeAcceptanceProvider({ children }: ChallengeAcceptancePro
   };
 
   const updateAcceptanceStatus = (username: string, challengeId: string, newStatus: 'Accepted' | 'Submitted' | 'Pending Review' | 'Under Review' | 'Approved' | 'Rejected' | 'Needs Rework' | 'Withdrawn') => {
+    console.log(`🔄 Updating acceptance status: ${username} - ${challengeId} -> ${newStatus}`);
+
     // Update localStorage directly
     const currentAcceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
     const updatedAcceptances = currentAcceptances.map((acc: ChallengeAcceptance) =>
@@ -224,14 +226,31 @@ export function ChallengeAcceptanceProvider({ children }: ChallengeAcceptancePro
     );
     localStorage.setItem('challengeHub_acceptances', JSON.stringify(updatedAcceptances));
 
-    // Update local state
+    // Update local state immediately
     setAcceptances(prev => {
-      return prev.map(acceptance =>
+      const updated = prev.map(acceptance =>
         acceptance.username === username && acceptance.challengeId === challengeId
           ? { ...acceptance, status: newStatus }
           : acceptance
       );
+
+      console.log('✅ Local acceptances state updated');
+
+      // Debug: Check if user now has active challenges
+      const activeStatuses = ['Accepted', 'Submitted', 'Pending Review', 'Under Review'];
+      const userActiveCount = updated.filter(acc =>
+        acc.username === username && activeStatuses.includes(acc.status)
+      ).length;
+
+      console.log(`User ${username} now has ${userActiveCount} active challenges`);
+
+      return updated;
     });
+
+    // Force immediate refresh of dependent components
+    setTimeout(() => {
+      refreshAcceptances();
+    }, 50);
   };
 
   const getUserActiveChallenge = (username: string): ChallengeAcceptance | null => {
