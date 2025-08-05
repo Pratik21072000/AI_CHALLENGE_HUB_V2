@@ -72,6 +72,7 @@ export default function ReviewSubmissionCard({
   const [isReworkDialogOpen, setIsReworkDialogOpen] = useState(false);
   const [rejectComment, setRejectComment] = useState('');
   const [reworkComment, setReworkComment] = useState('');
+  const [reworkPenalty, setReworkPenalty] = useState(50);
   
   const StatusIcon = statusConfig[submission.status]?.icon || Clock;
   
