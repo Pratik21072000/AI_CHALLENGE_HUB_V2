@@ -33,6 +33,16 @@ export default function SubmissionDetailsDialog({
 
   const { submissionDetails } = challenge;
 
+  const handleDownload = (fileName: string) => {
+    // Create mock download for demo purposes
+    const element = document.createElement('a');
+    element.href = 'data:text/plain;charset=utf-8,' + encodeURIComponent(`Mock file content for: ${fileName}`);
+    element.download = fileName;
+    document.body.appendChild(element);
+    element.click();
+    document.body.removeChild(element);
+  };
+
   return (
     <Dialog open={isOpen} onOpenChange={onOpenChange}>
       <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
