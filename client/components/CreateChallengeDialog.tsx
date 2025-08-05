@@ -178,8 +178,8 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
                     <FormDescription>
                       A comprehensive description of the challenge (minimum 50 characters)
                     </FormDescription>
-                    <span className={`${field.value?.length < 50 ? 'text-red-500' : 'text-gray-500'}`}>
-                      {field.value?.length || 0}/50 characters
+                    <span className={`${field.value?.length < 50 ? 'text-red-500' : 'text-green-600'}`}>
+                      {field.value?.length || 0} characters {field.value?.length >= 50 ? '✓' : `(need ${50 - (field.value?.length || 0)} more)`}
                     </span>
                   </div>
                   <FormMessage />
