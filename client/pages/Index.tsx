@@ -607,13 +607,15 @@ export default function Index() {
                 <h3 className="font-semibold text-yellow-800">🛠️ Tech Lead Debug Controls</h3>
                 <p className="text-sm text-yellow-700">Development environment debug utilities</p>
               </div>
-              <div className="flex gap-2">
+              <div className="flex gap-2 flex-wrap">
                 <Button
                   size="sm"
                   variant="outline"
                   onClick={() => {
                     console.log('🔍 Running state diagnostics...');
                     debugDashboardState(user.username);
+                    const health = validateSystemHealth();
+                    console.log('🏥 System Health:', health);
                   }}
                   className="text-blue-600 border-blue-200 hover:bg-blue-50"
                 >
@@ -641,6 +643,32 @@ export default function Index() {
                   className="text-purple-600 border-purple-200 hover:bg-purple-50"
                 >
                   Fix Flow
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    if (confirm('⚠️ NUCLEAR RESET: This will completely wipe your challenge data and start fresh. Are you sure? This cannot be undone!')) {
+                      console.log('💥 Initiating nuclear state fix...');
+                      const result = nuclearStateFix(user.username);
+
+                      toast({
+                        title: result.success ? "💥 Nuclear Reset Complete" : "❌ Nuclear Reset Failed",
+                        description: result.message,
+                        duration: 5000
+                      });
+
+                      if (result.success) {
+                        console.log('✅ Nuclear fix completed:', result);
+                        setTimeout(() => {
+                          window.location.reload();
+                        }, 3000);
+                      }
+                    }
+                  }}
+                  className="text-red-600 border-red-200 hover:bg-red-50 font-bold"
+                >
+                  💥 Nuclear Reset
                 </Button>
                 <Button
                   size="sm"
