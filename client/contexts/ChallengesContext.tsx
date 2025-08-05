@@ -190,6 +190,11 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
       // or if viewing as manager (to see pending approvals)
       if (challengeStatus === 'Open' || user?.role === 'Management' || user?.role === 'Admin') {
         addChallenge(newChallenge);
+
+        // Send email notifications to subscribed employees
+        if (challengeStatus === 'Open') {
+          sendNewChallengeNotifications(newChallenge);
+        }
       }
 
       console.log('✅ Challenge created via API:', newChallenge.title, 'Status:', challengeStatus);
