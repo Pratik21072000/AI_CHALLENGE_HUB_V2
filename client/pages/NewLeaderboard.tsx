@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Trophy, Crown, Medal, Star, Info, Users, Award, CheckCircle, X, RotateCcw, TrendingUp } from 'lucide-react';
+import { Trophy, Crown, Medal, Star, Info, Users, Award, CheckCircle, X, RotateCcw, TrendingUp, RefreshCw } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChallengeAcceptance } from '@/contexts/ChallengeAcceptanceContext';
