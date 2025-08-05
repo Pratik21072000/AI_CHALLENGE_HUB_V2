@@ -811,6 +811,9 @@ export default function Index() {
               </div>
             </div>
 
+            {/* Comprehensive Fix Guide */}
+            <ChallengeFixGuide />
+
             {/* Quick Fix Component */}
             <QuickStateFix />
           </div>
