@@ -57,7 +57,24 @@ export default function Index() {
   React.useEffect(() => {
     console.log('🔄 Dashboard mounted - refreshing all data');
     refreshAcceptances();
-  }, [refreshAcceptances]);
+
+    // Debug and fix state issues in development
+    if (import.meta.env.DEV && user?.username) {
+      setTimeout(() => {
+        console.log('🔍 Running state diagnostics...');
+        const debugResult = debugDashboardState(user.username);
+
+        if (debugResult && (debugResult.totalPoints === 0 && debugResult.userSubmissions > 0)) {
+          console.log('⚠️ Detected missing points - attempting auto-fix...');
+          const fixesApplied = fixCommonStateIssues(user.username);
+          if (fixesApplied > 0) {
+            console.log('🔧 Auto-fixes applied - refreshing page data');
+            window.location.reload();
+          }
+        }
+      }, 2000);
+    }
+  }, [refreshAcceptances, user?.username]);
 
   // Listen for scoring configuration updates
   React.useEffect(() => {
