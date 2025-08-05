@@ -57,6 +57,13 @@ export default function ChallengeDetail() {
   const [isAcceptingChallenge, setIsAcceptingChallenge] = useState(false);
   const [isSubmittingSolution, setIsSubmittingSolution] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
+
+  // Auto-open History tab if URL contains #history
+  useEffect(() => {
+    if (window.location.hash === '#history') {
+      setActiveTab('history');
+    }
+  }, []);
   const [isSubmissionDetailsOpen, setIsSubmissionDetailsOpen] = useState(false);
   const [selectedSubmissionChallenge, setSelectedSubmissionChallenge] = useState<string>('');
   const [selectedSubmissionUsername, setSelectedSubmissionUsername] = useState<string>('');
