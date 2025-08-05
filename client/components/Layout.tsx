@@ -114,6 +114,35 @@ export default function Layout({ children }: LayoutProps) {
 
               <UserPointsDisplay userId={user?.username || 'user-1'} userName={user?.username || 'User'} />
 
+              {/* Subscribe/Unsubscribe Buttons - Only for Employees */}
+              {user?.role === 'Employee' && (
+                <>
+                  {!isSubscribed ? (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleSubscribe}
+                      title="Subscribe to new challenge notifications"
+                      className="text-green-600 hover:text-green-700 hover:bg-green-50 flex items-center gap-2"
+                    >
+                      <Mail className="w-4 h-4" />
+                      <span className="hidden md:inline">Subscribe</span>
+                    </Button>
+                  ) : (
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={handleUnsubscribe}
+                      title="Unsubscribe from new challenge notifications"
+                      className="text-orange-600 hover:text-orange-700 hover:bg-orange-50 flex items-center gap-2"
+                    >
+                      <MailX className="w-4 h-4" />
+                      <span className="hidden md:inline">Unsubscribe</span>
+                    </Button>
+                  )}
+                </>
+              )}
+
               <Button
                 variant="ghost"
                 size="icon"
