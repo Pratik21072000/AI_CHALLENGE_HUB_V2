@@ -177,6 +177,7 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
         points: challengeData.points || 500,
         penaltyPoints: challengeData.penaltyPoints || 50,
         deadline: new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+        attachments: challengeData.attachments || [],
         createdBy: user?.displayName || 'Challenge Creator',
         createdAt: now,
         lastUpdated: now,
