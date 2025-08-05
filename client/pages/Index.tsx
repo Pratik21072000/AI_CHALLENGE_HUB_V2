@@ -622,7 +622,30 @@ export default function Index() {
                   size="sm"
                   variant="outline"
                   onClick={() => {
-                    console.log('🔧 Applying fixes...');
+                    console.log('🔧 Fixing submission flow...');
+                    const result = fixChallengeSubmissionFlow(user.username);
+                    if (result.success && result.fixesApplied.length > 0) {
+                      toast({
+                        title: "✅ Submission Flow Fixed",
+                        description: `Applied ${result.fixesApplied.length} fixes. Reloading...`
+                      });
+                      setTimeout(() => window.location.reload(), 2000);
+                    } else {
+                      toast({
+                        title: result.success ? "✅ Flow is Working" : "❌ Fix Failed",
+                        description: result.message
+                      });
+                    }
+                  }}
+                  className="text-purple-600 border-purple-200 hover:bg-purple-50"
+                >
+                  Fix Flow
+                </Button>
+                <Button
+                  size="sm"
+                  variant="outline"
+                  onClick={() => {
+                    console.log('🔧 Applying general fixes...');
                     const fixes = fixCommonStateIssues(user.username);
                     if (fixes > 0) {
                       setTimeout(() => window.location.reload(), 1000);
