@@ -156,14 +156,14 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
       const apiService = await import('@/services/api');
       await apiService.apiService.reviewSubmission(submissionId, 'approve', comment);
 
-      // Backend-based point calculation logic
-      const basePoints = 500; // Fixed backend value, not displayed in UI
-      const defaultPenalty = 50; // Fixed backend value, not displayed in UI
-
-      // New Point Logic:
-      // If Submitted Date == Committed Date AND Reviewer approves: Award full 500 points
-      // If Submitted Date > Committed Date AND Reviewer approves: Award (Points - Penalty) = 450 points
-      const pointsAwarded = review.isOnTime ? basePoints : (basePoints - defaultPenalty);
+      // Use scoring service for dynamic point calculation
+      const score = scoringService.calculateSubmissionPoints(
+        'Approved',
+        review.submissionDate,
+        review.commitmentDate,
+        review.challengeId
+      );
+      const pointsAwarded = score.finalPoints;
 
       setReviews(prev => {
         const updated = prev.map(r =>
