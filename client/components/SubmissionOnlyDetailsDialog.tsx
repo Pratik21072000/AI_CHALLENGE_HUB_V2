@@ -183,23 +183,29 @@ export default function SubmissionOnlyDetailsDialog({
             <div>
               <h3 className="text-lg font-semibold mb-3">Uploaded Files</h3>
               <div className="space-y-2">
-                {submissionDetails.files.map((fileName, index) => (
-                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
-                    <div className="flex items-center">
-                      <FileText className="w-4 h-4 text-gray-400 mr-3" />
-                      <span className="text-sm">{fileName}</span>
+                {submissionDetails.files.map((file, index) => {
+                  // Handle both old format (string) and new format (object)
+                  const fileName = typeof file === 'string' ? file : file.fileName;
+                  const fileId = typeof file === 'object' ? file.fileId : file;
+
+                  return (
+                    <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                      <div className="flex items-center">
+                        <FileText className="w-4 h-4 text-gray-400 mr-3" />
+                        <span className="text-sm">{fileName}</span>
+                      </div>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        onClick={() => downloadFile(fileId)}
+                        className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                      >
+                        <Download className="w-4 h-4 mr-1" />
+                        Download
+                      </Button>
                     </div>
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      onClick={() => downloadFile(fileName)}
-                      className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
-                    >
-                      <Download className="w-4 h-4 mr-1" />
-                      Download
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             </div>
           )}
