@@ -90,15 +90,9 @@ const App = () => {
       }
     });
 
-    // Auto-fix corrupted challenge states on startup
-    import('./utils/debugAndFixState').then(({ fixCorruptedState }) => {
-      setTimeout(() => {
-        const user = JSON.parse(localStorage.getItem('challengeHub_user') || '{}');
-        if (user.username) {
-          console.log('🔄 Running automatic state cleanup...');
-          fixCorruptedState(user.username);
-        }
-      }, 1000);
+    // Make debug utilities available but don't auto-run them
+    import('./utils/debugAndFixState').then(() => {
+      console.log('🛠️ State debugging utilities loaded. Use fixMyState() if needed.');
     });
 
     // Initialize demo data for localStorage persistence (without clearing existing data)
