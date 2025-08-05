@@ -907,36 +907,7 @@ export default function ChallengeDetail() {
                 {/* Right Column - Sidebar Info */}
                 <div className="space-y-6">
 
-                  {/* Challenge Summary Card */}
-                  <Card className="bg-gradient-to-br from-blue-50 to-indigo-50 border border-blue-200">
-                    <CardHeader>
-                      <CardTitle className="role-card-title text-blue-800">Challenge Summary</CardTitle>
-                    </CardHeader>
-                    <CardContent className="space-y-4">
-                      <div className="space-y-3">
 
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-600 flex items-center gap-2">
-                            <Calendar className="w-4 h-4" />
-                            Deadline
-                          </span>
-                          <span className="text-sm font-medium text-gray-900">
-                            {new Date(challenge.deadline).toLocaleDateString()}
-                          </span>
-                        </div>
-
-                        <div className="flex items-center justify-between">
-                          <span className="text-sm text-gray-600 flex items-center gap-2">
-                            <User className="w-4 h-4" />
-                            Created by
-                          </span>
-                          <span className="text-sm font-medium text-gray-900">
-                            {challenge.createdBy}
-                          </span>
-                        </div>
-                      </div>
-                    </CardContent>
-                  </Card>
 
                   {/* Technologies Card */}
                   <Card>
