@@ -50,7 +50,7 @@ const actionConfig = {
   }
 };
 
-export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10, hasSubmissions = true }: ManagerAuditHistoryProps) {
+export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10, hasSubmissions = true, compact = false }: ManagerAuditHistoryProps) {
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
