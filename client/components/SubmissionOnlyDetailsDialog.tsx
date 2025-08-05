@@ -2,7 +2,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import { ExternalLink, Code, Globe, FileText, Calendar, User } from 'lucide-react';
+import { ExternalLink, Code, Globe, FileText, Calendar, User, Download } from 'lucide-react';
 import { Challenge, ChallengeSubmission } from '@shared/types';
 
 interface SubmissionOnlyDetailsDialogProps {
