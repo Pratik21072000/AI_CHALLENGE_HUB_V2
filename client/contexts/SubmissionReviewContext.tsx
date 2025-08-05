@@ -239,10 +239,8 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
       const review = reviews.find(r => r.submissionId === submissionId);
       if (!review) return false;
 
-      // Validate that the submission ID exists and has the correct format
-      if (!submissionId || (!submissionId.startsWith('sub') && submissionId.includes('-ch'))) {
-        console.error('❌ Invalid submission ID format:', submissionId);
-        console.log('🔄 This appears to be an old submission format. Please refresh the page.');
+      // Validate submission ID format
+      if (!(await validateSubmissionId(submissionId))) {
         return false;
       }
 
