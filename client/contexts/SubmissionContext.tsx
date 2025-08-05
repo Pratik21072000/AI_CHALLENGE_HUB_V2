@@ -260,7 +260,17 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
           }
         } catch (error) {
           console.error('Failed to store main solution file:', error);
-          throw error; // Re-throw to stop submission
+
+          // Provide more helpful error messages for common issues
+          if (error instanceof Error) {
+            if (error.message.includes('too large')) {
+              // File size error - suggest alternatives
+              const fileSize = (formData.solutionFile.size / 1024 / 1024).toFixed(1);
+              throw new Error(`File "${formData.solutionFile.name}" (${fileSize}MB) exceeds the 5MB limit.\n\nSuggestions:\n• Compress your file using zip/rar\n• Upload to Google Drive/Dropbox and share the link\n• Split large files into smaller parts\n• Use images instead of videos for documentation`);
+            }
+          }
+
+          throw error; // Re-throw other errors as-is
         }
       }
 
@@ -333,7 +343,7 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
 
       setSubmissions(prev => {
         const updated = [...prev, newSubmission];
-        console.log('✅ Submission stored:', newSubmission);
+        console.log('�� Submission stored:', newSubmission);
         return updated;
       });
       return true;
