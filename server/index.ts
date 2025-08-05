@@ -62,6 +62,7 @@ export function createServer() {
   app.patch("/api/submissions/:id/review", reviewSubmission);
   app.get("/api/submissions/user/:username", getUserSubmissions);
   app.get("/api/submissions/challenge/:challengeId", getChallengeSubmissions);
+  app.get("/api/submissions/audit/:challengeId", getAuditLog);
 
   // User routes
   app.get("/api/users/:username", getUserData);
