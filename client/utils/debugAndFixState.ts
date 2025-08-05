@@ -194,34 +194,47 @@ export const fixCorruptedState = (username: string) => {
 export const emergencyStateReset = (username: string) => {
   console.log('🚨 EMERGENCY STATE RESET FOR:', username);
   console.log('==================================');
-  
-  if (!confirm(`Are you sure you want to reset ALL challenge data for ${username}? This cannot be undone.`)) {
+
+  if (!confirm(`This will reset your challenge ACCEPTANCES and SUBMISSIONS but preserve challenges you created.\n\nAre you sure you want to continue?`)) {
     return false;
   }
-  
+
   try {
-    // Remove all user data
+    // Get all data
     const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
     const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
     const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
-    
+    const challenges = JSON.parse(localStorage.getItem('challengeHub_challenges') || '[]');
+
+    // Only remove user's acceptances and submissions - preserve created challenges
     const cleanedAcceptances = acceptances.filter((acc: any) => acc.username !== username);
     const cleanedSubmissions = submissions.filter((sub: any) => sub.username !== username);
     const cleanedReviews = reviews.filter((rev: any) => rev.username !== username);
-    
+
+    // Keep challenges created by this user
+    const userCreatedChallenges = challenges.filter((ch: any) => ch.createdBy === username);
+    console.log(`💾 Preserving ${userCreatedChallenges.length} challenges created by ${username}`);
+    if (userCreatedChallenges.length > 0) {
+      userCreatedChallenges.forEach((ch: any) => {
+        console.log(`  - ${ch.title}`);
+      });
+    }
+
+    // Save cleaned data
     localStorage.setItem('challengeHub_acceptances', JSON.stringify(cleanedAcceptances));
     localStorage.setItem('challengeHub_submissions', JSON.stringify(cleanedSubmissions));
     localStorage.setItem('challengeHub_reviews', JSON.stringify(cleanedReviews));
-    
+    // Note: We don't touch challengeHub_challenges - those are preserved
+
     // Trigger refresh
     window.dispatchEvent(new CustomEvent('challengeHub:acceptanceChanged'));
     window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
-    
-    console.log('✅ Emergency reset completed! User can now start fresh.');
-    
+
+    console.log('✅ Emergency reset completed! User acceptances/submissions cleared but created challenges preserved.');
+
     // Refresh page
     setTimeout(() => window.location.reload(), 1000);
-    
+
     return true;
   } catch (error) {
     console.error('Error during emergency reset:', error);
