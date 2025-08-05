@@ -18,8 +18,7 @@ export interface SubmissionScore {
 class ScoringService {
   private readonly DEFAULT_CONFIG: ScoringConfig = {
     challengeBasePoints: 500,
-    missedDeadlinePenalty: 50,
-    reworkPenalty: 100
+    missedDeadlinePenalty: 50
   };
 
   /**
