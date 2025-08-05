@@ -80,6 +80,27 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     }
   }, []);
 
+  // Fetch submissions from backend on mount
+  useEffect(() => {
+    const fetchBackendSubmissions = async () => {
+      if (!user) return;
+
+      try {
+        console.log('🔄 Fetching submissions from backend...');
+        const backendSubmissions = await apiService.getAllSubmissions();
+        if (backendSubmissions.length > 0) {
+          console.log('✅ Loaded submissions from backend:', backendSubmissions.length, 'records');
+          setSubmissions(backendSubmissions);
+        }
+      } catch (error) {
+        console.warn('⚠️ Failed to fetch submissions from backend:', error);
+        // Continue using localStorage data
+      }
+    };
+
+    fetchBackendSubmissions();
+  }, [user]);
+
   // Save submissions to localStorage whenever they change
   useEffect(() => {
     localStorage.setItem('challengeHub_submissions', JSON.stringify(submissions));
