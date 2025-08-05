@@ -131,8 +131,8 @@ export default function Layout({ children }: LayoutProps) {
 
               <UserPointsDisplay userId={user?.username || 'user-1'} userName={user?.username || 'User'} />
 
-              {/* Subscribe/Unsubscribe Buttons - Only for Employees */}
-              {user?.role === 'Employee' && (
+              {/* Subscribe/Unsubscribe Buttons - For all users */}
+              {user && (
                 <>
                   {!isSubscribed ? (
                     <Button
