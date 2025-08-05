@@ -80,9 +80,6 @@ export default function ScoringConfig() {
       if (config.missedDeadlinePenalty < 0) {
         throw new Error('Missed Deadline Penalty cannot be negative');
       }
-      if (config.reworkPenalty < 0) {
-        throw new Error('Rework Penalty cannot be negative');
-      }
 
       // Save configuration using scoring service
       const saved = scoringService.saveScoringConfig(config);
