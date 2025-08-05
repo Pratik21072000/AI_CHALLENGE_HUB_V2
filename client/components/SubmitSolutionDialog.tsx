@@ -271,26 +271,46 @@ export default function SubmitSolutionDialog({
             </div>
             {formData.solutionFiles.length > 0 && (
               <div className="space-y-1 mt-2">
-                {formData.solutionFiles.map((file, index) => (
-                  <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded text-sm">
-                    <div className="flex items-center">
-                      <FileText className="w-4 h-4 text-gray-400 mr-2" />
-                      <span>{file.name}</span>
-                      <span className="text-xs text-gray-500 ml-2">
-                        ({(file.size / 1024 / 1024).toFixed(2)} MB)
-                      </span>
+                {formData.solutionFiles.map((file, index) => {
+                  const fileSizeMB = file.size / 1024 / 1024;
+                  const isLargeFile = fileSizeMB > 3; // Warning for files > 3MB
+                  const isVeryLargeFile = fileSizeMB > 4.5; // Alert for files > 4.5MB
+
+                  return (
+                    <div key={index} className={`flex items-center justify-between p-2 rounded text-sm ${
+                      isVeryLargeFile ? 'bg-red-50 border border-red-200' :
+                      isLargeFile ? 'bg-yellow-50 border border-yellow-200' :
+                      'bg-gray-50'
+                    }`}>
+                      <div className="flex items-center">
+                        <FileText className={`w-4 h-4 mr-2 ${
+                          isVeryLargeFile ? 'text-red-500' :
+                          isLargeFile ? 'text-yellow-500' :
+                          'text-gray-400'
+                        }`} />
+                        <span>{file.name}</span>
+                        <span className={`text-xs ml-2 ${
+                          isVeryLargeFile ? 'text-red-600' :
+                          isLargeFile ? 'text-yellow-600' :
+                          'text-gray-500'
+                        }`}>
+                          ({fileSizeMB.toFixed(2)} MB)
+                          {isVeryLargeFile && ' ⚠️ Very Large'}
+                          {isLargeFile && !isVeryLargeFile && ' ⚠️ Large'}
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => removeFile(index)}
+                        className="h-6 px-2 text-xs"
+                      >
+                        Remove
+                      </Button>
                     </div>
-                    <Button
-                      type="button"
-                      variant="ghost"
-                      size="sm"
-                      onClick={() => removeFile(index)}
-                      className="h-6 px-2 text-xs"
-                    >
-                      Remove
-                    </Button>
-                  </div>
-                ))}
+                  );
+                })}
               </div>
             )}
           </div>
