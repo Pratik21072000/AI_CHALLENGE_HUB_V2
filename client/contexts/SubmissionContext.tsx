@@ -236,7 +236,20 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
             console.log('✅ Stored main solution file:', formData.solutionFile.name);
           } else {
             console.error('❌ Failed to store main solution file due to storage quota');
-            throw new Error(`Storage quota exceeded. Cannot store file "${formData.solutionFile.name}". Please reduce file size or remove old files.`);
+            // Try one more cleanup attempt
+            const emergencyCleanup = cleanupOldFiles(1); // Keep only today's files
+            if (emergencyCleanup.removed > 0) {
+              console.log('🚨 Emergency cleanup freed some space, retrying...');
+              const retrySuccess = safeLocalStorageSet(`challengeHub_file_${mainFileId}`, JSON.stringify(fileData));
+              if (retrySuccess) {
+                mainFileUrl = mainFileId;
+                console.log('✅ Stored main solution file after emergency cleanup:', formData.solutionFile.name);
+              } else {
+                throw new Error(`Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 2MB each) or delete old submissions.`);
+              }
+            } else {
+              throw new Error(`Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 2MB each) or delete old submissions.`);
+            }
           }
         } catch (error) {
           console.error('Failed to store main solution file:', error);
