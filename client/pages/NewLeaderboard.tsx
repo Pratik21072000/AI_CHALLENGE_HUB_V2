@@ -284,30 +284,6 @@ export default function NewLeaderboard() {
           <p className="role-description text-gray-600">
             Track your progress and see how you rank among your peers in completing challenges
           </p>
-          
-          {/* Scoring Rules Tooltip */}
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <span className="text-sm text-gray-500">Scoring Rules:</span>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="w-4 h-4 text-blue-500 hover:text-blue-700 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs">
-                  <div className="text-sm space-y-1">
-                    <div className="font-semibold mb-2">Points Calculation:</div>
-                    <div>✅ Approved (On Time): 500 pts</div>
-                    <div>⏰ Approved (Late): 450 pts</div>
-                    <div>🔄 Needs Rework: 500 - manager penalty</div>
-                    <div>❌ Rejected: 0 pts</div>
-                    <div className="mt-2 text-xs text-gray-400">
-                      Based on actual reviewed submissions from SQL database
-                    </div>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
-          </div>
         </div>
 
         {/* Time Filter Tabs */}
