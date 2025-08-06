@@ -87,16 +87,38 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
           }
         }
       } else {
+        // Validate and filter challenge IDs before making API calls
+        const validChallengeIds = challengeIds.filter(id => {
+          // Only include valid challenge IDs (not timestamps or malformed IDs)
+          return id && typeof id === 'string' && id.length > 0 && !id.match(/^\d{13,}$/);
+        });
+
+        if (validChallengeIds.length === 0) {
+          console.log('📭 No valid challenge IDs found, using fallback data');
+          // Use fallback to local storage data instead of API
+          useFallbackData();
+          return;
+        }
+
         // Fetch audit logs for all specified challenges
-        console.log('🔍 Fetching audit logs for challenges:', challengeIds);
-        for (const challengeId of challengeIds) {
+        console.log('🔍 Fetching audit logs for valid challenges:', validChallengeIds);
+        for (const challengeId of validChallengeIds) {
           try {
             const logs = await apiService.getAuditLog(challengeId);
             allLogs.push(...logs);
             console.log(`✅ Fetched ${logs.length} audit logs for challenge ${challengeId}`);
           } catch (err) {
-            console.warn(`⚠️ Failed to fetch audit logs for challenge ${challengeId}:`, err);
+            console.warn(`⚠️ Network error fetching audit logs for challenge ${challengeId}:`, err);
+
+            // Log detailed network error information
+            if (err instanceof Error) {
+              if (err.message.includes('Failed to fetch')) {
+                console.log('🌐 Network connectivity issue for', `${window.location.origin}/api/submissions/audit/${challengeId}:`, err.message);
+              }
+            }
+
             // Don't treat individual challenge failures as critical errors
+            // Continue with other challenges
           }
         }
       }
