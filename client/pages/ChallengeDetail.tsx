@@ -5,7 +5,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Trophy, User, FileText, ArrowLeft, Upload, X, ThumbsUp, Users, Eye, Star, CheckCircle, Calendar, Code, AlertTriangle, Send, History, Download } from 'lucide-react';
+import { Trophy, User, FileText, ArrowLeft, Upload, X, ThumbsUp, Users, Eye, Star, CheckCircle, Calendar, Code, AlertTriangle, Send, Download } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { useChallenges } from '@/contexts/ChallengesContext';
 import { useChallengeAcceptance } from '@/contexts/ChallengeAcceptanceContext';
@@ -19,7 +19,6 @@ import SubmitSolutionDialog, { SubmissionFormData } from '@/components/SubmitSol
 import ChallengeAcceptanceDialog from '@/components/ChallengeAcceptanceDialog';
 import SubmissionCard, { SubmissionCardData } from '@/components/SubmissionCard';
 import SubmissionOnlyDetailsDialog from '@/components/SubmissionOnlyDetailsDialog';
-import AuditHistoryTab from '@/components/AuditHistoryTab';
 import { storageService } from '@/services/storageService';
 import { getDefinitiveAcceptanceStatus } from '@/utils/definitiveAcceptanceCheck';
 import { getDirectAcceptanceStatus } from '@/utils/directAcceptanceCheck';
@@ -58,12 +57,6 @@ export default function ChallengeDetail() {
   const [isSubmittingSolution, setIsSubmittingSolution] = useState(false);
   const [activeTab, setActiveTab] = useState('details');
 
-  // Auto-open History tab if URL contains #history
-  useEffect(() => {
-    if (window.location.hash === '#history') {
-      setActiveTab('history');
-    }
-  }, []);
   const [isSubmissionDetailsOpen, setIsSubmissionDetailsOpen] = useState(false);
   const [selectedSubmissionChallenge, setSelectedSubmissionChallenge] = useState<string>('');
   const [selectedSubmissionUsername, setSelectedSubmissionUsername] = useState<string>('');
@@ -184,7 +177,7 @@ export default function ChallengeDetail() {
       activeChallengeId: activeAcceptance?.challengeId || null
     };
 
-    console.log('✅ Acceptance status result:', result);
+    console.log('�� Acceptance status result:', result);
     return result;
   }, [acceptances]);
 
@@ -839,16 +832,12 @@ export default function ChallengeDetail() {
         {/* Tabs */}
         <div ref={submissionsTabRef}>
           <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-            <TabsList className="grid w-full grid-cols-3 mb-8">
+            <TabsList className="grid w-full grid-cols-2 mb-8">
               <TabsTrigger value="details" className="text-base font-medium">
                 Challenge Details
               </TabsTrigger>
               <TabsTrigger value="submissions" className="text-base font-medium">
                 Submissions ({submissionCount})
-              </TabsTrigger>
-              <TabsTrigger value="history" className="text-base font-medium flex items-center gap-1">
-                <History className="w-4 h-4" />
-                History
               </TabsTrigger>
             </TabsList>
 
@@ -1065,10 +1054,6 @@ export default function ChallengeDetail() {
               </Card>
             </TabsContent>
 
-            {/* History Tab */}
-            <TabsContent value="history">
-              <AuditHistoryTab challengeId={challenge.id} />
-            </TabsContent>
           </Tabs>
         </div>
       </div>
