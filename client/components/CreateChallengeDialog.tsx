@@ -241,15 +241,15 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
             />
 
             {/* File Upload */}
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div>
                 <label className="text-sm font-medium leading-none">Supporting Documents</label>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground">
                   Upload requirements, specifications, or reference materials
                 </p>
               </div>
-              
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
                 <div className="text-center">
                   <Upload className="mx-auto h-12 w-12 text-gray-400" />
                   <div className="mt-4">
