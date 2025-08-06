@@ -251,8 +251,8 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
 
               <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
                 <div className="text-center">
-                  <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                  <div className="mt-4">
+                  <Upload className="mx-auto h-8 w-8 text-gray-400" />
+                  <div className="mt-2">
                     <label htmlFor="challenge-file-upload" className="cursor-pointer">
                       <span className="mt-2 block text-sm font-medium text-gray-900">
                         Upload files
