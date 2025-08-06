@@ -405,7 +405,7 @@ function AuditLogCard({ log, compact = false }: { log: AuditLogEntry; compact?: 
         <div className="text-sm text-gray-700">
           <span className="font-medium">{getUserDisplayName(log.performedBy)}</span>
           <span className="ml-1">
-            {log.action === 'approve' ? 'approved' : 
+            {log.action === 'approve' ? 'approved' :
              log.action === 'reject' ? 'rejected' : 'requested rework for'}
           </span>
           {log.targetUsername && (
@@ -414,7 +414,19 @@ function AuditLogCard({ log, compact = false }: { log: AuditLogEntry; compact?: 
             </span>
           )}
         </div>
-        
+
+        {/* Challenge Details */}
+        {challengeDetails && (
+          <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs">
+            <div className="font-medium text-blue-800">{challengeDetails.title}</div>
+            {!compact && (
+              <div className="text-blue-600 mt-1 line-clamp-2">
+                {challengeDetails.description}
+              </div>
+            )}
+          </div>
+        )}
+
         {log.optionalComments && !compact && (
           <div className="mt-2 text-xs text-gray-600 italic">
             "{log.optionalComments}"
