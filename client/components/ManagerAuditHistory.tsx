@@ -120,11 +120,9 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
           console.log('✅ Fetched all audit logs:', logs.length, 'entries');
         } catch (err) {
           console.warn('⚠️ Failed to fetch all audit logs:', err);
-          // Don't treat this as an error if it's just network/API issues
-          if (err instanceof Error && err.message.includes('API calls temporarily disabled')) {
-            console.log('📱 API calls disabled, will retry later');
-            return;
-          }
+          // Use fallback data when API fails
+          useFallbackData();
+          return;
         }
       } else {
         // Validate and filter challenge IDs before making API calls
