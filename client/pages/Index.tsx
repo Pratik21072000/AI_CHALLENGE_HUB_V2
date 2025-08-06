@@ -87,6 +87,8 @@ export default function Index() {
     const syncResult = syncChallengeStatuses();
     if (syncResult.fixed > 0) {
       console.log(`🔧 Fixed ${syncResult.fixed} challenge status issues:`, syncResult.issues);
+      // Force re-render by updating refresh key
+      setScoringRefreshKey(prev => prev + 1);
     }
 
     refreshAcceptances();
