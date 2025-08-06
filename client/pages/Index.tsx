@@ -730,8 +730,8 @@ export default function Index() {
                   </div>
                 </div>
 
-                {/* Quick Fix Button - Development Only */}
-                {import.meta.env.DEV && (
+                {/* Quick Fix Button - Hidden */}
+                {false && (
                   <Button
                     size="sm"
                     variant="outline"
