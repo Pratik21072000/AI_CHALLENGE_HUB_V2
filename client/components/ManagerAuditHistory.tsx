@@ -57,6 +57,46 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
   const [showFullHistory, setShowFullHistory] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
 
+  // Fallback function to use localStorage data when API is unavailable
+  const useFallbackData = () => {
+    try {
+      console.log('📦 Using fallback localStorage data for audit logs');
+
+      // Get review data from localStorage to generate audit log entries
+      const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+
+      // Convert reviews to audit log format
+      const fallbackLogs: AuditLogEntry[] = reviews.map((review: any) => ({
+        id: review.id || `audit_${Date.now()}_${Math.random()}`,
+        challengeId: review.challengeId,
+        action: review.status?.toLowerCase() === 'approved' ? 'approve' :
+               review.status?.toLowerCase() === 'rejected' ? 'reject' : 'rework',
+        performedBy: review.reviewedBy || 'manager01',
+        timestamp: review.reviewedAt || new Date().toISOString(),
+        optionalComments: review.reviewerComment || review.comment || '',
+        awardedPoints: review.pointsAwarded || 0,
+        submissionId: review.submissionId,
+        targetUsername: review.username,
+        reworkPenalty: review.reworkPenalty || 50
+      })).filter((log: AuditLogEntry) => {
+        // Only include logs for the requested challenges
+        return challengeIds.length === 0 || challengeIds.includes(log.challengeId);
+      });
+
+      // Sort by timestamp (most recent first)
+      const sortedLogs = fallbackLogs.sort((a, b) =>
+        new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime()
+      );
+
+      setAuditLogs(sortedLogs);
+      console.log('📊 Using fallback data, total audit logs:', sortedLogs.length);
+
+    } catch (err) {
+      console.error('❌ Error using fallback data:', err);
+      setAuditLogs([]);
+    }
+  };
+
   const fetchAllAuditLogs = async () => {
     try {
       setLoading(true);
