@@ -288,7 +288,7 @@ export default function ReviewChallenges() {
               {isAuditLogExpanded ? (
                 <>
                   <ChevronDown className="w-4 h-4 mr-2" />
-                  🔽 Hide Audit Log
+                  Hide Audit Log
                 </>
               ) : (
                 <>
