@@ -300,7 +300,7 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
             </div>
 
             {/* Submit Buttons */}
-            <div className="flex justify-end space-x-4 pt-6">
+            <div className="flex justify-end space-x-4 pt-4">
               <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                 Cancel
               </Button>
