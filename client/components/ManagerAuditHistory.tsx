@@ -343,7 +343,7 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
 function AuditLogCard({ log, compact = false }: { log: AuditLogEntry; compact?: boolean }) {
   const config = actionConfig[log.action];
   const ActionIcon = config.icon;
-  
+
   const formatTimestamp = (timestamp: string) => {
     return new Date(timestamp).toLocaleString('en-US', {
       month: 'short',
@@ -356,12 +356,24 @@ function AuditLogCard({ log, compact = false }: { log: AuditLogEntry; compact?: 
   const getUserDisplayName = (username: string) => {
     const nameMap: Record<string, string> = {
       'employee01': 'John Doe',
-      'employee02': 'Lisa Thompson', 
+      'employee02': 'Lisa Thompson',
       'employee03': 'Mike Chen',
       'manager01': 'Sarah Wilson'
     };
     return nameMap[username] || username;
   };
+
+  // Get challenge details
+  const getChallengeDetails = (challengeId: string) => {
+    const challenges = JSON.parse(localStorage.getItem('challengeHub_challenges') || '[]');
+    const challenge = challenges.find((c: any) => c.id === challengeId);
+    return {
+      title: challenge?.title || `Challenge #${challengeId}`,
+      description: challenge?.description || 'No description available'
+    };
+  };
+
+  const challengeDetails = log.challengeId ? getChallengeDetails(log.challengeId) : null;
 
   return (
     <div className={`flex items-start space-x-3 p-3 ${compact ? 'bg-gray-50' : 'bg-white border'} rounded-lg`}>
