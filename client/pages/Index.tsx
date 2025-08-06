@@ -31,6 +31,7 @@ import { fixPointsSystemRendering, createSamplePointsData } from '@/utils/points
 import { debugPointsCalculation, debugAllUserPoints, createSamplePointsData as createDebugPointsData } from '@/utils/pointsDebugger';
 import { diagnoseAcceptanceIssue, fixAcceptanceState } from '@/utils/challengeAcceptanceFixer';
 import { syncChallengeStatuses, fixUserChallengeStatus } from '@/utils/challengeStatusSync';
+import { debugEmployee02Challenge, forceFixEmployee02Challenge } from '@/utils/debugEmployee02';
 
 const statusColors = {
   'Open': 'bg-muted text-muted-foreground border-border', // Neutral for available
