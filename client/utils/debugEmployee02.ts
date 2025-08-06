@@ -113,11 +113,8 @@ export function forceFixEmployee02Challenge(): void {
     
     console.log('✅ Triggered refresh events');
     
-    // Force page reload after a short delay
-    setTimeout(() => {
-      console.log('🔄 Reloading page to ensure changes take effect...');
-      window.location.reload();
-    }, 1000);
+    // Don't auto-reload to prevent infinite loops
+    console.log('✅ Changes applied. Page will update automatically.');
     
   } else {
     console.log('❌ No review found for employee02');
