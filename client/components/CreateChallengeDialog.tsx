@@ -329,7 +329,7 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
             Are you sure you want to create this challenge?
           </DialogDescription>
         </DialogHeader>
-        <div className="flex justify-end space-x-4 pt-6">
+        <div className="flex justify-end space-x-4 pt-4">
           <Button
             variant="outline"
             onClick={() => {
