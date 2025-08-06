@@ -45,8 +45,18 @@ export default function SubmissionOnlyDetailsDialog({
       files.push(...submission.supportingDocs.map(doc => ({ fileName: doc.fileName, fileId: doc.fileUrl })));
     }
 
+    // Also check for files in different possible locations
+    if (submission.solutionText && submission.fileName) {
+      files.push({
+        fileName: submission.fileName,
+        fileId: submission.fileUrl || `text-content-${submission.id}`,
+        isTextContent: true,
+        content: submission.solutionText
+      });
+    }
+
     submissionDetails = {
-      description: submission.shortDescription || 'No description provided',
+      description: submission.shortDescription || submission.solutionText || 'No description provided',
       techStack: submission.technologies || '',
       sourceCodeUrl: submission.sourceCodeUrl || '',
       hostedAppUrl: submission.hostedAppUrl || '',
