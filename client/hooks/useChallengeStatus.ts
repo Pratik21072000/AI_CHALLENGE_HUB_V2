@@ -97,12 +97,32 @@ export const useChallengeStatus = () => {
 
     if (hasSubmitted && submission) {
       // Check if there's a review for this submission
-      const reviewKey = `${username}-${challengeId}`;
-      const review = getSubmissionReview(reviewKey);
+      // Try multiple possible review key formats
+      const reviewKey1 = `${username}-${challengeId}`;
+      const reviewKey2 = challengeId;
+
+      let review = getSubmissionReview(reviewKey1);
+      if (!review) {
+        // Try alternative lookup by challengeId and username
+        review = reviews.find(r =>
+          r.challengeId === challengeId &&
+          r.username === username
+        );
+      }
+      if (!review) {
+        // Try lookup by submissionId
+        review = reviews.find(r =>
+          r.submissionId === reviewKey1 ||
+          r.submissionId === `${challengeId}-${username}` ||
+          r.submissionId === submission?.id
+        );
+      }
 
       console.log(`🔍 Detailed review lookup for ${username}-${challengeId}:`, {
-        reviewKey,
+        reviewKey1,
+        reviewKey2,
         review,
+        foundReviewMethod: review ? 'found' : 'not found',
         allReviews: reviews,
         submissionData: submission,
         hasSubmitted,
