@@ -864,11 +864,24 @@ export default function Index() {
 
                 {/* Score Summary */}
                 <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                  <div className="flex items-center text-green-700">
-                    <Trophy className="w-4 h-4 mr-2 text-green-600" />
-                    <span className="font-medium text-sm">
-                      🟢 You earned: <span className="font-bold">{calculateUserEarnedPoints(challenge.id)} pts</span> | Total earned: <span className="font-bold">{getPointsEarnedByAllUsers(challenge.id)} pts</span>
-                    </span>
+                  <div className="flex items-center">
+                    {/* Trophy Icon */}
+                    <Trophy className="w-6 h-6 mr-3 text-green-600 flex-shrink-0" />
+
+                    {/* Vertical Stack of Two Lines */}
+                    <div className="flex flex-col space-y-1">
+                      {/* Line 1: You earned */}
+                      <div className="flex items-center">
+                        <span className="font-bold text-sm text-green-700 mr-2">You earned:</span>
+                        <span className="text-lg font-bold text-green-800">{calculateUserEarnedPoints(challenge.id)} pts</span>
+                      </div>
+
+                      {/* Line 2: Total earned */}
+                      <div className="flex items-center">
+                        <span className="text-sm text-green-600 mr-2">Total earned:</span>
+                        <span className="font-bold text-green-700">{getPointsEarnedByAllUsers(challenge.id)} pts</span>
+                      </div>
+                    </div>
                   </div>
                 </div>
               </CardContent>
