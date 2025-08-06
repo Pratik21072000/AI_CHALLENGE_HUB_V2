@@ -826,35 +826,11 @@ export default function Index() {
 
                 {/* Score Summary */}
                 <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center text-green-700">
-                      <Trophy className="w-4 h-4 mr-2 text-green-600" />
-                      <span className="font-medium text-sm">
-                        🟢 You earned: <span className="font-bold">{calculateUserEarnedPoints(challenge.id)} pts</span> | Total earned: <span className="font-bold">{getPointsEarnedByAllUsers(challenge.id)} pts</span>
-                      </span>
-                    </div>
-                    {import.meta.env.DEV && (
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          e.preventDefault();
-                          if (user?.username) {
-                            console.log(`🎯 Creating sample data for ${user.username} on challenge ${challenge.id}`);
-                            createDebugPointsData(user.username);
-                            setTimeout(() => {
-                              setScoringRefreshKey(prev => prev + 1);
-                              window.location.reload();
-                            }, 1000);
-                          }
-                        }}
-                        className="text-xs px-2 py-1 h-6"
-                        title="Create sample data to test points calculation"
-                      >
-                        Debug
-                      </Button>
-                    )}
+                  <div className="flex items-center text-green-700">
+                    <Trophy className="w-4 h-4 mr-2 text-green-600" />
+                    <span className="font-medium text-sm">
+                      🟢 You earned: <span className="font-bold">{calculateUserEarnedPoints(challenge.id)} pts</span> | Total earned: <span className="font-bold">{getPointsEarnedByAllUsers(challenge.id)} pts</span>
+                    </span>
                   </div>
                 </div>
               </CardContent>
