@@ -478,7 +478,7 @@ export default function NewLeaderboard() {
               </div>
 
               {/* Debug Controls */}
-              {import.meta.env.DEV && (
+              {false && (
                 <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
                   <h3 className="font-semibold text-yellow-800 mb-2">🛠️ Debug Controls</h3>
                   <div className="flex gap-2 flex-wrap">
