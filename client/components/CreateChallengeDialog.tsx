@@ -219,8 +219,6 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
               )}
             />
 
-
-
             {/* Preferred Technologies / Skills */}
             <FormField
               control={form.control}
