@@ -202,7 +202,7 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
                   <FormControl>
                     <Textarea
                       placeholder="What should the final solution achieve or deliver..."
-                      className="min-h-24"
+                      className="min-h-20"
                       {...field}
                     />
                   </FormControl>
