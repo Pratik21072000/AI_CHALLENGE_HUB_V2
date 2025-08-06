@@ -83,6 +83,12 @@ export default function Index() {
       reviews: reviews.length
     });
 
+    // Sync challenge statuses to fix any status mismatches
+    const syncResult = syncChallengeStatuses();
+    if (syncResult.fixed > 0) {
+      console.log(`🔧 Fixed ${syncResult.fixed} challenge status issues:`, syncResult.issues);
+    }
+
     refreshAcceptances();
 
     // Debug and fix state issues in development
