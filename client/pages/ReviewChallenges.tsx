@@ -293,7 +293,7 @@ export default function ReviewChallenges() {
               ) : (
                 <>
                   <FileText className="w-4 h-4 mr-2" />
-                  �� Audit Log
+                  Audit Log
                 </>
               )}
             </Button>
