@@ -766,8 +766,8 @@ export default function Index() {
               </div>
             </div>
 
-            {/* Comprehensive Fix Guide */}
-            <ChallengeFixGuide />
+            {/* Comprehensive Fix Guide - Development Only */}
+            {import.meta.env.DEV && <ChallengeFixGuide />}
 
             {/* Quick Fix Component */}
             <QuickStateFix />
