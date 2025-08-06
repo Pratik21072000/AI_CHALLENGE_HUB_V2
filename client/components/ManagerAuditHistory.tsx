@@ -170,9 +170,12 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
       console.log('📊 Total audit logs displayed:', sortedLogs.length);
     } catch (err) {
       console.error('❌ Critical error fetching audit logs:', err);
-      // Only set error for critical failures, not network issues
-      if (err instanceof Error && !err.message.includes('Network')) {
-        setError(err.message);
+      // Try fallback data even for critical errors
+      try {
+        useFallbackData();
+      } catch (fallbackErr) {
+        console.error('❌ Fallback data also failed:', fallbackErr);
+        setError('Unable to load audit logs. Please try refreshing the page.');
       }
     } finally {
       setLoading(false);
