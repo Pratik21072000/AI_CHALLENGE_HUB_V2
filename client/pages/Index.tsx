@@ -768,11 +768,11 @@ export default function Index() {
               </div>
             </div>
 
-            {/* Comprehensive Fix Guide - Development Only */}
-            {import.meta.env.DEV && <ChallengeFixGuide />}
+            {/* Comprehensive Fix Guide - Hidden */}
+            {false && <ChallengeFixGuide />}
 
-            {/* Quick Fix Component - Development Only */}
-            {import.meta.env.DEV && <QuickStateFix />}
+            {/* Quick Fix Component - Hidden */}
+            {false && <QuickStateFix />}
           </div>
         )}
 
