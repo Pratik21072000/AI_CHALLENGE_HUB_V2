@@ -82,12 +82,7 @@ export function syncChallengeStatuses(): {
       window.dispatchEvent(new CustomEvent('challengeHub:reviewChanged'));
       window.dispatchEvent(new CustomEvent('challengeHub:submissionChanged'));
 
-      // Force a small delay then reload to ensure changes take effect
-      setTimeout(() => {
-        window.location.reload();
-      }, 1000);
-
-      console.log(`✅ Fixed ${fixed} challenge status sync issues - reloading page`);
+      console.log(`✅ Fixed ${fixed} challenge status sync issues`);
     } else {
       console.log('✅ No challenge status sync issues found');
     }
