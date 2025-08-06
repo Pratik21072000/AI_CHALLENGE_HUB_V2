@@ -75,12 +75,19 @@ export function syncChallengeStatuses(): {
     // Save updated acceptances if any changes were made
     if (fixed > 0) {
       localStorage.setItem('challengeHub_acceptances', JSON.stringify(updatedAcceptances));
-      
-      // Trigger refresh events
+
+      // Trigger multiple refresh events to ensure all components update
       window.dispatchEvent(new CustomEvent('challengeHub:acceptanceChanged'));
       window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
-      
-      console.log(`✅ Fixed ${fixed} challenge status sync issues`);
+      window.dispatchEvent(new CustomEvent('challengeHub:reviewChanged'));
+      window.dispatchEvent(new CustomEvent('challengeHub:submissionChanged'));
+
+      // Force a small delay then reload to ensure changes take effect
+      setTimeout(() => {
+        window.location.reload();
+      }, 1000);
+
+      console.log(`✅ Fixed ${fixed} challenge status sync issues - reloading page`);
     } else {
       console.log('✅ No challenge status sync issues found');
     }
