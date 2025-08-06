@@ -419,7 +419,7 @@ export default function Index() {
       console.log(`📊 ${acceptance.username}: ${debugResult.calculatedPoints} points (${debugResult.reason})`);
     });
 
-    console.log(`💰 Total points for challenge ${challengeId}: ${totalPoints}`);
+    console.log(`�� Total points for challenge ${challengeId}: ${totalPoints}`);
     return totalPoints;
   }, [acceptances, getUserSubmission, getSubmissionReview, scoringRefreshKey]);
 
@@ -795,33 +795,35 @@ export default function Index() {
                   <CardTitle className="role-card-title font-semibold flex-1">
                     {challenge.title}
                   </CardTitle>
-                  {/* Like Icon - Top Right */}
-                  <Button
-                    size="sm"
-                    variant="ghost"
-                    disabled={likingInProgress.has(challenge.id)}
-                    onClick={(e) => {
-                      e.stopPropagation();
-                      e.preventDefault();
-                      toggleLike(challenge.id);
-                    }}
-                    className={`h-8 w-8 p-0 ml-2 ${
-                      likingInProgress.has(challenge.id)
-                        ? 'opacity-50 cursor-not-allowed'
-                        : likedChallenges.has(challenge.id)
-                          ? 'text-blue-600 hover:text-blue-700'
-                          : 'text-blue-400 hover:text-blue-600'
-                    }`}
-                    title={
-                      likingInProgress.has(challenge.id)
-                        ? "Processing..."
-                        : likedChallenges.has(challenge.id)
-                          ? "Unlike this challenge"
-                          : "Like this challenge"
-                    }
-                  >
-                    <ThumbsUp className={`w-4 h-4 ${likedChallenges.has(challenge.id) ? 'fill-current' : ''} ${likingInProgress.has(challenge.id) ? 'animate-pulse' : ''}`} />
-                  </Button>
+                  {/* Like Icon - Top Right (Only for completed challenges) */}
+                  {user && getUserChallengeStatus(user.username, challenge.id).effectiveStatus === 'Approved' && (
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      disabled={likingInProgress.has(challenge.id)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        e.preventDefault();
+                        toggleLike(challenge.id);
+                      }}
+                      className={`h-8 w-8 p-0 ml-2 ${
+                        likingInProgress.has(challenge.id)
+                          ? 'opacity-50 cursor-not-allowed'
+                          : likedChallenges.has(challenge.id)
+                            ? 'text-blue-600 hover:text-blue-700'
+                            : 'text-blue-400 hover:text-blue-600'
+                      }`}
+                      title={
+                        likingInProgress.has(challenge.id)
+                          ? "Processing..."
+                          : likedChallenges.has(challenge.id)
+                            ? "Unlike this challenge"
+                            : "Like this challenge"
+                      }
+                    >
+                      <ThumbsUp className={`w-4 h-4 ${likedChallenges.has(challenge.id) ? 'fill-current' : ''} ${likingInProgress.has(challenge.id) ? 'animate-pulse' : ''}`} />
+                    </Button>
+                  )}
                 </div>
 
                 {/* Challenge Description */}
