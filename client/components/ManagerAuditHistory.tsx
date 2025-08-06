@@ -341,9 +341,6 @@ export default function ManagerAuditHistory({ challengeIds = [], maxEntries = 10
 }
 
 function AuditLogCard({ log, compact = false }: { log: AuditLogEntry; compact?: boolean }) {
-  const config = actionConfig[log.action];
-  const ActionIcon = config.icon;
-
   const formatTimestamp = (timestamp: string) => {
     return new Date(timestamp).toLocaleString('en-US', {
       month: 'short',
@@ -375,63 +372,79 @@ function AuditLogCard({ log, compact = false }: { log: AuditLogEntry; compact?: 
 
   const challengeDetails = log.challengeId ? getChallengeDetails(log.challengeId) : null;
 
+  // Calculate points based on action
+  const getPointsInfo = () => {
+    const basePoints = 500; // Default base points
+    const penalty = log.reworkPenalty || 50; // Default penalty if not specified
+
+    switch (log.action) {
+      case 'approve':
+        return {
+          display: `Final Points: ${log.awardedPoints || basePoints} pts`,
+          status: 'Approved'
+        };
+      case 'rework':
+        const finalPoints = Math.max(0, basePoints - penalty);
+        return {
+          display: `Penalty: -${penalty} pts | Final Points: ${finalPoints} pts`,
+          status: 'Rework'
+        };
+      case 'reject':
+        return {
+          display: 'Final Points: 0 pts',
+          status: 'Rejected'
+        };
+      default:
+        return {
+          display: 'Final Points: 0 pts',
+          status: 'Unknown'
+        };
+    }
+  };
+
+  const pointsInfo = getPointsInfo();
+
+  // Get header text based on action
+  const getHeaderText = () => {
+    const managerName = getUserDisplayName(log.performedBy);
+    const employeeName = getUserDisplayName(log.targetUsername || '');
+
+    switch (log.action) {
+      case 'approve':
+        return `Approved by ${managerName} — ${employeeName}'s submission`;
+      case 'rework':
+        return `Rework Requested by ${managerName} — ${employeeName}'s submission`;
+      case 'reject':
+        return `Rejected by ${managerName} — ${employeeName}'s submission`;
+      default:
+        return `Reviewed by ${managerName} — ${employeeName}'s submission`;
+    }
+  };
+
   return (
-    <div className={`flex items-start space-x-3 p-3 ${compact ? 'bg-gray-50' : 'bg-white border'} rounded-lg`}>
-      {/* Action Icon */}
-      <div className={`flex-shrink-0 w-8 h-8 rounded-full ${config.bgColor} flex items-center justify-center`}>
-        <ActionIcon className="w-4 h-4 text-gray-700" />
+    <div className="bg-white border border-gray-200 rounded-lg shadow-sm p-4 space-y-2">
+      {/* Header Line */}
+      <div className="text-sm font-medium text-gray-900">
+        {getHeaderText()}
       </div>
-      
-      {/* Content */}
-      <div className="flex-1 min-w-0">
-        <div className="flex items-center justify-between mb-1">
-          <div className="flex items-center gap-2">
-            <Badge className={`${config.color} text-xs font-medium`}>
-              {config.label}
-            </Badge>
-            {log.awardedPoints !== undefined && log.awardedPoints > 0 && (
-              <Badge variant="outline" className="text-green-600 border-green-200 bg-green-50 text-xs">
-                <Trophy className="w-3 h-3 mr-1" />
-                +{log.awardedPoints}
-              </Badge>
-            )}
-          </div>
-          <div className="flex items-center text-xs text-gray-500">
-            <Clock className="w-3 h-3 mr-1" />
-            {formatTimestamp(log.timestamp)}
-          </div>
-        </div>
-        
+
+      {/* Challenge Info */}
+      {challengeDetails && (
         <div className="text-sm text-gray-700">
-          <span className="font-medium">{getUserDisplayName(log.performedBy)}</span>
-          <span className="ml-1">
-            {log.action === 'approve' ? 'approved' :
-             log.action === 'reject' ? 'rejected' : 'requested rework for'}
-          </span>
-          {log.targetUsername && (
-            <span className="ml-1">
-              submission by <span className="font-medium">{getUserDisplayName(log.targetUsername)}</span>
-            </span>
-          )}
+          <span className="font-medium">Challenge:</span> {challengeDetails.title} | <span className="font-medium">Status:</span> {pointsInfo.status}
         </div>
+      )}
 
-        {/* Challenge Details */}
-        {challengeDetails && (
-          <div className="mt-2 p-2 bg-blue-50 border border-blue-100 rounded text-xs">
-            <div className="font-medium text-blue-800">{challengeDetails.title}</div>
-            {!compact && (
-              <div className="text-blue-600 mt-1 line-clamp-2">
-                {challengeDetails.description}
-              </div>
-            )}
-          </div>
-        )}
+      {/* Feedback */}
+      {log.optionalComments && (
+        <div className="text-sm text-gray-700">
+          <span className="font-medium">Feedback:</span> {log.optionalComments}
+        </div>
+      )}
 
-        {log.optionalComments && !compact && (
-          <div className="mt-2 text-xs text-gray-600 italic">
-            "{log.optionalComments}"
-          </div>
-        )}
+      {/* Points and Date */}
+      <div className="text-sm text-gray-600">
+        {pointsInfo.display} | <span className="font-medium">Reviewed:</span> {formatTimestamp(log.timestamp)}
       </div>
     </div>
   );
