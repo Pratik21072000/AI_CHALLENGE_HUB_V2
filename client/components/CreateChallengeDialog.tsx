@@ -179,10 +179,10 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription className="text-sm text-gray-600 mt-1">
+                  <FormDescription className="text-sm text-gray-600">
                     A comprehensive description of the challenge (minimum 50 characters)
                   </FormDescription>
-                  <div className="mt-2 text-right">
+                  <div className="mt-1 text-right">
                     <span className={`text-xs font-medium ${field.value?.length < 50 ? 'text-red-500' : 'text-green-600'}`}>
                       {field.value?.length || 0} characters {field.value?.length >= 50 ? '✓' : `(need ${50 - (field.value?.length || 0)} more)`}
                     </span>
