@@ -91,6 +91,17 @@ export default function Index() {
       setScoringRefreshKey(prev => prev + 1);
     }
 
+    // Specific fix for employee02/React Dashboard Builder issue
+    if (user?.username === 'employee02') {
+      setTimeout(() => {
+        const fixResult = fixUserChallengeStatus('employee02', 'ch001'); // React Dashboard Builder
+        if (fixResult.success && fixResult.newStatus) {
+          console.log(`🔧 Fixed employee02 challenge status: ${fixResult.message}`);
+          setScoringRefreshKey(prev => prev + 1);
+        }
+      }, 500);
+    }
+
     refreshAcceptances();
 
     // Debug and fix state issues in development
