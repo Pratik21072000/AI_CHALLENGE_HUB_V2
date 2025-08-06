@@ -92,23 +92,17 @@ export default function Index() {
       setScoringRefreshKey(prev => prev + 1);
     }
 
-    // Specific debug and fix for employee02/React Dashboard Builder issue
+    // Light sync for employee02 - no aggressive auto-run to prevent loops
     if (user?.username === 'employee02') {
+      // Just run a simple status check without forced reload
       setTimeout(() => {
-        console.log('🎯 Running comprehensive employee02 debug...');
-        debugEmployee02Challenge();
-
-        // Try the original fix first
+        console.log('🔧 Checking employee02 status...');
         const fixResult = fixUserChallengeStatus('employee02', 'ch001');
-        if (fixResult.success && fixResult.newStatus) {
-          console.log(`🔧 Fixed employee02 challenge status: ${fixResult.message}`);
+        if (fixResult.success) {
+          console.log(`✅ Employee02 status: ${fixResult.message}`);
           setScoringRefreshKey(prev => prev + 1);
-        } else {
-          // If that doesn't work, try the force fix
-          console.log('🔧 Original fix didn\'t work, trying force fix...');
-          forceFixEmployee02Challenge();
         }
-      }, 1000);
+      }, 500);
     }
 
     refreshAcceptances();
