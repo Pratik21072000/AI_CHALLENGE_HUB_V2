@@ -100,5 +100,91 @@ export function syncChallengeStatuses(): {
   }
 }
 
-// Make function globally available for console debugging
+export function fixUserChallengeStatus(username: string, challengeId: string): {
+  success: boolean;
+  message: string;
+  oldStatus?: string;
+  newStatus?: string;
+} {
+  try {
+    console.log(`🔧 Fixing status for ${username} - ${challengeId}`);
+
+    const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+    const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+    const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+
+    // Find the specific acceptance
+    const acceptanceIndex = acceptances.findIndex((acc: any) =>
+      acc.username === username && acc.challengeId === challengeId
+    );
+
+    if (acceptanceIndex === -1) {
+      return {
+        success: false,
+        message: `No acceptance found for ${username} - ${challengeId}`
+      };
+    }
+
+    const acceptance = acceptances[acceptanceIndex];
+
+    // Find related review
+    const review = reviews.find((rev: any) =>
+      (rev.username === username && rev.challengeId === challengeId) ||
+      rev.submissionId === `${username}-${challengeId}`
+    );
+
+    if (!review) {
+      return {
+        success: false,
+        message: `No review found for ${username} - ${challengeId}`
+      };
+    }
+
+    const reviewStatus = review.status.toLowerCase().trim();
+    let newStatus = acceptance.status;
+
+    if (reviewStatus === 'approved' || reviewStatus === 'approve') {
+      newStatus = 'Approved';
+    } else if (reviewStatus === 'rejected' || reviewStatus === 'reject' || reviewStatus === 'denied') {
+      newStatus = 'Rejected';
+    } else if (reviewStatus === 'needs rework' || reviewStatus === 'rework') {
+      newStatus = 'Needs Rework';
+    }
+
+    if (newStatus !== acceptance.status) {
+      const oldStatus = acceptance.status;
+      acceptances[acceptanceIndex].status = newStatus;
+
+      localStorage.setItem('challengeHub_acceptances', JSON.stringify(acceptances));
+
+      // Trigger refresh events
+      window.dispatchEvent(new CustomEvent('challengeHub:acceptanceChanged'));
+      window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
+
+      console.log(`✅ Updated ${username} - ${challengeId}: ${oldStatus} → ${newStatus}`);
+
+      return {
+        success: true,
+        message: `Updated status from "${oldStatus}" to "${newStatus}"`,
+        oldStatus,
+        newStatus
+      };
+    } else {
+      return {
+        success: true,
+        message: `Status is already correct: "${acceptance.status}"`
+      };
+    }
+
+  } catch (error) {
+    console.error('❌ Error fixing user challenge status:', error);
+    return {
+      success: false,
+      message: `Error: ${error}`
+    };
+  }
+}
+
+// Make functions globally available for console debugging
 (window as any).syncChallengeStatuses = syncChallengeStatuses;
+(window as any).fixUserChallengeStatus = fixUserChallengeStatus;
