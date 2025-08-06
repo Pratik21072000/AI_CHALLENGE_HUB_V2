@@ -790,10 +790,39 @@ export default function Index() {
           {paginatedChallenges.map((challenge) => (
             <Card key={challenge.id} className="hover:shadow-lg transition-shadow duration-200 flex flex-col h-full">
               <CardHeader className="pb-3">
-                {/* Challenge Title */}
-                <CardTitle className="role-card-title font-semibold mb-2">
-                  {challenge.title}
-                </CardTitle>
+                {/* Challenge Title with Like Icon */}
+                <div className="flex items-start justify-between mb-2">
+                  <CardTitle className="role-card-title font-semibold flex-1">
+                    {challenge.title}
+                  </CardTitle>
+                  {/* Like Icon - Top Right */}
+                  <Button
+                    size="sm"
+                    variant="ghost"
+                    disabled={likingInProgress.has(challenge.id)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      e.preventDefault();
+                      toggleLike(challenge.id);
+                    }}
+                    className={`h-8 w-8 p-0 ml-2 ${
+                      likingInProgress.has(challenge.id)
+                        ? 'opacity-50 cursor-not-allowed'
+                        : likedChallenges.has(challenge.id)
+                          ? 'text-blue-600 hover:text-blue-700'
+                          : 'text-blue-400 hover:text-blue-600'
+                    }`}
+                    title={
+                      likingInProgress.has(challenge.id)
+                        ? "Processing..."
+                        : likedChallenges.has(challenge.id)
+                          ? "Unlike this challenge"
+                          : "Like this challenge"
+                    }
+                  >
+                    <ThumbsUp className={`w-4 h-4 ${likedChallenges.has(challenge.id) ? 'fill-current' : ''} ${likingInProgress.has(challenge.id) ? 'animate-pulse' : ''}`} />
+                  </Button>
+                </div>
 
                 {/* Challenge Description */}
                 <div className="role-description text-gray-600 mb-3">
