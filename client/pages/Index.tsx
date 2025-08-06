@@ -730,39 +730,41 @@ export default function Index() {
                   </div>
                 </div>
 
-                {/* Quick Fix Button */}
-                <Button
-                  size="sm"
-                  variant="outline"
-                  onClick={() => {
-                    if (user?.username) {
-                      console.log('🔧 Diagnosing and fixing acceptance state...');
-                      const diagnosis = diagnoseAcceptanceIssue(user.username);
-                      console.log('📊 Diagnosis:', diagnosis);
+                {/* Quick Fix Button - Development Only */}
+                {import.meta.env.DEV && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      if (user?.username) {
+                        console.log('🔧 Diagnosing and fixing acceptance state...');
+                        const diagnosis = diagnoseAcceptanceIssue(user.username);
+                        console.log('📊 Diagnosis:', diagnosis);
 
-                      if (diagnosis.issues.length > 0) {
-                        const result = fixAcceptanceState(user.username);
-                        toast({
-                          title: result.success ? "✅ Issue Fixed" : "⚠️ Partial Fix",
-                          description: result.message,
-                          duration: 5000
-                        });
+                        if (diagnosis.issues.length > 0) {
+                          const result = fixAcceptanceState(user.username);
+                          toast({
+                            title: result.success ? "✅ Issue Fixed" : "⚠️ Partial Fix",
+                            description: result.message,
+                            duration: 5000
+                          });
 
-                        if (result.success) {
-                          setTimeout(() => window.location.reload(), 2000);
+                          if (result.success) {
+                            setTimeout(() => window.location.reload(), 2000);
+                          }
+                        } else {
+                          toast({
+                            title: "ℹ️ No Issues Found",
+                            description: "Your challenge acceptance state looks correct. The active challenge may be legitimate.",
+                          });
                         }
-                      } else {
-                        toast({
-                          title: "ℹ️ No Issues Found",
-                          description: "Your challenge acceptance state looks correct. The active challenge may be legitimate.",
-                        });
                       }
-                    }
-                  }}
-                  className="text-blue-600 border-blue-200 hover:bg-blue-50"
-                >
-                  Fix State
-                </Button>
+                    }}
+                    className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                  >
+                    Fix State
+                  </Button>
+                )}
               </div>
             </div>
 
