@@ -293,25 +293,27 @@ export default function ReviewChallenges() {
               ) : (
                 <>
                   <FileText className="w-4 h-4 mr-2" />
-                  📜 Audit Log
+                  �� Audit Log
                 </>
               )}
             </Button>
           </div>
 
-          {/* Always Visible Audit History Section */}
-          <div className="pt-4">
-            <div className="p-4 bg-gradient-to-b from-blue-50/50 to-transparent rounded-lg border border-blue-100/50">
-              <ManagerAuditHistory
-                challengeIds={challenges
-                  .filter(c => submissions.some(s => s.challengeId === c.id))
-                  .map(c => c.id)}
-                maxEntries={isAuditLogExpanded ? 10 : 5}
-                hasSubmissions={submissions.length > 0}
-                compact={!isAuditLogExpanded}
-              />
+          {/* Conditional Audit History Section - Only show when expanded */}
+          {isAuditLogExpanded && (
+            <div className="pt-4">
+              <div className="p-4 bg-gradient-to-b from-blue-50/50 to-transparent rounded-lg border border-blue-100/50">
+                <ManagerAuditHistory
+                  challengeIds={challenges
+                    .filter(c => submissions.some(s => s.challengeId === c.id))
+                    .map(c => c.id)}
+                  maxEntries={10}
+                  hasSubmissions={submissions.length > 0}
+                  compact={false}
+                />
+              </div>
             </div>
-          </div>
+          )}
         </div>
 
         {/* Pending Challenge Approvals */}
