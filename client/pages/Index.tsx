@@ -391,9 +391,19 @@ export default function Index() {
       "Pending Review",
       "Under Review",
     ];
-    return getChallengeAcceptances(challengeId).filter((acceptance) =>
+    const challengeAcceptances = getChallengeAcceptances(challengeId);
+    const activeAcceptances = challengeAcceptances.filter((acceptance) =>
       activeStatuses.includes(acceptance.status),
-    ).length;
+    );
+
+    console.log(`🔍 Active count for challenge ${challengeId}:`, {
+      totalAcceptances: challengeAcceptances.length,
+      activeAcceptances: activeAcceptances.length,
+      acceptances: challengeAcceptances,
+      activeOnes: activeAcceptances
+    });
+
+    return activeAcceptances.length;
   };
 
   const getPointsEarnedSoFar = (challengeId: string) => {
