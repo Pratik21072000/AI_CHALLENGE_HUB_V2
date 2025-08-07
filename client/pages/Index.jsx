@@ -55,7 +55,6 @@ import QuickStateFix from "@/components/QuickStateFix";
 import ChallengeFixGuide from "@/components/ChallengeFixGuide";
 import StateResetControls from "@/components/StateResetControls";
 import DataRefreshButton from "@/components/DataRefreshButton";
-import ChallengeDebugPanel from "@/components/ChallengeDebugPanel";
 import { useChallenges } from "@/contexts/ChallengesContext";
 import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -1189,7 +1188,6 @@ export default function Index() {
             <ChallengeFixGuide />
             <StateResetControls />
             <DataRefreshButton />
-            <ChallengeDebugPanel />
           </div>
         )}
       </div>
