@@ -28,7 +28,7 @@ export function ChallengesProvider({ children }) {
         setLoading(true);
         console.log('🔄 Loading challenges from MSSQL database...');
 
-        // Load challenges from API/MSSQL directly - no localStorage
+        // Try to load challenges from API/MSSQL first
         try {
           const apiChallenges = await apiService.getAllChallenges();
           const sortedChallenges = sortChallengesByLatest(apiChallenges);
@@ -36,11 +36,30 @@ export function ChallengesProvider({ children }) {
           console.log('✅ Loaded challenges from MSSQL:', sortedChallenges.length, 'records');
         } catch (apiError) {
           console.error('❌ Failed to load challenges from MSSQL:', apiError);
-          // If API fails, load mock data as fallback only
-          const { mockChallenges } = await import('@/data/mockData');
-          const sortedChallenges = sortChallengesByLatest(mockChallenges);
-          setChallenges(sortedChallenges);
-          console.log('⚠️ Loaded fallback mock data:', sortedChallenges.length, 'records');
+
+          // Try localStorage fallback first
+          const stored = localStorage.getItem('challengeHub_challenges');
+          if (stored) {
+            try {
+              const parsed = JSON.parse(stored);
+              const sortedChallenges = sortChallengesByLatest(parsed);
+              setChallenges(sortedChallenges);
+              console.log('⚠️ Loaded challenges from localStorage fallback:', sortedChallenges.length, 'records');
+            } catch (parseError) {
+              console.error('❌ Error parsing localStorage challenges:', parseError);
+              // If localStorage fails, load mock data as final fallback
+              const { mockChallenges } = await import('@/data/mockData');
+              const sortedChallenges = sortChallengesByLatest(mockChallenges);
+              setChallenges(sortedChallenges);
+              console.log('⚠️ Loaded fallback mock data:', sortedChallenges.length, 'records');
+            }
+          } else {
+            // If no localStorage data, load mock data as fallback
+            const { mockChallenges } = await import('@/data/mockData');
+            const sortedChallenges = sortChallengesByLatest(mockChallenges);
+            setChallenges(sortedChallenges);
+            console.log('⚠️ Loaded fallback mock data:', sortedChallenges.length, 'records');
+          }
         }
       } catch (error) {
         console.error('❌ Error loading challenges:', error);
