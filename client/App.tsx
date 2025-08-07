@@ -7,6 +7,9 @@ import { initializeDemoData } from "./utils/demoDataInitializer";
 
 // Import utilities for debugging (only in development)
 if (import.meta.env.DEV) {
+  import('./utils/suppressHmrErrors').then(({ suppressHmrErrors }) => {
+    suppressHmrErrors(); // Suppress HMR related fetch errors
+  });
   import('./utils/preserveData'); // Load first to protect data
   import('./utils/verifyDataPersistence');
   import('./utils/verifyButtonBehavior');
@@ -171,7 +174,7 @@ const App = () => {
           });
         };
 
-        console.log('🔧 Use debugStorage() in console to inspect localStorage');
+        console.log('�� Use debugStorage() in console to inspect localStorage');
 
         // Run data migration to fix stuck challenges
         if (import.meta.env.DEV) {
