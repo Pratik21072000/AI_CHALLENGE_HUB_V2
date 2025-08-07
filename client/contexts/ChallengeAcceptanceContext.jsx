@@ -183,6 +183,27 @@ export function ChallengeAcceptanceProvider({ children }) {
     return acceptances.filter(acc => acc.username === username);
   };
 
+  const updateAcceptanceStatus = (challengeId, username, newStatus) => {
+    setAcceptances(prev => prev.map(acc =>
+      acc.challengeId === challengeId && acc.username === username
+        ? { ...acc, status: newStatus }
+        : acc
+    ));
+
+    // Also update localStorage
+    try {
+      const stored = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+      const updated = stored.map(acc =>
+        acc.challengeId === challengeId && acc.username === username
+          ? { ...acc, status: newStatus }
+          : acc
+      );
+      localStorage.setItem('challengeHub_acceptances', JSON.stringify(updated));
+    } catch (error) {
+      console.error('❌ Failed to update acceptance status in localStorage:', error);
+    }
+  };
+
   const getChallengeAcceptances = (challengeId) => {
     return acceptances.filter(acc => acc.challengeId === challengeId);
   };
