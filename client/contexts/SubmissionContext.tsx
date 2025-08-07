@@ -29,6 +29,14 @@ export interface ChallengeSubmission {
     fileName: string;
     fileSize: number;
   }[];
+  videoFile?: {
+    fileUrl: string;
+    fileName: string;
+    fileSize: number;
+    mimeType: string;
+    isPlaceholder?: boolean;
+    recommendedAction?: string;
+  };
   status:
     | "Submitted"
     | "Under Review"
