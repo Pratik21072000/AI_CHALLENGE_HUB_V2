@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
 import { apiService } from '@/services/api';
+import '@/utils/storageTest'; // Import storage debugging utilities
 
 // Submission tracking includes submitted boolean to track submission state
 export interface ChallengeSubmission {
