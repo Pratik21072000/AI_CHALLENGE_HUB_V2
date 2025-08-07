@@ -60,14 +60,11 @@ export default function ReviewChallenges() {
   const { getAllUserAcceptances } = useChallengeAcceptance();
   const { addAuditLog } = useAuditLog();
 
-  // Listen for challenge changes and refresh the page
+  // Listen for challenge changes (without page reload)
   React.useEffect(() => {
     const handleChallengeChanges = () => {
-      console.log('🔄 Challenge changes detected in ReviewChallenges - refreshing...');
-      // Use a small delay then reload to ensure all contexts are updated
-      setTimeout(() => {
-        window.location.reload();
-      }, 500);
+      console.log('🔄 Challenge changes detected in ReviewChallenges - contexts will auto-update');
+      // Let the contexts handle the updates automatically, no need to reload
     };
 
     window.addEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
