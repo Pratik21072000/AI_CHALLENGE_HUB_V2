@@ -3,7 +3,7 @@ import { useChallengeAcceptance } from '@/contexts/ChallengeAcceptanceContext';
 import { useSubmission } from '@/contexts/SubmissionContext';
 import { useSubmissionReview } from '@/contexts/SubmissionReviewContext';
 import { useChallenges } from '@/contexts/ChallengesContext';
-import { storageService } from '@/services/storageService.js';
+import { storageService } from '@/services/storageService';
 
 export const useChallengeStatus = () => {
   const {
