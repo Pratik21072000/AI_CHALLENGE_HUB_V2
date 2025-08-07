@@ -190,31 +190,18 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
     return () => window.removeEventListener('storage', handleStorageChange);
   }, []);
 
-  // Listen for custom events for same-tab updates
+  // Simplified event listener to prevent refresh loops
   useEffect(() => {
-    const handleChallengeEvents = () => {
-      // Reload challenges from localStorage when events are triggered
-      const storedChallenges = localStorage.getItem('challengeHub_challenges');
-      if (storedChallenges) {
-        try {
-          const parsed = JSON.parse(storedChallenges);
-          const sortedChallenges = sortChallengesByLatest(parsed);
-          setChallenges(sortedChallenges);
-          console.log('🔄 Challenges refreshed from custom event');
-        } catch (error) {
-          console.error('Error refreshing challenges from event:', error);
-        }
-      }
+    const handleStorageOnly = () => {
+      // Only listen to storage events, not our own events to prevent loops
+      console.log('🔄 Storage event detected');
     };
 
-    window.addEventListener('challengeHub:challengesChanged', handleChallengeEvents);
-    window.addEventListener('challengeHub:challengeUpdated', handleChallengeEvents);
-    window.addEventListener('challengeHub:challengeDeleted', handleChallengeEvents);
+    // Don't listen to our own events to prevent cascading refreshes
+    window.addEventListener('challengeHub:dataChanged', handleStorageOnly);
 
     return () => {
-      window.removeEventListener('challengeHub:challengesChanged', handleChallengeEvents);
-      window.removeEventListener('challengeHub:challengeUpdated', handleChallengeEvents);
-      window.removeEventListener('challengeHub:challengeDeleted', handleChallengeEvents);
+      window.removeEventListener('challengeHub:dataChanged', handleStorageOnly);
     };
   }, []);
 
