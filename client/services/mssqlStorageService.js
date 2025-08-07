@@ -218,6 +218,56 @@ class MSSQLStorageService {
     }
   }
 
+  // Migration from localStorage to MSSQL
+  async migrateFromLocalStorage() {
+    if (!this.isInitialized) {
+      console.log('⚠️ MSSQL not available for migration');
+      return false;
+    }
+
+    try {
+      console.log('🔄 Starting migration from localStorage to MSSQL...');
+
+      // Migrate acceptances
+      const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+      for (const acceptance of acceptances) {
+        await this.acceptChallenge(acceptance.username, acceptance.challengeId, acceptance.committedDate);
+      }
+      console.log(`✅ Migrated ${acceptances.length} acceptances to MSSQL`);
+
+      // Migrate submissions
+      const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+      for (const submission of submissions) {
+        await this.submitSolution(submission.username, submission.challengeId, {
+          description: submission.shortDescription || submission.description || '',
+          technologies: submission.technologies || '',
+          sourceCodeUrl: submission.sourceCodeUrl || '',
+          hostedAppUrl: submission.hostedAppUrl || ''
+        });
+      }
+      console.log(`✅ Migrated ${submissions.length} submissions to MSSQL`);
+
+      // Migrate reviews
+      const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+      for (const review of reviews) {
+        await this.addReview({
+          submissionId: review.submissionId,
+          status: review.status,
+          reviewComment: review.reviewComment || '',
+          pointsAwarded: review.pointsAwarded || 0,
+          reviewedBy: review.reviewedBy || ''
+        });
+      }
+      console.log(`✅ Migrated ${reviews.length} reviews to MSSQL`);
+
+      console.log('✅ Migration from localStorage to MSSQL completed successfully');
+      return true;
+    } catch (error) {
+      console.error('❌ Migration from localStorage to MSSQL failed:', error);
+      return false;
+    }
+  }
+
   // Utility methods for backward compatibility
   convertToLocalFormat(mssqlData) {
     return mssqlData.map(item => ({
