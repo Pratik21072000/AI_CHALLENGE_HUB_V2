@@ -204,6 +204,29 @@ export function ChallengeAcceptanceProvider({ children }) {
     }
   };
 
+  const hasUserAcceptedChallenge = (username, challengeId) => {
+    return acceptances.some(acc =>
+      acc.username === username &&
+      acc.challengeId === challengeId &&
+      ['Accepted', 'Submitted', 'Pending Review', 'Under Review', 'Approved'].includes(acc.status)
+    );
+  };
+
+  const canUserAcceptChallenge = (username, challengeId) => {
+    // User can accept if they haven't already accepted or if they've withdrawn
+    const existingAcceptance = acceptances.find(acc =>
+      acc.username === username && acc.challengeId === challengeId
+    );
+    return !existingAcceptance || existingAcceptance.status === 'Withdrawn';
+  };
+
+  const getEffectiveUserStatus = (username, challengeId) => {
+    const acceptance = acceptances.find(acc =>
+      acc.username === username && acc.challengeId === challengeId
+    );
+    return acceptance ? acceptance.status : null;
+  };
+
   const getChallengeAcceptances = (challengeId) => {
     return acceptances.filter(acc => acc.challengeId === challengeId);
   };
