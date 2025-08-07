@@ -19,7 +19,7 @@ if (import.meta.env.DEV) {
   import('./utils/apiTest');
   import('./utils/apiHealthMonitor');
   import('./services/storageService');
-  import('./services/mysqlStorageService');
+  import('./services/mssqlStorageService');
   import('./utils/dataMigration');
   import('./utils/supabaseSetup');
   import('./services/supabaseService');
