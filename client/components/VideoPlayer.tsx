@@ -21,6 +21,7 @@ interface VideoPlayerProps {
   onDownload?: () => void;
   isPlaceholder?: boolean;
   recommendedAction?: string;
+  fileSize?: number;
 }
 
 export default function VideoPlayer({
