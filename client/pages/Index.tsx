@@ -191,6 +191,18 @@ export default function Index() {
   const [isAcceptingChallenge, setIsAcceptingChallenge] = useState(false);
   const [scoringRefreshKey, setScoringRefreshKey] = useState(0);
 
+  // Delete confirmation state
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean;
+    challengeId: string | null;
+    challengeTitle: string;
+  }>({
+    open: false,
+    challengeId: null,
+    challengeTitle: ''
+  });
+  const [isDeletingChallenge, setIsDeletingChallenge] = useState(false);
+
 
   // Current user from auth context
   const currentUser = user?.displayName || 'John Doe';
