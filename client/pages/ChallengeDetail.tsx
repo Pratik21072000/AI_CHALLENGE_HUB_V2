@@ -110,6 +110,7 @@ export default function ChallengeDetail() {
 
   // Force re-render trigger
   const [forceUpdate, setForceUpdate] = useState(0);
+  const [lastToastTime, setLastToastTime] = useState<number>(0);
 
   // Foolproof acceptance check - multiple fallbacks for demo reliability
   const isAccepted = useMemo(() => {
