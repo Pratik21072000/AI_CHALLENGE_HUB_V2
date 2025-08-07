@@ -134,7 +134,7 @@ const App = () => {
       });
     }
 
-    // Initialize MySQL storage service
+    // Initialize MSSQL storage service
     storageService.initialize().then(() => {
       console.log('✅ Storage service initialized');
 
@@ -145,7 +145,7 @@ const App = () => {
         const acceptances = storageService.getAcceptances();
         const totalUsers = [...new Set(acceptances.map(acc => acc.username))].length;
 
-        console.log('�� Data integrity check:', {
+        console.log('📊 Data integrity check:', {
           acceptances: acceptances.length,
           totalUsers,
           uniqueUsernames: [...new Set(acceptances.map(acc => acc.username))]
