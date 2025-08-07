@@ -866,6 +866,52 @@ export default function ReviewChallenges() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Delete Challenge Confirmation Dialog */}
+        <Dialog open={deleteDialog.open} onOpenChange={(open) => setDeleteDialog(prev => ({ ...prev, open }))}>
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-red-600">
+                <Trash2 className="w-5 h-5" />
+                Delete Challenge
+              </DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete the challenge "<strong>{deleteDialog.challengeTitle}</strong>"?
+                <br />
+                <br />
+                <span className="text-red-600 font-medium">
+                  This action cannot be undone. All associated submissions and reviews will also be deleted.
+                </span>
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() => setDeleteDialog({ open: false, challengeId: null, challengeTitle: '' })}
+                disabled={isDeletingChallenge}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={confirmDeleteChallenge}
+                disabled={isDeletingChallenge}
+              >
+                {isDeletingChallenge ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete Challenge
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
       </div>
     </Layout>
   );
