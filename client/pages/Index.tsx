@@ -1076,8 +1076,7 @@ export default function Index() {
 
         {/* Development State Reset Controls */}
         {import.meta.env.DEV && (
-          <div className="mb-6 space-y-4">
-            <StateResetControls />
+          <div className="mb-6">
             <ChallengeDebugPanel />
           </div>
         )}
