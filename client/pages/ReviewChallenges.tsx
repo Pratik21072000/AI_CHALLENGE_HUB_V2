@@ -561,6 +561,81 @@ export default function ReviewChallenges() {
                     </div>
                   </div>
 
+                  {/* Demo Video */}
+                  {item.submission.videoFile && (
+                    <div>
+                      <Label className="font-medium text-gray-700 flex items-center gap-1 mb-2">
+                        <Video className="w-4 h-4" />
+                        Demo Video:
+                      </Label>
+                      <VideoPlayer
+                        videoUrl={getVideoUrl(item.submission.videoFile.fileUrl) || item.submission.videoFile.fileUrl || ''}
+                        fileName={item.submission.videoFile.fileName}
+                        showDownloadButton={!item.submission.videoFile.isPlaceholder}
+                        onDownload={() => downloadFile(item.submission.videoFile!.fileUrl)}
+                        className="max-w-2xl"
+                        isPlaceholder={item.submission.videoFile.isPlaceholder}
+                        recommendedAction={item.submission.videoFile.recommendedAction}
+                        fileSize={item.submission.videoFile.fileSize}
+                      />
+                    </div>
+                  )}
+
+                  {/* Uploaded Files */}
+                  {(item.submission.fileName || item.submission.supportingDocs?.length) && (
+                    <div>
+                      <Label className="font-medium text-gray-700 flex items-center gap-1 mb-2">
+                        <FileText className="w-4 h-4" />
+                        Uploaded Files:
+                      </Label>
+                      <div className="space-y-2">
+                        {/* Main solution file */}
+                        {item.submission.fileName && item.submission.fileUrl && (
+                          <div className="flex items-center justify-between p-3 border rounded-lg bg-gray-50">
+                            <div className="flex items-center">
+                              <FileText className="w-4 h-4 text-gray-400 mr-3" />
+                              <div>
+                                <span className="text-sm font-medium">{item.submission.fileName}</span>
+                                <div className="text-xs text-gray-500">Main solution file</div>
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => downloadFile(item.submission.fileUrl)}
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            >
+                              <FileText className="w-4 h-4 mr-1" />
+                              Download
+                            </Button>
+                          </div>
+                        )}
+
+                        {/* Supporting documents */}
+                        {item.submission.supportingDocs?.map((doc, index) => (
+                          <div key={index} className="flex items-center justify-between p-3 border rounded-lg bg-gray-50">
+                            <div className="flex items-center">
+                              <FileText className="w-4 h-4 text-gray-400 mr-3" />
+                              <div>
+                                <span className="text-sm font-medium">{doc.fileName}</span>
+                                <div className="text-xs text-gray-500">Supporting document</div>
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => downloadFile(doc.fileUrl)}
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            >
+                              <FileText className="w-4 h-4 mr-1" />
+                              Download
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
                   {/* Action Buttons */}
                   <div className="flex items-center gap-2 pt-4 border-t">
                     <Button
