@@ -61,7 +61,16 @@ export default function SubmissionOnlyDetailsDialog({
       files.push(...submission.supportingDocs.map(doc => ({ fileName: doc.fileName, fileId: doc.fileUrl })));
     }
 
-    // Also check for files in different possible locations
+    // Add main solution file if it exists
+    if (submission.fileName && submission.fileUrl) {
+      files.push({
+        fileName: submission.fileName,
+        fileId: submission.fileUrl,
+        isTextContent: false
+      });
+    }
+
+    // Also check for text content
     if (submission.solutionText && submission.fileName) {
       files.push({
         fileName: submission.fileName,
