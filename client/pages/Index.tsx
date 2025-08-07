@@ -1504,9 +1504,16 @@ export default function Index() {
               <br />
               <br />
               <span className="text-red-600 font-medium">
-                This action cannot be undone. All associated submissions and
-                reviews will also be deleted.
+                This action cannot be undone. The challenge will be removed for ALL users
+                (employees and managers), and all associated data will be permanently deleted:
               </span>
+              <br />
+              <ul className="list-disc list-inside mt-2 text-sm text-red-600">
+                <li>Challenge acceptances</li>
+                <li>Solution submissions</li>
+                <li>Review comments and ratings</li>
+                <li>Audit log entries</li>
+              </ul>
             </DialogDescription>
           </DialogHeader>
           <div className="flex justify-end gap-2 pt-4">
