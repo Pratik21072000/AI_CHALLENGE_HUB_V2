@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import ManagerAuditHistory from '@/components/ManagerAuditHistory';
+import VideoPlayer from '@/components/VideoPlayer';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChallenges } from '@/contexts/ChallengesContext';
 import { useSubmission } from '@/contexts/SubmissionContext';
