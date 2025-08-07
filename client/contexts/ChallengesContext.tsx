@@ -337,6 +337,14 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
       // Save to localStorage immediately
       localStorage.setItem('challengeHub_challenges', JSON.stringify(sorted));
       console.log('✅ Challenge updated and saved to localStorage:', id);
+
+      // Dispatch events for cross-role synchronization
+      window.dispatchEvent(new CustomEvent('challengeHub:challengeUpdated', {
+        detail: { challengeId: id, updatedChallenge }
+      }));
+      window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
+      window.dispatchEvent(new CustomEvent('challengeHub:challengesChanged'));
+
       return sorted;
     });
   };
