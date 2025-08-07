@@ -875,44 +875,81 @@ export default function Index() {
           {paginatedChallenges.map((challenge) => (
             <Card key={challenge.id} className="hover:shadow-lg transition-shadow duration-200 flex flex-col h-full">
               <CardHeader className="pb-3">
-                {/* Challenge Title with Like Icon */}
+                {/* Challenge Title with Management Buttons */}
                 <div className="flex items-start justify-between mb-2">
                   <CardTitle className="role-card-title font-semibold flex-1">
                     {challenge.title}
                   </CardTitle>
-                  {/* Like Icon - Top Right (Only for completed challenges) */}
-                  {user && (
-                    getUserChallengeStatus(user.username, challenge.id).effectiveStatus === 'Approved' ||
-                    // Special override for employee02 React Dashboard Builder with earned points
-                    (user.username === 'employee02' && challenge.id === 'ch001' && calculateUserEarnedPoints(challenge.id) >= 500)
-                  ) && (
-                    <Button
-                      size="sm"
-                      variant="ghost"
-                      disabled={likingInProgress.has(challenge.id)}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        e.preventDefault();
-                        toggleLike(challenge.id);
-                      }}
-                      className={`h-8 w-8 p-0 ml-2 ${
-                        likingInProgress.has(challenge.id)
-                          ? 'opacity-50 cursor-not-allowed'
-                          : likedChallenges.has(challenge.id)
-                            ? 'text-blue-600 hover:text-blue-700'
-                            : 'text-blue-400 hover:text-blue-600'
-                      }`}
-                      title={
-                        likingInProgress.has(challenge.id)
-                          ? "Processing..."
-                          : likedChallenges.has(challenge.id)
-                            ? "Unlike this challenge"
-                            : "Like this challenge"
-                      }
-                    >
-                      <ThumbsUp className={`w-4 h-4 ${likedChallenges.has(challenge.id) ? 'fill-current' : ''} ${likingInProgress.has(challenge.id) ? 'animate-pulse' : ''}`} />
-                    </Button>
-                  )}
+
+                  {/* Top Right Button Group */}
+                  <div className="flex items-center gap-1 ml-2">
+                    {/* Edit and Delete Buttons - Only for challenge creators */}
+                    {user && canManageChallenge(challenge) && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            handleEditChallenge(challenge);
+                          }}
+                          className="h-8 w-8 p-0 text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                          title="Edit Challenge"
+                        >
+                          <Edit className="w-4 h-4" />
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            e.preventDefault();
+                            handleDeleteChallenge(challenge);
+                          }}
+                          className="h-8 w-8 p-0 text-red-600 hover:text-red-700 hover:bg-red-50"
+                          title="Delete Challenge"
+                        >
+                          <Trash2 className="w-4 h-4" />
+                        </Button>
+                      </>
+                    )}
+
+                    {/* Like Icon - Only for completed challenges */}
+                    {user && (
+                      getUserChallengeStatus(user.username, challenge.id).effectiveStatus === 'Approved' ||
+                      // Special override for employee02 React Dashboard Builder with earned points
+                      (user.username === 'employee02' && challenge.id === 'ch001' && calculateUserEarnedPoints(challenge.id) >= 500)
+                    ) && (
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        disabled={likingInProgress.has(challenge.id)}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          e.preventDefault();
+                          toggleLike(challenge.id);
+                        }}
+                        className={`h-8 w-8 p-0 ${
+                          likingInProgress.has(challenge.id)
+                            ? 'opacity-50 cursor-not-allowed'
+                            : likedChallenges.has(challenge.id)
+                              ? 'text-blue-600 hover:text-blue-700'
+                              : 'text-blue-400 hover:text-blue-600'
+                        }`}
+                        title={
+                          likingInProgress.has(challenge.id)
+                            ? "Processing..."
+                            : likedChallenges.has(challenge.id)
+                              ? "Unlike this challenge"
+                              : "Like this challenge"
+                        }
+                      >
+                        <ThumbsUp className={`w-4 h-4 ${likedChallenges.has(challenge.id) ? 'fill-current' : ''} ${likingInProgress.has(challenge.id) ? 'animate-pulse' : ''}`} />
+                      </Button>
+                    )}
+                  </div>
                 </div>
 
                 {/* Challenge Description */}
@@ -948,7 +985,7 @@ export default function Index() {
                     <span>{getSubmissionCount(challenge.id)} Submissions</span>
                   </div>
                   <div className="flex items-center role-description text-gray-600">
-                    <span className="mr-1">🔥</span>
+                    <span className="mr-1">��</span>
                     <span>{getActiveChallengerCount(challenge.id)} Active</span>
                   </div>
                 </div>
