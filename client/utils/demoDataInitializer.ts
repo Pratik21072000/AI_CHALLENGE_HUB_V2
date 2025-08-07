@@ -177,14 +177,14 @@ export const DEMO_SUBMISSIONS: ChallengeSubmission[] = [
 
 export const DEMO_REVIEWS: SubmissionReview[] = [
   {
-    submissionId: 'employee01-demo-challenge-1',
-    challengeId: 'demo-challenge-1',
+    submissionId: 'employee01-ch001',
+    challengeId: 'ch001',
     username: 'employee01',
     status: 'Approved',
-    reviewedBy: 'Sarah Johnson',
+    reviewedBy: 'Sarah Wilson',
     reviewedAt: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString(),
     reviewComment: 'Excellent implementation! Great use of modern React patterns and responsive design.',
-    pointsAwarded: 500,
+    pointsAwarded: 1200,
     submissionDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     commitmentDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     isOnTime: true
