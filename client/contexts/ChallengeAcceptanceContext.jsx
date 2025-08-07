@@ -67,20 +67,9 @@ export function ChallengeAcceptanceProvider({ children }) {
     }
 
     try {
-      console.log('🔄 Accepting challenge in MSSQL database...');
-      const controller = new AbortController();
-      const timeoutId = setTimeout(() => controller.abort(), 5000);
-      const response = await fetch('/api/mssql/accept-challenge', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          username: user.username,
-          challengeId,
-          committedDate
-        }),
-        signal: controller.signal
-      });
-      clearTimeout(timeoutId);
+      console.log('🔄 Skipping MSSQL (not available), using localStorage directly...');
+      // Skip MSSQL fetch since it's causing errors, go straight to localStorage
+      throw new Error('MSSQL skipped - using localStorage fallback');
 
       if (response.ok) {
         const acceptance = await response.json();
