@@ -1270,7 +1270,7 @@ export default function Index() {
                 {/* Stats Row */}
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div className="flex items-center role-description text-gray-600">
-                    <span className="mr-1">����</span>
+                    <FileText className="w-4 h-4 mr-1 text-blue-500" />
                     <span>{getSubmissionCount(challenge.id)} Submissions</span>
                   </div>
                   <div className="flex items-center role-description text-gray-600">
