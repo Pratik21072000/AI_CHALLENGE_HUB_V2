@@ -202,16 +202,11 @@ export default function ReviewChallenges() {
 
   // Get submissions that are ready for review (submitted but not yet reviewed)
   const getSubmissionsForReview = () => {
-    console.log('🔍 All submissions:', submissions);
-    console.log('🔍 Checking for pending review submissions...');
-
     const submittedSubmissions = submissions.filter(
       (sub) =>
         sub.submitted &&
         (sub.status === "Submitted" || sub.status === "Under Review" || sub.status === "Pending Review"),
     );
-
-    console.log('🔍 Filtered submissions for review:', submittedSubmissions);
 
     return submittedSubmissions
       .map((submission) => {
