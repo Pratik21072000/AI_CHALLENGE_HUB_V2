@@ -432,12 +432,10 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
       // Clean up related data when challenge is deleted
       cleanupChallengeRelatedData(id);
 
-      // Dispatch events for cross-role synchronization
+      // Dispatch single event for cross-role synchronization
       window.dispatchEvent(new CustomEvent('challengeHub:challengeDeleted', {
         detail: { challengeId: id }
       }));
-      window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
-      window.dispatchEvent(new CustomEvent('challengeHub:challengesChanged'));
 
       return updated;
     });
