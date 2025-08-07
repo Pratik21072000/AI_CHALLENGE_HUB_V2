@@ -49,7 +49,7 @@ import {
 } from "lucide-react";
 import Layout from "@/components/Layout";
 import CreateChallengeDialog from "@/components/CreateChallengeDialog";
-import EditChallengeDialog from "@/components/EditChallengeDialog";
+import EditChallengeDialog from "@/components/EditChallengeDialog.jsx";
 import ChallengeAcceptanceDialog from "@/components/ChallengeAcceptanceDialog";
 import QuickStateFix from "@/components/QuickStateFix";
 import ChallengeFixGuide from "@/components/ChallengeFixGuide";
