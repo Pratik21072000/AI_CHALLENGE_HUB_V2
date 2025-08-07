@@ -33,6 +33,23 @@ interface AuditLogProviderProps {
 export function AuditLogProvider({ children }: AuditLogProviderProps) {
   const [auditLogs, setAuditLogs] = useState<AuditLogEntry[]>([]);
 
+  // Listen for challenge deletion events to clean up audit logs
+  useEffect(() => {
+    const handleChallengeDeleted = (event: CustomEvent) => {
+      const { challengeId } = event.detail;
+      console.log(`🧹 Cleaning up audit logs for deleted challenge: ${challengeId}`);
+
+      setAuditLogs(prev => {
+        const filtered = prev.filter(log => log.challengeId !== challengeId);
+        localStorage.setItem('challengeHub_auditLogs', JSON.stringify(filtered));
+        return filtered;
+      });
+    };
+
+    window.addEventListener('challengeHub:challengeDeleted', handleChallengeDeleted as EventListener);
+    return () => window.removeEventListener('challengeHub:challengeDeleted', handleChallengeDeleted as EventListener);
+  }, []);
+
   // Load audit logs from localStorage on mount
   useEffect(() => {
     const storedLogs = localStorage.getItem('challengeHub_auditLogs');
