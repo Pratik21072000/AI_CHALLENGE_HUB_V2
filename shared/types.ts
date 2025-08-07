@@ -32,6 +32,8 @@ export interface ChallengeSubmission {
     fileName: string;
     fileSize: number;
     mimeType: string;
+    isPlaceholder?: boolean;
+    recommendedAction?: string;
   };
   status: 'Submitted' | 'Under Review' | 'Approved' | 'Rejected' | 'Needs Rework';
   retentionUntil?: string; // ISO date string - challenges kept visible until this date for traceability
