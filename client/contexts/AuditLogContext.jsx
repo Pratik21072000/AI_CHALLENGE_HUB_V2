@@ -5,45 +5,67 @@ const AuditLogContext = createContext(undefined);
 export function AuditLogProvider({ children }) {
   const [auditLogs, setAuditLogs] = useState([]);
 
-  // Load audit logs from localStorage on mount
+  // Load audit logs from MSSQL database
   useEffect(() => {
-    const loadAuditLogs = () => {
+    const loadAuditLogs = async () => {
       try {
-        const stored = localStorage.getItem('challengeHub_auditLogs');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          setAuditLogs(parsed);
-          console.log('✅ Loaded audit logs from localStorage:', parsed.length, 'records');
+        console.log('🔄 Loading audit logs from MSSQL database...');
+        const response = await fetch('/api/mssql/audit-logs');
+        if (response.ok) {
+          const data = await response.json();
+          setAuditLogs(data);
+          console.log('✅ Loaded audit logs from MSSQL:', data.length, 'records');
+        } else {
+          console.error('❌ Failed to load audit logs from MSSQL:', response.status);
+          setAuditLogs([]);
         }
       } catch (error) {
-        console.error('❌ Error loading audit logs:', error);
+        console.error('❌ Error loading audit logs from MSSQL:', error);
+        setAuditLogs([]);
       }
     };
 
     loadAuditLogs();
   }, []);
 
-  // Save audit logs to localStorage whenever they change
-  useEffect(() => {
-    if (auditLogs.length >= 0) {
-      localStorage.setItem('challengeHub_auditLogs', JSON.stringify(auditLogs));
+  const addAuditLog = async (logEntry) => {
+    try {
+      console.log('🔄 Adding audit log to MSSQL database...');
+      const response = await fetch('/api/mssql/audit-logs', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          challengeId: logEntry.challengeId,
+          challengeTitle: logEntry.challengeTitle,
+          employeeName: logEntry.employeeName,
+          employeeUsername: logEntry.employeeUsername,
+          action: logEntry.action,
+          reviewerName: logEntry.reviewerName,
+          reviewerUsername: logEntry.reviewerUsername,
+          comments: logEntry.comments,
+          reason: logEntry.reason,
+          pointsAwarded: logEntry.pointsAwarded
+        })
+      });
+
+      if (response.ok) {
+        const newLog = await response.json();
+        setAuditLogs(prev => [...prev, newLog]);
+        console.log('✅ Audit log added to MSSQL:', newLog);
+        return newLog;
+      } else {
+        const error = await response.json();
+        console.error('❌ Failed to add audit log to MSSQL:', error);
+        return null;
+      }
+    } catch (error) {
+      console.error('❌ Error adding audit log to MSSQL:', error);
+      return null;
     }
-  }, [auditLogs]);
-
-  const addAuditLog = (logEntry) => {
-    const newLog = {
-      id: `audit_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-      ...logEntry,
-      timestamp: new Date().toISOString()
-    };
-
-    setAuditLogs(prev => [...prev, newLog]);
-    console.log('✅ Audit log added:', newLog);
-    return newLog;
   };
 
   const getAuditLogsForChallenge = (challengeId) => {
-    return auditLogs.filter(log => log.challengeId === challengeId);
+    return auditLogs.filter(log => log.challenge_id === challengeId);
   };
 
   const getAllAuditLogs = () => {
@@ -52,8 +74,24 @@ export function AuditLogProvider({ children }) {
 
   const getAuditLogsByEmployee = (employeeName) => {
     return auditLogs.filter(log => 
-      log.employeeName === employeeName || log.targetUsername === employeeName
+      log.employee_name === employeeName || log.employee_username === employeeName
     );
+  };
+
+  const refreshAuditLogs = async () => {
+    try {
+      console.log('🔄 Refreshing audit logs from MSSQL database...');
+      const response = await fetch('/api/mssql/audit-logs');
+      if (response.ok) {
+        const data = await response.json();
+        setAuditLogs(data);
+        console.log('✅ Refreshed audit logs from MSSQL:', data.length, 'records');
+      } else {
+        console.error('❌ Failed to refresh audit logs from MSSQL');
+      }
+    } catch (error) {
+      console.error('❌ Error refreshing audit logs from MSSQL:', error);
+    }
   };
 
   const value = {
@@ -61,7 +99,8 @@ export function AuditLogProvider({ children }) {
     addAuditLog,
     getAuditLogsForChallenge,
     getAllAuditLogs,
-    getAuditLogsByEmployee
+    getAuditLogsByEmployee,
+    refreshAuditLogs
   };
 
   return (
