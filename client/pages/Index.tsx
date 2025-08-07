@@ -52,6 +52,7 @@ import ChallengeAcceptanceDialog from "@/components/ChallengeAcceptanceDialog";
 import QuickStateFix from "@/components/QuickStateFix";
 import ChallengeFixGuide from "@/components/ChallengeFixGuide";
 import StateResetControls from "@/components/StateResetControls";
+import DataRefreshButton from "@/components/DataRefreshButton";
 import { useChallenges } from "@/contexts/ChallengesContext";
 import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -1272,7 +1273,7 @@ export default function Index() {
                 {/* Stats Row */}
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div className="flex items-center role-description text-gray-600">
-                    <span className="mr-1">����</span>
+                    <span className="mr-1">������</span>
                     <span>{getSubmissionCount(challenge.id)} Submissions</span>
                   </div>
                   <div className="flex items-center role-description text-gray-600">
