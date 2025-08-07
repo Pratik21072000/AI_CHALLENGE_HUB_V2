@@ -6,7 +6,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Card, CardContent } from '@/components/ui/card';
-import { FileText, Code, Globe, Send, AlertTriangle, Upload } from 'lucide-react';
+import { FileText, Code, Globe, Send, AlertTriangle, Upload, Video, X } from 'lucide-react';
 
 interface SubmitSolutionDialogProps {
   open: boolean;
@@ -22,6 +22,7 @@ export interface SubmissionFormData {
   sourceCodeUrl: string;
   hostedUrl: string;
   solutionFiles: File[];
+  videoFile?: File;
 }
 
 
@@ -38,7 +39,8 @@ export default function SubmitSolutionDialog({
     techStack: '',
     sourceCodeUrl: '',
     hostedUrl: '',
-    solutionFiles: []
+    solutionFiles: [],
+    videoFile: undefined
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -53,7 +55,8 @@ export default function SubmitSolutionDialog({
           techStack: '',
           sourceCodeUrl: '',
           hostedUrl: '',
-          solutionFiles: []
+          solutionFiles: [],
+          videoFile: undefined
         });
         setErrors({});
       }
@@ -130,6 +133,45 @@ export default function SubmitSolutionDialog({
 
     // Clear the input to allow re-uploading the same file
     event.target.value = '';
+  };
+
+  const handleVideoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    if (!file) return;
+
+    const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB limit for videos
+    const allowedTypes = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/webm'];
+
+    // Validate file type
+    if (!allowedTypes.includes(file.type)) {
+      alert('Please upload a valid video file (.mp4, .mov, .avi, .webm)');
+      event.target.value = '';
+      return;
+    }
+
+    // Validate file size
+    if (file.size > MAX_VIDEO_SIZE) {
+      const sizeMB = (file.size / 1024 / 1024).toFixed(1);
+      alert(`Video file "${file.name}" is too large (${sizeMB}MB). Maximum size is 100MB.\n\nSuggestions:\n• Compress the video using video compression tools\n• Upload to YouTube/Vimeo and share the link\n• Use a shorter video or lower resolution`);
+      event.target.value = '';
+      return;
+    }
+
+    // Add video file to form data
+    setFormData(prev => ({
+      ...prev,
+      videoFile: file
+    }));
+
+    // Clear the input to allow re-uploading
+    event.target.value = '';
+  };
+
+  const removeVideoFile = () => {
+    setFormData(prev => ({
+      ...prev,
+      videoFile: undefined
+    }));
   };
 
   const removeFile = (index: number) => {
@@ -311,6 +353,62 @@ export default function SubmitSolutionDialog({
                     </div>
                   );
                 })}
+              </div>
+            )}
+          </div>
+
+          {/* Video Upload Section */}
+          <div className="space-y-2">
+            <Label className="flex items-center gap-2">
+              <Video className="w-4 h-4" />
+              Upload Demo Video (Optional)
+            </Label>
+            <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
+              <div className="text-center">
+                <Video className="mx-auto h-8 w-8 text-gray-400" />
+                <div className="mt-2">
+                  <label htmlFor="video-upload" className="cursor-pointer">
+                    <span className="text-sm font-medium text-gray-900">
+                      Upload demo video
+                    </span>
+                    <span className="block text-xs text-gray-500 mt-1">
+                      MP4, MOV, AVI, WebM up to 100MB
+                    </span>
+                  </label>
+                  <input
+                    id="video-upload"
+                    name="video-upload"
+                    type="file"
+                    className="sr-only"
+                    accept=".mp4,.mov,.avi,.webm,video/*"
+                    onChange={handleVideoUpload}
+                  />
+                </div>
+              </div>
+            </div>
+            {formData.videoFile && (
+              <div className="mt-2">
+                <div className="flex items-center justify-between p-3 bg-blue-50 border border-blue-200 rounded">
+                  <div className="flex items-center">
+                    <Video className="w-4 h-4 mr-2 text-blue-500" />
+                    <div>
+                      <span className="text-sm font-medium text-blue-900">{formData.videoFile.name}</span>
+                      <span className="text-xs text-blue-600 ml-2">
+                        ({(formData.videoFile.size / 1024 / 1024).toFixed(2)} MB)
+                      </span>
+                    </div>
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={removeVideoFile}
+                    className="h-6 px-2 text-xs text-blue-600 hover:text-blue-800"
+                  >
+                    <X className="w-3 h-3 mr-1" />
+                    Remove
+                  </Button>
+                </div>
               </div>
             )}
           </div>
