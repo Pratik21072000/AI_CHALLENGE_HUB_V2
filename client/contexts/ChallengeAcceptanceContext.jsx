@@ -7,11 +7,11 @@ export function ChallengeAcceptanceProvider({ children }) {
   const [acceptances, setAcceptances] = useState([]);
   const { user } = useAuth();
 
-  // Load acceptances from MSSQL database
+  // Load acceptances from MSSQL database with localStorage fallback
   useEffect(() => {
     const loadAcceptances = async () => {
       if (!user) return;
-      
+
       try {
         console.log('🔄 Loading acceptances from MSSQL database...');
         const response = await fetch(`/api/mssql/acceptances/${user.username}`);
@@ -19,13 +19,40 @@ export function ChallengeAcceptanceProvider({ children }) {
           const data = await response.json();
           setAcceptances(data);
           console.log('✅ Loaded acceptances from MSSQL:', data.length, 'records');
+        } else if (response.status === 500) {
+          // MSSQL not available, fall back to localStorage
+          console.log('⚠️ MSSQL not available, falling back to localStorage');
+          const stored = localStorage.getItem('challengeHub_acceptances');
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            const userAcceptances = parsed.filter(acc => acc.username === user.username);
+            setAcceptances(userAcceptances);
+            console.log('✅ Loaded acceptances from localStorage fallback:', userAcceptances.length, 'records');
+          } else {
+            setAcceptances([]);
+            console.log('📝 No acceptances found in localStorage');
+          }
         } else {
           console.error('❌ Failed to load acceptances from MSSQL:', response.status);
           setAcceptances([]);
         }
       } catch (error) {
-        console.error('❌ Error loading acceptances from MSSQL:', error);
-        setAcceptances([]);
+        console.error('❌ Error loading acceptances, falling back to localStorage:', error);
+        // Fallback to localStorage on network error
+        try {
+          const stored = localStorage.getItem('challengeHub_acceptances');
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            const userAcceptances = parsed.filter(acc => acc.username === user.username);
+            setAcceptances(userAcceptances);
+            console.log('✅ Loaded acceptances from localStorage (error fallback):', userAcceptances.length, 'records');
+          } else {
+            setAcceptances([]);
+          }
+        } catch (fallbackError) {
+          console.error('❌ Fallback to localStorage also failed:', fallbackError);
+          setAcceptances([]);
+        }
       }
     };
 
