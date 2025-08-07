@@ -69,7 +69,7 @@ import { scoringService } from "@/services/scoringService.js";
 import {
   debugDashboardState,
   fixCommonStateIssues,
-} from "@/utils/stateDebugger";
+} from "@/utils/stateDebugger.js";
 import { fixChallengeSubmissionFlow } from "@/utils/challengeFlowFixer";
 import { nuclearStateFix, validateSystemHealth } from "@/utils/nuclearStateFix";
 import {
