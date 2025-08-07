@@ -1042,6 +1042,13 @@ export default function Index() {
           </CardContent>
         </Card>
 
+        {/* Development State Reset Controls */}
+        {import.meta.env.DEV && (
+          <div className="mb-6">
+            <StateResetControls />
+          </div>
+        )}
+
         {/* Active Challenge Warning */}
         {user && !canUserAcceptAnyChallenge(user.username) && (
           <div className="space-y-4 mb-6">
