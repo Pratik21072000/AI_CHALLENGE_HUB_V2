@@ -8,42 +8,8 @@ import React, {
 } from "react";
 import { useAuth } from "./AuthContext";
 import { apiService } from "@/services/api";
+import { ChallengeSubmission } from "@shared/types";
 import "@/utils/storageTest"; // Import storage debugging utilities
-
-// Submission tracking includes submitted boolean to track submission state
-export interface ChallengeSubmission {
-  id?: string;
-  username: string;
-  challengeId: string;
-  submitted: boolean;
-  submittedAt: string;
-  fileUrl: string;
-  fileName: string;
-  fileSize: number;
-  shortDescription: string;
-  technologies: string;
-  sourceCodeUrl: string;
-  hostedAppUrl: string;
-  supportingDocs?: {
-    fileUrl: string;
-    fileName: string;
-    fileSize: number;
-  }[];
-  videoFile?: {
-    fileUrl: string;
-    fileName: string;
-    fileSize: number;
-    mimeType: string;
-    isPlaceholder?: boolean;
-    recommendedAction?: string;
-  };
-  status:
-    | "Submitted"
-    | "Under Review"
-    | "Approved"
-    | "Rejected"
-    | "Needs Rework";
-}
 
 export interface SubmissionFormData {
   shortDescription: string;
