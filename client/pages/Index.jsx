@@ -51,9 +51,6 @@ import Layout from "@/components/Layout";
 import CreateChallengeDialog from "@/components/CreateChallengeDialog";
 import EditChallengeDialog from "@/components/EditChallengeDialog";
 import ChallengeAcceptanceDialog from "@/components/ChallengeAcceptanceDialog";
-import QuickStateFix from "@/components/QuickStateFix";
-import ChallengeFixGuide from "@/components/ChallengeFixGuide";
-import DataRefreshButton from "@/components/DataRefreshButton";
 import { useChallenges } from "@/contexts/ChallengesContext";
 import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
 import { useAuth } from "@/contexts/AuthContext";
@@ -1181,13 +1178,6 @@ export default function Index() {
         </Dialog>
 
         {/* Debug Tools - Only in Development */}
-        {import.meta.env.DEV && (
-          <div className="fixed bottom-4 right-4 space-y-2 z-50">
-            <QuickStateFix />
-            <ChallengeFixGuide />
-            <DataRefreshButton />
-          </div>
-        )}
       </div>
     </Layout>
   );
