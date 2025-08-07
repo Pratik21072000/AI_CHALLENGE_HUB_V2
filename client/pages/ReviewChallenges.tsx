@@ -710,6 +710,31 @@ export default function ReviewChallenges() {
                       <Eye className="w-4 h-4 mr-1" />
                       View Challenge Details
                     </Button>
+
+                    {/* Challenge Management Buttons - Only for creators */}
+                    {item.challenge && canManageChallenge(item.challenge) && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEditChallenge(item.challenge.id)}
+                          className="text-blue-600 border-blue-300 hover:bg-blue-50"
+                        >
+                          <Edit className="w-4 h-4 mr-1" />
+                          Edit Challenge
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleDeleteChallenge(item.challenge.id, item.challenge.title)}
+                          className="text-red-600 border-red-300 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4 mr-1" />
+                          Delete Challenge
+                        </Button>
+                      </>
+                    )}
                     
                     <div className="flex gap-2 ml-auto">
                       <Button
