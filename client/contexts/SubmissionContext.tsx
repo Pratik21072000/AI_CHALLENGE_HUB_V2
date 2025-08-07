@@ -44,6 +44,7 @@ export interface SubmissionFormData {
   hostedAppUrl: string;
   solutionFile: File;
   supportingDocs: File[];
+  videoFile?: File;
 }
 
 interface SubmissionContextType {
