@@ -564,11 +564,17 @@ export default function ChallengeDetail() {
     // Check if user can accept any new challenge
     if (!canAcceptAny) {
       const activeChallengeId = getUserActiveChallengeName(user.username);
-      toast({
-        title: "Cannot Accept New Challenge",
-        description: `You have an active challenge (${activeChallengeId}). Complete it first to accept another.`,
-        variant: "destructive",
-      });
+
+      // Throttle toast to prevent spam (only show once every 5 seconds)
+      const now = Date.now();
+      if (now - lastToastTime > 5000) {
+        setLastToastTime(now);
+        toast({
+          title: "Cannot Accept New Challenge",
+          description: `You have an active challenge (${activeChallengeId}). Complete it first to accept another.`,
+          variant: "destructive",
+        });
+      }
       return;
     }
 
