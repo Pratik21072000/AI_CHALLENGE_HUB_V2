@@ -1,8 +1,8 @@
 import "./global.css";
 import React, { useEffect } from "react";
-import { DataPersistenceMonitor } from "./utils/dataPersistenceMonitor";
+import { DataPersistenceMonitor } from "./utils/dataPersistenceMonitor.js";
 import { storageService } from "./services/storageService";
-import { initializeDemoData } from "./utils/demoDataInitializer";
+import { initializeDemoData } from "./utils/demoDataInitializer.js";
 // Removed problematic data reset utilities that were clearing data on refresh
 
 // Import error suppression for all environments (FullStory can cause errors in production too)
