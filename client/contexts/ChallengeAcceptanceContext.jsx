@@ -295,7 +295,10 @@ export function ChallengeAcceptanceProvider({ children }) {
     getChallengeAcceptances,
     isUserAccepted,
     refreshAcceptances,
-    updateAcceptanceStatus
+    updateAcceptanceStatus,
+    hasUserAcceptedChallenge,
+    canUserAcceptChallenge,
+    getEffectiveUserStatus
   };
 
   return (
