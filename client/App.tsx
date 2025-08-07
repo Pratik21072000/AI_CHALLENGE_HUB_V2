@@ -58,6 +58,9 @@ if (import.meta.env.DEV) {
   import('./utils/crossRoleSync').then(({ initializeCrossRoleSync }) => {
     initializeCrossRoleSync(); // Enable cross-role synchronization
   });
+  import('./utils/emergencyStop').then(({ detectRefreshLoop }) => {
+    detectRefreshLoop(); // Detect and prevent refresh loops
+  });
   // Removed problematic auto-refresh utilities
   // executeStorageFix removed to stop continuous refresh
 }
