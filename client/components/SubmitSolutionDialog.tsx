@@ -33,15 +33,6 @@ interface SubmitSolutionDialogProps {
   loading?: boolean;
 }
 
-export interface SubmissionFormData {
-  description: string;
-  techStack: string;
-  sourceCodeUrl: string;
-  hostedUrl: string;
-  solutionFiles: File[];
-  videoFile?: File;
-}
-
 export default function SubmitSolutionDialog({
   open,
   onOpenChange,
