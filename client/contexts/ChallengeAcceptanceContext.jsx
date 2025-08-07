@@ -82,14 +82,61 @@ export function ChallengeAcceptanceProvider({ children }) {
         setAcceptances(prev => [...prev, acceptance]);
         console.log('✅ Challenge accepted in MSSQL:', acceptance);
         return true;
+      } else if (response.status === 500) {
+        // MSSQL not available, fall back to localStorage
+        console.log('⚠️ MSSQL not available, saving to localStorage instead');
+        const acceptance = {
+          id: `acc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          username: user.username,
+          challengeId,
+          challenge_id: challengeId, // For compatibility
+          status: 'Accepted',
+          committedDate,
+          committed_date: committedDate, // For compatibility
+          acceptedAt: new Date().toISOString(),
+          accepted_at: new Date().toISOString() // For compatibility
+        };
+
+        // Save to localStorage
+        const stored = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+        stored.push(acceptance);
+        localStorage.setItem('challengeHub_acceptances', JSON.stringify(stored));
+
+        setAcceptances(prev => [...prev, acceptance]);
+        console.log('✅ Challenge accepted in localStorage fallback:', acceptance);
+        return true;
       } else {
         const error = await response.json();
         console.error('❌ Failed to accept challenge in MSSQL:', error);
         return false;
       }
     } catch (error) {
-      console.error('❌ Error accepting challenge in MSSQL:', error);
-      return false;
+      console.error('❌ Error accepting challenge, falling back to localStorage:', error);
+      // Fallback to localStorage on network error
+      try {
+        const acceptance = {
+          id: `acc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+          username: user.username,
+          challengeId,
+          challenge_id: challengeId,
+          status: 'Accepted',
+          committedDate,
+          committed_date: committedDate,
+          acceptedAt: new Date().toISOString(),
+          accepted_at: new Date().toISOString()
+        };
+
+        const stored = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+        stored.push(acceptance);
+        localStorage.setItem('challengeHub_acceptances', JSON.stringify(stored));
+
+        setAcceptances(prev => [...prev, acceptance]);
+        console.log('✅ Challenge accepted in localStorage (error fallback):', acceptance);
+        return true;
+      } catch (fallbackError) {
+        console.error('❌ Fallback to localStorage also failed:', fallbackError);
+        return false;
+      }
     }
   };
 
