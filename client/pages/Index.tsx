@@ -62,6 +62,7 @@ import { useChallengeStatus } from "@/hooks/useChallengeStatus";
 import { Challenge, ChallengeStatus } from "@shared/types";
 import { toast } from "@/hooks/use-toast";
 import "@/utils/clearStuckChallenge";
+import "@/utils/debugChallenges";
 import { scoringService } from "@/services/scoringService";
 import {
   debugDashboardState,
@@ -1273,7 +1274,7 @@ export default function Index() {
                 {/* Stats Row */}
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div className="flex items-center role-description text-gray-600">
-                    <span className="mr-1">������</span>
+                    <span className="mr-1">����</span>
                     <span>{getSubmissionCount(challenge.id)} Submissions</span>
                   </div>
                   <div className="flex items-center role-description text-gray-600">
