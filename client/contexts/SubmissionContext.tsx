@@ -1,7 +1,14 @@
-import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from 'react';
-import { useAuth } from './AuthContext';
-import { apiService } from '@/services/api';
-import '@/utils/storageTest'; // Import storage debugging utilities
+import React, {
+  createContext,
+  useContext,
+  useState,
+  useEffect,
+  useRef,
+  ReactNode,
+} from "react";
+import { useAuth } from "./AuthContext";
+import { apiService } from "@/services/api";
+import "@/utils/storageTest"; // Import storage debugging utilities
 
 // Submission tracking includes submitted boolean to track submission state
 export interface ChallengeSubmission {
@@ -22,7 +29,12 @@ export interface ChallengeSubmission {
     fileName: string;
     fileSize: number;
   }[];
-  status: 'Submitted' | 'Under Review' | 'Approved' | 'Rejected' | 'Needs Rework';
+  status:
+    | "Submitted"
+    | "Under Review"
+    | "Approved"
+    | "Rejected"
+    | "Needs Rework";
 }
 
 export interface SubmissionFormData {
@@ -36,20 +48,38 @@ export interface SubmissionFormData {
 
 interface SubmissionContextType {
   submissions: ChallengeSubmission[];
-  submitSolution: (challengeId: string, formData: SubmissionFormData) => Promise<boolean>;
+  submitSolution: (
+    challengeId: string,
+    formData: SubmissionFormData,
+  ) => Promise<boolean>;
   hasUserSubmitted: (username: string, challengeId: string) => boolean;
-  getUserSubmission: (username: string, challengeId: string) => ChallengeSubmission | null;
+  getUserSubmission: (
+    username: string,
+    challengeId: string,
+  ) => ChallengeSubmission | null;
   getSubmissionCount: (challengeId: string) => number;
-  updateSubmissionStatus?: (username: string, challengeId: string, status: ChallengeSubmission['status']) => void;
+  updateSubmissionStatus?: (
+    username: string,
+    challengeId: string,
+    status: ChallengeSubmission["status"],
+  ) => void;
   removeSubmission: (username: string, challengeId: string) => void;
   downloadFile: (fileUrl: string) => void;
-  cleanupOldFiles: (daysToKeep?: number) => { removed: number; freedSpace: number };
+  cleanupOldFiles: (daysToKeep?: number) => {
+    removed: number;
+    freedSpace: number;
+  };
 }
 
-const SubmissionContext = createContext<SubmissionContextType | undefined>(undefined);
+const SubmissionContext = createContext<SubmissionContextType | undefined>(
+  undefined,
+);
 
 // Helper function to convert File to base64 string with size validation
-const fileToBase64 = (file: File, isVideo: boolean = false): Promise<string> => {
+const fileToBase64 = (
+  file: File,
+  isVideo: boolean = false,
+): Promise<string> => {
   return new Promise((resolve, reject) => {
     // Realistic localStorage limits: 2MB for regular files, 8MB max for videos due to base64 overhead
     const MAX_STORAGE_SIZE = isVideo ? 8 * 1024 * 1024 : 2 * 1024 * 1024;
@@ -64,18 +94,22 @@ const fileToBase64 = (file: File, isVideo: boolean = false): Promise<string> => 
     // Check if file would exceed realistic storage limits (accounting for 33% base64 overhead)
     const estimatedStorageSize = file.size * 1.33;
     if (estimatedStorageSize > MAX_STORAGE_SIZE) {
-      const maxSizeLabel = isVideo ? '8MB' : '2MB';
-      reject(new Error(`File "${file.name}" is too large for browser storage (${formatFileSize(file.size)}). Maximum size is ${maxSizeLabel}. Please use cloud storage links for larger files.`));
+      const maxSizeLabel = isVideo ? "8MB" : "2MB";
+      reject(
+        new Error(
+          `File "${file.name}" is too large for browser storage (${formatFileSize(file.size)}). Maximum size is ${maxSizeLabel}. Please use cloud storage links for larger files.`,
+        ),
+      );
       return;
     }
 
     const reader = new FileReader();
     reader.readAsDataURL(file);
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
+      if (typeof reader.result === "string") {
         resolve(reader.result);
       } else {
-        reject(new Error('Failed to read file as base64'));
+        reject(new Error("Failed to read file as base64"));
       }
     };
     reader.onerror = (error) => reject(error);
@@ -90,7 +124,7 @@ const emergencyCleanupFiles = () => {
   // Find all file entries
   for (let i = 0; i < localStorage.length; i++) {
     const key = localStorage.key(i);
-    if (key && key.startsWith('challengeHub_file_')) {
+    if (key && key.startsWith("challengeHub_file_")) {
       const data = localStorage.getItem(key);
       if (data) {
         totalSize += data.length;
@@ -104,7 +138,7 @@ const emergencyCleanupFiles = () => {
   const toRemove = keysToRemove.slice(0, -3); // Keep last 3 files
 
   let removedSize = 0;
-  toRemove.forEach(key => {
+  toRemove.forEach((key) => {
     const data = localStorage.getItem(key);
     if (data) removedSize += data.length;
     localStorage.removeItem(key);
@@ -121,9 +155,9 @@ const safeLocalStorageSet = (key: string, value: string): boolean => {
     const valueSize = value.length;
 
     if (valueSize > storageInfo.available) {
-      console.error('❌ File too large for available storage:', {
+      console.error("❌ File too large for available storage:", {
         fileSize: `${(valueSize / 1024 / 1024).toFixed(1)}MB`,
-        available: `${(storageInfo.available / 1024 / 1024).toFixed(1)}MB`
+        available: `${(storageInfo.available / 1024 / 1024).toFixed(1)}MB`,
       });
       return false;
     }
@@ -131,25 +165,29 @@ const safeLocalStorageSet = (key: string, value: string): boolean => {
     localStorage.setItem(key, value);
     return true;
   } catch (error) {
-    if (error instanceof Error && error.name === 'QuotaExceededError') {
-      console.error('❌ localStorage quota exceeded for key:', key);
-      console.error('Available storage space exhausted. Attempting emergency cleanup...');
+    if (error instanceof Error && error.name === "QuotaExceededError") {
+      console.error("❌ localStorage quota exceeded for key:", key);
+      console.error(
+        "Available storage space exhausted. Attempting emergency cleanup...",
+      );
 
       // Attempt emergency cleanup and retry once
       try {
         const cleanupResult = emergencyCleanupFiles();
         if (cleanupResult.removed > 0) {
-          console.log(`🧹 Emergency cleanup freed ${(cleanupResult.freedSpace / 1024 / 1024).toFixed(1)}MB`);
+          console.log(
+            `🧹 Emergency cleanup freed ${(cleanupResult.freedSpace / 1024 / 1024).toFixed(1)}MB`,
+          );
           localStorage.setItem(key, value);
           return true;
         }
       } catch (retryError) {
-        console.error('❌ Emergency cleanup failed:', retryError);
+        console.error("❌ Emergency cleanup failed:", retryError);
       }
 
       return false;
     }
-    console.error('❌ localStorage error:', error);
+    console.error("❌ localStorage error:", error);
     return false;
   }
 };
@@ -167,7 +205,7 @@ const getLocalStorageUsage = (): { used: number; available: number } => {
   const estimated_limit = 5 * 1024 * 1024; // 5MB estimate
   return {
     used,
-    available: Math.max(0, estimated_limit - used)
+    available: Math.max(0, estimated_limit - used),
   };
 };
 
@@ -185,36 +223,50 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
   const [submissions, setSubmissions] = useState<ChallengeSubmission[]>([]);
 
   // We'll use a ref to avoid circular dependency issues
-  const updateAcceptanceStatusRef = React.useRef<((username: string, challengeId: string, newStatus: 'Accepted' | 'Submitted' | 'Completed' | 'Withdrawn') => void) | null>(null);
+  const updateAcceptanceStatusRef = React.useRef<
+    | ((
+        username: string,
+        challengeId: string,
+        newStatus: "Accepted" | "Submitted" | "Completed" | "Withdrawn",
+      ) => void)
+    | null
+  >(null);
 
   // Load submissions from localStorage on mount and migrate old format
   useEffect(() => {
-    const storedSubmissions = localStorage.getItem('challengeHub_submissions');
+    const storedSubmissions = localStorage.getItem("challengeHub_submissions");
     if (storedSubmissions) {
       try {
         const loaded = JSON.parse(storedSubmissions);
 
         // Check if submissions have old ID format and need migration
-        const needsMigration = loaded.some((sub: ChallengeSubmission) =>
-          sub.id && !sub.id.startsWith('sub') && sub.id.includes('-ch')
+        const needsMigration = loaded.some(
+          (sub: ChallengeSubmission) =>
+            sub.id && !sub.id.startsWith("sub") && sub.id.includes("-ch"),
         );
 
         if (needsMigration) {
-          console.log('🔄 Detected old submission format, clearing localStorage for re-sync');
-          localStorage.removeItem('challengeHub_submissions');
+          console.log(
+            "🔄 Detected old submission format, clearing localStorage for re-sync",
+          );
+          localStorage.removeItem("challengeHub_submissions");
           setSubmissions(INITIAL_SUBMISSIONS);
         } else {
           setSubmissions(loaded);
-          console.log('✅ Loaded submissions from localStorage:', loaded.length, 'records');
-          console.log('   Submissions details:', loaded);
+          console.log(
+            "✅ Loaded submissions from localStorage:",
+            loaded.length,
+            "records",
+          );
+          console.log("   Submissions details:", loaded);
         }
       } catch (error) {
-        console.error('Error loading submissions:', error);
+        console.error("Error loading submissions:", error);
         setSubmissions(INITIAL_SUBMISSIONS);
       }
     } else {
       setSubmissions(INITIAL_SUBMISSIONS);
-      console.log('📝 No existing submissions found, starting fresh');
+      console.log("📝 No existing submissions found, starting fresh");
     }
   }, []);
 
@@ -224,21 +276,30 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
       if (!user) return;
 
       try {
-        console.log('🔄 Fetching submissions from backend...');
+        console.log("🔄 Fetching submissions from backend...");
         const backendSubmissions = await apiService.getAllSubmissions();
-        console.log('✅ Backend submissions:', backendSubmissions.length, 'records');
+        console.log(
+          "✅ Backend submissions:",
+          backendSubmissions.length,
+          "records",
+        );
 
         // Always use backend data as source of truth
         setSubmissions(backendSubmissions);
 
         // If we have submissions, save them to localStorage
         if (backendSubmissions.length > 0) {
-          localStorage.setItem('challengeHub_submissions', JSON.stringify(backendSubmissions));
+          localStorage.setItem(
+            "challengeHub_submissions",
+            JSON.stringify(backendSubmissions),
+          );
         }
       } catch (error) {
-        console.warn('⚠️ Failed to fetch submissions from backend:', error);
+        console.warn("⚠️ Failed to fetch submissions from backend:", error);
         // If backend fails and we don't have any local submissions, clear localStorage
-        const currentSubmissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+        const currentSubmissions = JSON.parse(
+          localStorage.getItem("challengeHub_submissions") || "[]",
+        );
         if (currentSubmissions.length === 0) {
           setSubmissions([]);
         }
@@ -250,11 +311,21 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
 
   // Save submissions to localStorage whenever they change
   useEffect(() => {
-    localStorage.setItem('challengeHub_submissions', JSON.stringify(submissions));
-    console.log('✅ Submissions saved to localStorage:', submissions.length, 'records');
+    localStorage.setItem(
+      "challengeHub_submissions",
+      JSON.stringify(submissions),
+    );
+    console.log(
+      "✅ Submissions saved to localStorage:",
+      submissions.length,
+      "records",
+    );
   }, [submissions]);
 
-  const submitSolution = async (challengeId: string, formData: SubmissionFormData): Promise<boolean> => {
+  const submitSolution = async (
+    challengeId: string,
+    formData: SubmissionFormData,
+  ): Promise<boolean> => {
     if (!user) return false;
 
     // Check if user has already submitted for this challenge
@@ -265,24 +336,29 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     try {
       // Check available storage space first
       const storageInfo = getLocalStorageUsage();
-      console.log('📊 localStorage usage:', {
+      console.log("📊 localStorage usage:", {
         used: `${(storageInfo.used / 1024 / 1024).toFixed(1)}MB`,
-        available: `${(storageInfo.available / 1024 / 1024).toFixed(1)}MB`
+        available: `${(storageInfo.available / 1024 / 1024).toFixed(1)}MB`,
       });
 
       // If storage is getting full (less than 1MB available), try cleanup
-      if (storageInfo.available < 1024 * 1024) { // Less than 1MB
-        console.log('⚠️ Storage space low, attempting cleanup...');
+      if (storageInfo.available < 1024 * 1024) {
+        // Less than 1MB
+        console.log("⚠️ Storage space low, attempting cleanup...");
         const cleanupResult = cleanupOldFiles(3); // Keep files from last 3 days
         if (cleanupResult.removed > 0) {
-          console.log(`🧹 Freed ${(cleanupResult.freedSpace / 1024 / 1024).toFixed(1)}MB by removing ${cleanupResult.removed} old files`);
+          console.log(
+            `🧹 Freed ${(cleanupResult.freedSpace / 1024 / 1024).toFixed(1)}MB by removing ${cleanupResult.removed} old files`,
+          );
         } else {
-          console.warn('⚠️ No old files to clean up. Storage space is critically low.');
+          console.warn(
+            "⚠️ No old files to clean up. Storage space is critically low.",
+          );
         }
       }
 
       // Store the main solution file if provided
-      let mainFileUrl = '';
+      let mainFileUrl = "";
       if (formData.solutionFile && formData.solutionFile.size > 0) {
         const timestamp = Date.now();
         const mainFileId = `${user.username}-${challengeId}-main-${timestamp}`;
@@ -294,39 +370,63 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
             content: base64Content,
             fileName: formData.solutionFile.name,
             fileSize: formData.solutionFile.size,
-            mimeType: formData.solutionFile.type
+            mimeType: formData.solutionFile.type,
           };
 
-          const success = safeLocalStorageSet(`challengeHub_file_${mainFileId}`, JSON.stringify(fileData));
+          const success = safeLocalStorageSet(
+            `challengeHub_file_${mainFileId}`,
+            JSON.stringify(fileData),
+          );
           if (success) {
             mainFileUrl = mainFileId;
-            console.log('✅ Stored main solution file:', formData.solutionFile.name);
+            console.log(
+              "✅ Stored main solution file:",
+              formData.solutionFile.name,
+            );
           } else {
-            console.error('❌ Failed to store main solution file due to storage quota');
+            console.error(
+              "❌ Failed to store main solution file due to storage quota",
+            );
             // Try one more cleanup attempt
             const emergencyCleanup = cleanupOldFiles(1); // Keep only today's files
             if (emergencyCleanup.removed > 0) {
-              console.log('🚨 Emergency cleanup freed some space, retrying...');
-              const retrySuccess = safeLocalStorageSet(`challengeHub_file_${mainFileId}`, JSON.stringify(fileData));
+              console.log("🚨 Emergency cleanup freed some space, retrying...");
+              const retrySuccess = safeLocalStorageSet(
+                `challengeHub_file_${mainFileId}`,
+                JSON.stringify(fileData),
+              );
               if (retrySuccess) {
                 mainFileUrl = mainFileId;
-                console.log('✅ Stored main solution file after emergency cleanup:', formData.solutionFile.name);
+                console.log(
+                  "✅ Stored main solution file after emergency cleanup:",
+                  formData.solutionFile.name,
+                );
               } else {
-                throw new Error(`Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 5MB each) or delete old submissions.`);
+                throw new Error(
+                  `Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 5MB each) or delete old submissions.`,
+                );
               }
             } else {
-              throw new Error(`Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 5MB each) or delete old submissions.`);
+              throw new Error(
+                `Storage space exhausted. Cannot store "${formData.solutionFile.name}". Try uploading smaller files (max 5MB each) or delete old submissions.`,
+              );
             }
           }
         } catch (error) {
-          console.error('Failed to store main solution file:', error);
+          console.error("Failed to store main solution file:", error);
 
           // Provide more helpful error messages for common issues
           if (error instanceof Error) {
-            if (error.message.includes('too large')) {
+            if (error.message.includes("too large")) {
               // File size error - suggest alternatives
-              const fileSize = (formData.solutionFile.size / 1024 / 1024).toFixed(1);
-              throw new Error(`File "${formData.solutionFile.name}" (${fileSize}MB) exceeds the 5MB limit.\n\nSuggestions:\n• Compress your file using zip/rar\n• Upload to Google Drive/Dropbox and share the link\n• Split large files into smaller parts\n• Use images instead of videos for documentation`);
+              const fileSize = (
+                formData.solutionFile.size /
+                1024 /
+                1024
+              ).toFixed(1);
+              throw new Error(
+                `File "${formData.solutionFile.name}" (${fileSize}MB) exceeds the 5MB limit.\n\nSuggestions:\n• Compress your file using zip/rar\n• Upload to Google Drive/Dropbox and share the link\n• Split large files into smaller parts\n• Use images instead of videos for documentation`,
+              );
             }
           }
 
@@ -342,11 +442,12 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
         sourceCodeUrl: formData.sourceCodeUrl,
         hostedAppUrl: formData.hostedAppUrl,
         fileName: formData.solutionFile.name,
-        fileSize: formData.solutionFile.size
+        fileSize: formData.solutionFile.size,
       };
 
       // Use the real API service to submit
-      const backendSubmission = await apiService.submitSolution(submissionRequest);
+      const backendSubmission =
+        await apiService.submitSolution(submissionRequest);
 
       // Handle video file - use alternative storage strategy for large files
       let videoFileData = undefined;
@@ -355,19 +456,25 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
 
         // For files larger than 8MB, don't store in localStorage - provide guidance instead
         if (videoSizeMB > 8) {
-          console.warn(`⚠️ Video file too large for storage (${videoSizeMB.toFixed(1)}MB). Recommending cloud storage.`);
+          console.warn(
+            `⚠️ Video file too large for storage (${videoSizeMB.toFixed(1)}MB). Recommending cloud storage.`,
+          );
 
           // Create a placeholder video entry with instructions
           videoFileData = {
-            fileUrl: 'too-large',
+            fileUrl: "too-large",
             fileName: formData.videoFile.name,
             fileSize: formData.videoFile.size,
             mimeType: formData.videoFile.type,
             isPlaceholder: true,
-            recommendedAction: 'Please upload this video to YouTube, Vimeo, or Google Drive and share the link in your solution description.'
+            recommendedAction:
+              "Please upload this video to YouTube, Vimeo, or Google Drive and share the link in your solution description.",
           };
 
-          console.log('📝 Created placeholder for large video file:', formData.videoFile.name);
+          console.log(
+            "📝 Created placeholder for large video file:",
+            formData.videoFile.name,
+          );
         } else {
           // Try to store smaller video files
           const timestamp = Date.now();
@@ -380,40 +487,46 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
               content: base64Content,
               fileName: formData.videoFile.name,
               fileSize: formData.videoFile.size,
-              mimeType: formData.videoFile.type
+              mimeType: formData.videoFile.type,
             };
 
-            const success = safeLocalStorageSet(`challengeHub_file_${videoFileId}`, JSON.stringify(fileData));
+            const success = safeLocalStorageSet(
+              `challengeHub_file_${videoFileId}`,
+              JSON.stringify(fileData),
+            );
             if (success) {
               videoFileData = {
                 fileUrl: videoFileId,
                 fileName: formData.videoFile.name,
                 fileSize: formData.videoFile.size,
-                mimeType: formData.videoFile.type
+                mimeType: formData.videoFile.type,
               };
-              console.log('✅ Stored video file:', formData.videoFile.name);
+              console.log("✅ Stored video file:", formData.videoFile.name);
             } else {
-              console.warn('⚠️ Could not store video file due to storage limits');
+              console.warn(
+                "⚠️ Could not store video file due to storage limits",
+              );
               // Create placeholder instead of failing
               videoFileData = {
-                fileUrl: 'storage-failed',
+                fileUrl: "storage-failed",
                 fileName: formData.videoFile.name,
                 fileSize: formData.videoFile.size,
                 mimeType: formData.videoFile.type,
                 isPlaceholder: true,
-                recommendedAction: 'Storage quota exceeded. Please upload to cloud storage and share the link.'
+                recommendedAction:
+                  "Storage quota exceeded. Please upload to cloud storage and share the link.",
               };
             }
           } catch (error) {
-            console.error('Failed to process video file:', error);
+            console.error("Failed to process video file:", error);
             // Create error placeholder
             videoFileData = {
-              fileUrl: 'processing-failed',
+              fileUrl: "processing-failed",
               fileName: formData.videoFile.name,
               fileSize: formData.videoFile.size,
               mimeType: formData.videoFile.type,
               isPlaceholder: true,
-              recommendedAction: `Processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`
+              recommendedAction: `Processing failed: ${error instanceof Error ? error.message : "Unknown error"}`,
             };
           }
         }
@@ -434,33 +547,45 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
             content: base64Content,
             fileName: file.name,
             fileSize: file.size,
-            mimeType: file.type
+            mimeType: file.type,
           };
 
           // Store in localStorage with quota safety
-          const success = safeLocalStorageSet(`challengeHub_file_${fileId}`, JSON.stringify(fileData));
+          const success = safeLocalStorageSet(
+            `challengeHub_file_${fileId}`,
+            JSON.stringify(fileData),
+          );
           if (success) {
-            console.log('�� Stored supporting file:', file.name, 'Size:', file.size, 'bytes');
+            console.log(
+              "�� Stored supporting file:",
+              file.name,
+              "Size:",
+              file.size,
+              "bytes",
+            );
             supportingDocs.push({
               fileUrl: fileId,
               fileName: file.name,
-              fileSize: file.size
+              fileSize: file.size,
             });
           } else {
-            console.error('❌ Failed to store supporting file due to storage quota:', file.name);
+            console.error(
+              "❌ Failed to store supporting file due to storage quota:",
+              file.name,
+            );
             // Add error file entry but continue with others
             supportingDocs.push({
               fileUrl: `error-${fileId}`,
               fileName: `⚠️ ${file.name} (Storage Full)`,
-              fileSize: file.size
+              fileSize: file.size,
             });
           }
         } catch (error) {
-          console.error('Failed to store supporting file:', file.name, error);
+          console.error("Failed to store supporting file:", file.name, error);
           supportingDocs.push({
             fileUrl: `error-${fileId}`,
-            fileName: `❌ ${file.name} (Error: ${error instanceof Error ? error.message : 'Unknown'})`,
-            fileSize: file.size
+            fileName: `❌ ${file.name} (Error: ${error instanceof Error ? error.message : "Unknown"})`,
+            fileSize: file.size,
           });
         }
       }
@@ -473,62 +598,82 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
         videoFile: videoFileData,
       };
 
-      setSubmissions(prev => {
+      setSubmissions((prev) => {
         const updated = [...prev, newSubmission];
-        console.log('�� Submission stored:', newSubmission);
+        console.log("�� Submission stored:", newSubmission);
         return updated;
       });
       return true;
     } catch (error) {
-      console.error('Error submitting solution:', error);
+      console.error("Error submitting solution:", error);
       return false;
     }
   };
 
   const hasUserSubmitted = (username: string, challengeId: string): boolean => {
     return submissions.some(
-      submission => 
-        submission.username === username && 
+      (submission) =>
+        submission.username === username &&
         submission.challengeId === challengeId &&
-        submission.submitted
+        submission.submitted,
     );
   };
 
-  const getUserSubmission = (username: string, challengeId: string): ChallengeSubmission | null => {
-    return submissions.find(
-      submission => 
-        submission.username === username && 
-        submission.challengeId === challengeId &&
-        submission.submitted
-    ) || null;
+  const getUserSubmission = (
+    username: string,
+    challengeId: string,
+  ): ChallengeSubmission | null => {
+    return (
+      submissions.find(
+        (submission) =>
+          submission.username === username &&
+          submission.challengeId === challengeId &&
+          submission.submitted,
+      ) || null
+    );
   };
 
   const getSubmissionCount = (challengeId: string): number => {
     return submissions.filter(
-      submission =>
-        submission.challengeId === challengeId &&
-        submission.submitted
+      (submission) =>
+        submission.challengeId === challengeId && submission.submitted,
     ).length;
   };
 
-  const updateSubmissionStatus = (username: string, challengeId: string, status: ChallengeSubmission['status']) => {
-    setSubmissions(prev => {
-      const updated = prev.map(submission =>
-        submission.username === username && submission.challengeId === challengeId
+  const updateSubmissionStatus = (
+    username: string,
+    challengeId: string,
+    status: ChallengeSubmission["status"],
+  ) => {
+    setSubmissions((prev) => {
+      const updated = prev.map((submission) =>
+        submission.username === username &&
+        submission.challengeId === challengeId
           ? { ...submission, status }
-          : submission
+          : submission,
       );
-      console.log('✅ Submission status updated:', { username, challengeId, status });
+      console.log("✅ Submission status updated:", {
+        username,
+        challengeId,
+        status,
+      });
       return updated;
     });
   };
 
   const removeSubmission = (username: string, challengeId: string) => {
-    setSubmissions(prev => {
-      const updated = prev.filter(submission =>
-        !(submission.username === username && submission.challengeId === challengeId)
+    setSubmissions((prev) => {
+      const updated = prev.filter(
+        (submission) =>
+          !(
+            submission.username === username &&
+            submission.challengeId === challengeId
+          ),
       );
-      console.log('✅ Submission removed for withdrawn challenge:', { username, challengeId });
+      console.log("✅ Submission removed for withdrawn challenge:", {
+        username,
+        challengeId,
+      });
       return updated;
     });
   };
@@ -543,27 +688,27 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
         const { content, fileName, mimeType } = JSON.parse(fileData);
 
         // Create download link using base64 data
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = content; // base64 data URL
         link.download = fileName;
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
 
-        console.log('✅ Downloaded file from localStorage:', fileName);
+        console.log("✅ Downloaded file from localStorage:", fileName);
         return;
       }
 
       // 2. Handle mock URLs (e.g., /mock/submissions/...)
-      if (fileUrl.startsWith('/mock/')) {
+      if (fileUrl.startsWith("/mock/")) {
         // For mock files, create a simple text file with the URL info
         const mockContent = `This is a mock file reference.\n\nOriginal URL: ${fileUrl}\n\nIn a real application, this would download the actual file from the server.`;
-        const blob = new Blob([mockContent], { type: 'text/plain' });
+        const blob = new Blob([mockContent], { type: "text/plain" });
         const url = URL.createObjectURL(blob);
 
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = url;
-        link.download = fileUrl.split('/').pop() || 'mock-file.txt';
+        link.download = fileUrl.split("/").pop() || "mock-file.txt";
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
@@ -571,56 +716,57 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
         // Clean up the object URL
         URL.revokeObjectURL(url);
 
-        console.log('✅ Downloaded mock file:', fileUrl);
+        console.log("✅ Downloaded mock file:", fileUrl);
         return;
       }
 
       // 3. Handle direct HTTP(S) URLs
-      if (fileUrl.startsWith('http://') || fileUrl.startsWith('https://')) {
+      if (fileUrl.startsWith("http://") || fileUrl.startsWith("https://")) {
         // For direct URLs, open in new tab or trigger download
-        const link = document.createElement('a');
+        const link = document.createElement("a");
         link.href = fileUrl;
-        link.target = '_blank';
-        link.download = ''; // Let browser decide
+        link.target = "_blank";
+        link.download = ""; // Let browser decide
         document.body.appendChild(link);
         link.click();
         document.body.removeChild(link);
 
-        console.log('✅ Opened/downloaded file from URL:', fileUrl);
+        console.log("✅ Opened/downloaded file from URL:", fileUrl);
         return;
       }
 
       // 4. Handle relative URLs or other formats
-      console.warn('⚠️ Unknown file URL format:', fileUrl);
+      console.warn("⚠️ Unknown file URL format:", fileUrl);
 
       // Try to download anyway by creating a link
-      const link = document.createElement('a');
+      const link = document.createElement("a");
       link.href = fileUrl;
-      link.download = fileUrl.split('/').pop() || 'download';
+      link.download = fileUrl.split("/").pop() || "download";
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      console.log('✅ Attempted download of unknown URL format:', fileUrl);
-
+      console.log("✅ Attempted download of unknown URL format:", fileUrl);
     } catch (error) {
-      console.error('Failed to download file:', error);
+      console.error("Failed to download file:", error);
 
       // Show user-friendly error message
-      alert(`Failed to download file: ${error instanceof Error ? error.message : 'Unknown error'}`);
+      alert(
+        `Failed to download file: ${error instanceof Error ? error.message : "Unknown error"}`,
+      );
     }
   };
 
   const cleanupOldFiles = (daysToKeep: number = 7) => {
     try {
-      const cutoffTime = Date.now() - (daysToKeep * 24 * 60 * 60 * 1000);
+      const cutoffTime = Date.now() - daysToKeep * 24 * 60 * 60 * 1000;
       const keysToRemove: string[] = [];
       let totalSize = 0;
 
       // Find old file entries
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('challengeHub_file_')) {
+        if (key && key.startsWith("challengeHub_file_")) {
           try {
             const data = localStorage.getItem(key);
             if (data) {
@@ -643,18 +789,22 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
 
       // Remove old files
       let removedSize = 0;
-      keysToRemove.forEach(key => {
+      keysToRemove.forEach((key) => {
         const data = localStorage.getItem(key);
         if (data) removedSize += data.length;
         localStorage.removeItem(key);
       });
 
-      console.log(`🧹 Cleaned up ${keysToRemove.length} old files, freed ${(removedSize / 1024 / 1024).toFixed(1)}MB`);
-      console.log(`📊 Total file storage: ${(totalSize / 1024 / 1024).toFixed(1)}MB`);
+      console.log(
+        `🧹 Cleaned up ${keysToRemove.length} old files, freed ${(removedSize / 1024 / 1024).toFixed(1)}MB`,
+      );
+      console.log(
+        `📊 Total file storage: ${(totalSize / 1024 / 1024).toFixed(1)}MB`,
+      );
 
       return { removed: keysToRemove.length, freedSpace: removedSize };
     } catch (error) {
-      console.error('Error during file cleanup:', error);
+      console.error("Error during file cleanup:", error);
       return { removed: 0, freedSpace: 0 };
     }
   };
@@ -668,7 +818,7 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     updateSubmissionStatus,
     removeSubmission,
     downloadFile,
-    cleanupOldFiles
+    cleanupOldFiles,
   };
 
   return (
@@ -681,20 +831,20 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
 export function useSubmission() {
   const context = useContext(SubmissionContext);
   if (context === undefined) {
-    throw new Error('useSubmission must be used within a SubmissionProvider');
+    throw new Error("useSubmission must be used within a SubmissionProvider");
   }
   return context;
 }
 
 // Add storage management utilities to window for debugging
-if (typeof window !== 'undefined') {
+if (typeof window !== "undefined") {
   (window as any).storageUtils = {
     checkUsage: () => {
       const usage = getLocalStorageUsage();
-      console.log('📊 Storage Usage:', {
+      console.log("📊 Storage Usage:", {
         used: `${(usage.used / 1024 / 1024).toFixed(2)}MB`,
         available: `${(usage.available / 1024 / 1024).toFixed(2)}MB`,
-        usedPercentage: `${((usage.used / (usage.used + usage.available)) * 100).toFixed(1)}%`
+        usedPercentage: `${((usage.used / (usage.used + usage.available)) * 100).toFixed(1)}%`,
       });
       return usage;
     },
@@ -703,7 +853,7 @@ if (typeof window !== 'undefined') {
       const files = [];
       for (let i = 0; i < localStorage.length; i++) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('challengeHub_file_')) {
+        if (key && key.startsWith("challengeHub_file_")) {
           const data = localStorage.getItem(key);
           if (data) {
             try {
@@ -712,10 +862,10 @@ if (typeof window !== 'undefined') {
                 key,
                 fileName: fileInfo.fileName,
                 size: `${(data.length / 1024).toFixed(1)}KB`,
-                mimeType: fileInfo.mimeType
+                mimeType: fileInfo.mimeType,
               });
             } catch (e) {
-              files.push({ key, error: 'Invalid data' });
+              files.push({ key, error: "Invalid data" });
             }
           }
         }
@@ -725,13 +875,13 @@ if (typeof window !== 'undefined') {
     },
 
     emergencyCleanup: () => {
-      console.log('🚨 Performing emergency cleanup...');
+      console.log("🚨 Performing emergency cleanup...");
       let removed = 0;
       let freedSize = 0;
 
       for (let i = localStorage.length - 1; i >= 0; i--) {
         const key = localStorage.key(i);
-        if (key && key.startsWith('challengeHub_file_')) {
+        if (key && key.startsWith("challengeHub_file_")) {
           const data = localStorage.getItem(key);
           if (data) {
             freedSize += data.length;
@@ -741,10 +891,14 @@ if (typeof window !== 'undefined') {
         }
       }
 
-      console.log(`🧹 Emergency cleanup complete: ${removed} files removed, ${(freedSize / 1024 / 1024).toFixed(1)}MB freed`);
+      console.log(
+        `🧹 Emergency cleanup complete: ${removed} files removed, ${(freedSize / 1024 / 1024).toFixed(1)}MB freed`,
+      );
       return { removed, freedSize };
-    }
+    },
   };
 
-  console.log('💡 Storage utilities available: window.storageUtils.checkUsage(), .listFiles(), .emergencyCleanup()');
+  console.log(
+    "💡 Storage utilities available: window.storageUtils.checkUsage(), .listFiles(), .emergencyCleanup()",
+  );
 }

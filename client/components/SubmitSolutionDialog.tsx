@@ -1,12 +1,28 @@
-import React, { useState } from 'react';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Badge } from '@/components/ui/badge';
-import { Card, CardContent } from '@/components/ui/card';
-import { FileText, Code, Globe, Send, AlertTriangle, Upload, Video, X } from 'lucide-react';
+import React, { useState } from "react";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Textarea } from "@/components/ui/textarea";
+import { Badge } from "@/components/ui/badge";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  FileText,
+  Code,
+  Globe,
+  Send,
+  AlertTriangle,
+  Upload,
+  Video,
+  X,
+} from "lucide-react";
 
 interface SubmitSolutionDialogProps {
   open: boolean;
@@ -25,22 +41,20 @@ export interface SubmissionFormData {
   videoFile?: File;
 }
 
-
-
 export default function SubmitSolutionDialog({
   open,
   onOpenChange,
   challengeTitle,
   onSubmit,
-  loading = false
+  loading = false,
 }: SubmitSolutionDialogProps) {
   const [formData, setFormData] = useState<SubmissionFormData>({
-    description: '',
-    techStack: '',
-    sourceCodeUrl: '',
-    hostedUrl: '',
+    description: "",
+    techStack: "",
+    sourceCodeUrl: "",
+    hostedUrl: "",
     solutionFiles: [],
-    videoFile: undefined
+    videoFile: undefined,
   });
 
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -51,12 +65,12 @@ export default function SubmitSolutionDialog({
       if (!newOpen) {
         // Reset form when closing
         setFormData({
-          description: '',
-          techStack: '',
-          sourceCodeUrl: '',
-          hostedUrl: '',
+          description: "",
+          techStack: "",
+          sourceCodeUrl: "",
+          hostedUrl: "",
           solutionFiles: [],
-          videoFile: undefined
+          videoFile: undefined,
         });
         setErrors({});
       }
@@ -67,21 +81,21 @@ export default function SubmitSolutionDialog({
     const newErrors: Record<string, string> = {};
 
     if (!formData.description.trim() || formData.description.length < 50) {
-      newErrors.description = 'Description must be at least 50 characters';
+      newErrors.description = "Description must be at least 50 characters";
     }
 
     if (!formData.techStack.trim()) {
-      newErrors.techStack = 'Please enter at least one technology';
+      newErrors.techStack = "Please enter at least one technology";
     }
 
     if (!formData.sourceCodeUrl.trim()) {
-      newErrors.sourceCodeUrl = 'Source code URL is required';
+      newErrors.sourceCodeUrl = "Source code URL is required";
     } else if (!isValidUrl(formData.sourceCodeUrl)) {
-      newErrors.sourceCodeUrl = 'Please enter a valid URL';
+      newErrors.sourceCodeUrl = "Please enter a valid URL";
     }
 
     if (formData.hostedUrl && !isValidUrl(formData.hostedUrl)) {
-      newErrors.hostedUrl = 'Please enter a valid URL';
+      newErrors.hostedUrl = "Please enter a valid URL";
     }
 
     setErrors(newErrors);
@@ -111,7 +125,7 @@ export default function SubmitSolutionDialog({
     const validFiles: File[] = [];
     const oversizedFiles: string[] = [];
 
-    files.forEach(file => {
+    files.forEach((file) => {
       if (file.size <= MAX_FILE_SIZE) {
         validFiles.push(file);
       } else {
@@ -121,18 +135,20 @@ export default function SubmitSolutionDialog({
     });
 
     // Add valid files to form data
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      solutionFiles: [...prev.solutionFiles, ...validFiles]
+      solutionFiles: [...prev.solutionFiles, ...validFiles],
     }));
 
     // Show warning for oversized files
     if (oversizedFiles.length > 0) {
-      alert(`The following files exceed the 5MB limit and were not added:\n\n${oversizedFiles.join('\n')}\n\nSuggestions:\n• Compress files using zip/rar\n• Upload to cloud storage and share the link\n• Use smaller file formats`);
+      alert(
+        `The following files exceed the 5MB limit and were not added:\n\n${oversizedFiles.join("\n")}\n\nSuggestions:\n• Compress files using zip/rar\n• Upload to cloud storage and share the link\n• Use smaller file formats`,
+      );
     }
 
     // Clear the input to allow re-uploading the same file
-    event.target.value = '';
+    event.target.value = "";
   };
 
   const handleVideoUpload = (event: React.ChangeEvent<HTMLInputElement>) => {
@@ -140,12 +156,17 @@ export default function SubmitSolutionDialog({
     if (!file) return;
 
     const MAX_VIDEO_SIZE = 8 * 1024 * 1024; // 8MB limit for videos (realistic for localStorage)
-    const allowedTypes = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/webm'];
+    const allowedTypes = [
+      "video/mp4",
+      "video/quicktime",
+      "video/x-msvideo",
+      "video/webm",
+    ];
 
     // Validate file type
     if (!allowedTypes.includes(file.type)) {
-      alert('Please upload a valid video file (.mp4, .mov, .avi, .webm)');
-      event.target.value = '';
+      alert("Please upload a valid video file (.mp4, .mov, .avi, .webm)");
+      event.target.value = "";
       return;
     }
 
@@ -155,43 +176,48 @@ export default function SubmitSolutionDialog({
       const isVeryLarge = file.size > 50 * 1024 * 1024; // 50MB+
 
       if (isVeryLarge) {
-        alert(`Video file "${file.name}" is very large (${sizeMB}MB).\n\nFor large videos, we recommend:\n• Upload to YouTube (unlisted) and share the link\n• Use Google Drive or Dropbox\n• Include the video link in your solution description\n\nFiles under 8MB can be uploaded directly.`);
+        alert(
+          `Video file "${file.name}" is very large (${sizeMB}MB).\n\nFor large videos, we recommend:\n• Upload to YouTube (unlisted) and share the link\n• Use Google Drive or Dropbox\n• Include the video link in your solution description\n\nFiles under 8MB can be uploaded directly.`,
+        );
       } else {
-        alert(`Video file "${file.name}" is too large (${sizeMB}MB). Maximum size is 8MB.\n\nSuggestions:\n• Compress the video to reduce file size\n• Use a shorter video clip\n• Upload to cloud storage and share the link`);
+        alert(
+          `Video file "${file.name}" is too large (${sizeMB}MB). Maximum size is 8MB.\n\nSuggestions:\n• Compress the video to reduce file size\n• Use a shorter video clip\n• Upload to cloud storage and share the link`,
+        );
       }
-      event.target.value = '';
+      event.target.value = "";
       return;
     }
 
     // Add video file to form data
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      videoFile: file
+      videoFile: file,
     }));
 
     // Clear the input to allow re-uploading
-    event.target.value = '';
+    event.target.value = "";
   };
 
   const removeVideoFile = () => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      videoFile: undefined
+      videoFile: undefined,
     }));
   };
 
   const removeFile = (index: number) => {
-    setFormData(prev => ({
+    setFormData((prev) => ({
       ...prev,
-      solutionFiles: prev.solutionFiles.filter((_, i) => i !== index)
+      solutionFiles: prev.solutionFiles.filter((_, i) => i !== index),
     }));
   };
 
-  const isFormValid = formData.description.length >= 50 &&
-                     formData.techStack.trim() &&
-                     formData.sourceCodeUrl.trim() &&
-                     isValidUrl(formData.sourceCodeUrl) &&
-                     (!formData.hostedUrl || isValidUrl(formData.hostedUrl));
+  const isFormValid =
+    formData.description.length >= 50 &&
+    formData.techStack.trim() &&
+    formData.sourceCodeUrl.trim() &&
+    isValidUrl(formData.sourceCodeUrl) &&
+    (!formData.hostedUrl || isValidUrl(formData.hostedUrl));
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
@@ -217,12 +243,22 @@ export default function SubmitSolutionDialog({
               id="description"
               placeholder="Describe your solution approach, key features, challenges faced, and how it meets the requirements..."
               value={formData.description}
-              onChange={(e) => setFormData(prev => ({ ...prev, description: e.target.value }))}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  description: e.target.value,
+                }))
+              }
               className="min-h-32"
             />
             <div className="flex justify-between text-sm">
-              <span className={errors.description ? 'text-red-600' : 'text-gray-500'}>
-                {errors.description || `${formData.description.length}/50 characters minimum`}
+              <span
+                className={
+                  errors.description ? "text-red-600" : "text-gray-500"
+                }
+              >
+                {errors.description ||
+                  `${formData.description.length}/50 characters minimum`}
               </span>
               <span className="text-gray-500">
                 {formData.description.length} characters
@@ -240,7 +276,9 @@ export default function SubmitSolutionDialog({
               id="techStack"
               placeholder="e.g., React, Node.js, MongoDB, Express, TypeScript, Tailwind CSS"
               value={formData.techStack}
-              onChange={(e) => setFormData(prev => ({ ...prev, techStack: e.target.value }))}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, techStack: e.target.value }))
+              }
               className="min-h-20"
             />
             <div className="text-sm text-gray-500">
@@ -262,7 +300,12 @@ export default function SubmitSolutionDialog({
               type="url"
               placeholder="https://github.com/username/repository"
               value={formData.sourceCodeUrl}
-              onChange={(e) => setFormData(prev => ({ ...prev, sourceCodeUrl: e.target.value }))}
+              onChange={(e) =>
+                setFormData((prev) => ({
+                  ...prev,
+                  sourceCodeUrl: e.target.value,
+                }))
+              }
             />
             {errors.sourceCodeUrl && (
               <p className="text-sm text-red-600">{errors.sourceCodeUrl}</p>
@@ -280,7 +323,9 @@ export default function SubmitSolutionDialog({
               type="url"
               placeholder="https://your-app.netlify.app"
               value={formData.hostedUrl}
-              onChange={(e) => setFormData(prev => ({ ...prev, hostedUrl: e.target.value }))}
+              onChange={(e) =>
+                setFormData((prev) => ({ ...prev, hostedUrl: e.target.value }))
+              }
             />
             {errors.hostedUrl && (
               <p className="text-sm text-red-600">{errors.hostedUrl}</p>
@@ -325,26 +370,39 @@ export default function SubmitSolutionDialog({
                   const isVeryLargeFile = fileSizeMB > 4.5; // Alert for files > 4.5MB
 
                   return (
-                    <div key={index} className={`flex items-center justify-between p-2 rounded text-sm ${
-                      isVeryLargeFile ? 'bg-red-50 border border-red-200' :
-                      isLargeFile ? 'bg-yellow-50 border border-yellow-200' :
-                      'bg-gray-50'
-                    }`}>
+                    <div
+                      key={index}
+                      className={`flex items-center justify-between p-2 rounded text-sm ${
+                        isVeryLargeFile
+                          ? "bg-red-50 border border-red-200"
+                          : isLargeFile
+                            ? "bg-yellow-50 border border-yellow-200"
+                            : "bg-gray-50"
+                      }`}
+                    >
                       <div className="flex items-center">
-                        <FileText className={`w-4 h-4 mr-2 ${
-                          isVeryLargeFile ? 'text-red-500' :
-                          isLargeFile ? 'text-yellow-500' :
-                          'text-gray-400'
-                        }`} />
+                        <FileText
+                          className={`w-4 h-4 mr-2 ${
+                            isVeryLargeFile
+                              ? "text-red-500"
+                              : isLargeFile
+                                ? "text-yellow-500"
+                                : "text-gray-400"
+                          }`}
+                        />
                         <span>{file.name}</span>
-                        <span className={`text-xs ml-2 ${
-                          isVeryLargeFile ? 'text-red-600' :
-                          isLargeFile ? 'text-yellow-600' :
-                          'text-gray-500'
-                        }`}>
+                        <span
+                          className={`text-xs ml-2 ${
+                            isVeryLargeFile
+                              ? "text-red-600"
+                              : isLargeFile
+                                ? "text-yellow-600"
+                                : "text-gray-500"
+                          }`}
+                        >
                           ({fileSizeMB.toFixed(2)} MB)
-                          {isVeryLargeFile && ' ⚠️ Very Large'}
-                          {isLargeFile && !isVeryLargeFile && ' ⚠️ Large'}
+                          {isVeryLargeFile && " ⚠️ Very Large"}
+                          {isLargeFile && !isVeryLargeFile && " ⚠️ Large"}
                         </span>
                       </div>
                       <Button
@@ -398,9 +456,12 @@ export default function SubmitSolutionDialog({
                   <div className="flex items-center">
                     <Video className="w-4 h-4 mr-2 text-blue-500" />
                     <div>
-                      <span className="text-sm font-medium text-blue-900">{formData.videoFile.name}</span>
+                      <span className="text-sm font-medium text-blue-900">
+                        {formData.videoFile.name}
+                      </span>
                       <span className="text-xs text-blue-600 ml-2">
-                        ({(formData.videoFile.size / 1024 / 1024).toFixed(2)} MB)
+                        ({(formData.videoFile.size / 1024 / 1024).toFixed(2)}{" "}
+                        MB)
                       </span>
                     </div>
                   </div>
@@ -429,8 +490,12 @@ export default function SubmitSolutionDialog({
                   <ul className="space-y-1 text-xs">
                     <li>• Ensure your code is well-documented and tested</li>
                     <li>• Verify all URLs are accessible and working</li>
-                    <li>• Double-check that your solution meets all requirements</li>
-                    <li>• Once submitted, your status will change to "In Review"</li>
+                    <li>
+                      • Double-check that your solution meets all requirements
+                    </li>
+                    <li>
+                      • Once submitted, your status will change to "In Review"
+                    </li>
                   </ul>
                 </div>
               </div>

@@ -1,16 +1,16 @@
-import React, { useState, useRef, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Card, CardContent } from '@/components/ui/card';
-import { 
-  Play, 
-  Pause, 
-  Volume2, 
-  VolumeX, 
-  Maximize, 
+import React, { useState, useRef, useEffect } from "react";
+import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import {
+  Play,
+  Pause,
+  Volume2,
+  VolumeX,
+  Maximize,
   Download,
   AlertTriangle,
-  Loader2
-} from 'lucide-react';
+  Loader2,
+} from "lucide-react";
 
 interface VideoPlayerProps {
   videoUrl: string;
@@ -28,12 +28,12 @@ export default function VideoPlayer({
   videoUrl,
   fileName,
   poster,
-  className = '',
+  className = "",
   showDownloadButton = true,
   onDownload,
   isPlaceholder = false,
   recommendedAction,
-  fileSize
+  fileSize,
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
@@ -43,7 +43,7 @@ export default function VideoPlayer({
   const [volume, setVolume] = useState(1);
   const [isLoading, setIsLoading] = useState(true);
   const [hasError, setHasError] = useState(false);
-  const [errorMessage, setErrorMessage] = useState('');
+  const [errorMessage, setErrorMessage] = useState("");
 
   useEffect(() => {
     const video = videoRef.current;
@@ -60,11 +60,13 @@ export default function VideoPlayer({
 
     const handlePlay = () => setIsPlaying(true);
     const handlePause = () => setIsPlaying(false);
-    
+
     const handleError = () => {
       setHasError(true);
       setIsLoading(false);
-      setErrorMessage('Unable to load video. The file may be corrupted or in an unsupported format.');
+      setErrorMessage(
+        "Unable to load video. The file may be corrupted or in an unsupported format.",
+      );
     };
 
     const handleLoadStart = () => {
@@ -72,20 +74,20 @@ export default function VideoPlayer({
       setHasError(false);
     };
 
-    video.addEventListener('loadedmetadata', handleLoadedMetadata);
-    video.addEventListener('timeupdate', handleTimeUpdate);
-    video.addEventListener('play', handlePlay);
-    video.addEventListener('pause', handlePause);
-    video.addEventListener('error', handleError);
-    video.addEventListener('loadstart', handleLoadStart);
+    video.addEventListener("loadedmetadata", handleLoadedMetadata);
+    video.addEventListener("timeupdate", handleTimeUpdate);
+    video.addEventListener("play", handlePlay);
+    video.addEventListener("pause", handlePause);
+    video.addEventListener("error", handleError);
+    video.addEventListener("loadstart", handleLoadStart);
 
     return () => {
-      video.removeEventListener('loadedmetadata', handleLoadedMetadata);
-      video.removeEventListener('timeupdate', handleTimeUpdate);
-      video.removeEventListener('play', handlePlay);
-      video.removeEventListener('pause', handlePause);
-      video.removeEventListener('error', handleError);
-      video.removeEventListener('loadstart', handleLoadStart);
+      video.removeEventListener("loadedmetadata", handleLoadedMetadata);
+      video.removeEventListener("timeupdate", handleTimeUpdate);
+      video.removeEventListener("play", handlePlay);
+      video.removeEventListener("pause", handlePause);
+      video.removeEventListener("error", handleError);
+      video.removeEventListener("loadstart", handleLoadStart);
     };
   }, [videoUrl]);
 
@@ -96,10 +98,12 @@ export default function VideoPlayer({
     if (isPlaying) {
       video.pause();
     } else {
-      video.play().catch(error => {
-        console.error('Error playing video:', error);
+      video.play().catch((error) => {
+        console.error("Error playing video:", error);
         setHasError(true);
-        setErrorMessage('Unable to play video. Please try downloading the file.');
+        setErrorMessage(
+          "Unable to play video. Please try downloading the file.",
+        );
       });
     }
   };
@@ -138,8 +142,8 @@ export default function VideoPlayer({
     if (document.fullscreenElement) {
       document.exitFullscreen();
     } else {
-      video.requestFullscreen().catch(error => {
-        console.error('Error entering fullscreen:', error);
+      video.requestFullscreen().catch((error) => {
+        console.error("Error entering fullscreen:", error);
       });
     }
   };
@@ -147,7 +151,7 @@ export default function VideoPlayer({
   const formatTime = (time: number) => {
     const minutes = Math.floor(time / 60);
     const seconds = Math.floor(time % 60);
-    return `${minutes}:${seconds.toString().padStart(2, '0')}`;
+    return `${minutes}:${seconds.toString().padStart(2, "0")}`;
   };
 
   const handleDownload = () => {
@@ -157,22 +161,33 @@ export default function VideoPlayer({
   };
 
   // Handle placeholder videos (files too large or failed to store)
-  if (isPlaceholder || videoUrl === 'too-large' || videoUrl === 'storage-failed' || videoUrl === 'processing-failed') {
+  if (
+    isPlaceholder ||
+    videoUrl === "too-large" ||
+    videoUrl === "storage-failed" ||
+    videoUrl === "processing-failed"
+  ) {
     return (
       <Card className={`w-full ${className}`}>
         <CardContent className="p-6">
           <div className="flex flex-col items-center text-center space-y-4">
             <AlertTriangle className="w-12 h-12 text-blue-500" />
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Video File Too Large</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Video File Too Large
+              </h3>
               <p className="text-sm text-gray-600 mb-4">
-                {recommendedAction || 'This video file could not be stored due to size limitations.'}
+                {recommendedAction ||
+                  "This video file could not be stored due to size limitations."}
               </p>
               <p className="text-xs text-gray-500 mb-4">
-                File: {fileName} {fileSize && `(${(fileSize / 1024 / 1024).toFixed(1)}MB)`}
+                File: {fileName}{" "}
+                {fileSize && `(${(fileSize / 1024 / 1024).toFixed(1)}MB)`}
               </p>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
-                <h4 className="font-semibold text-blue-800 mb-2">Recommended Solutions:</h4>
+                <h4 className="font-semibold text-blue-800 mb-2">
+                  Recommended Solutions:
+                </h4>
                 <ul className="text-sm text-blue-700 space-y-1">
                   <li>• Upload to YouTube and share the link</li>
                   <li>• Use Google Drive or Dropbox</li>
@@ -194,13 +209,14 @@ export default function VideoPlayer({
           <div className="flex flex-col items-center text-center space-y-4">
             <AlertTriangle className="w-12 h-12 text-amber-500" />
             <div>
-              <h3 className="text-lg font-semibold text-gray-900 mb-2">Video Not Supported</h3>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">
+                Video Not Supported
+              </h3>
               <p className="text-sm text-gray-600 mb-4">
-                {errorMessage || 'This video format is not supported by your browser.'}
+                {errorMessage ||
+                  "This video format is not supported by your browser."}
               </p>
-              <p className="text-xs text-gray-500 mb-4">
-                File: {fileName}
-              </p>
+              <p className="text-xs text-gray-500 mb-4">File: {fileName}</p>
               {showDownloadButton && onDownload && (
                 <Button onClick={handleDownload} variant="outline" size="sm">
                   <Download className="w-4 h-4 mr-2" />
@@ -229,10 +245,11 @@ export default function VideoPlayer({
             playsInline // Prevents fullscreen on iOS
           >
             <p className="text-white p-4">
-              Your browser does not support the video tag. 
+              Your browser does not support the video tag.
               <button onClick={handleDownload} className="underline ml-1">
                 Download the video
-              </button> instead.
+              </button>{" "}
+              instead.
             </p>
           </video>
 
