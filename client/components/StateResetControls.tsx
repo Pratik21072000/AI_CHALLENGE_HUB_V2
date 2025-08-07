@@ -11,7 +11,7 @@ export default function StateResetControls() {
   const [diagnosis, setDiagnosis] = useState<any>(null);
 
   // Auto-diagnose on mount to show current issues
-  React.useEffect(() => {
+  useEffect(() => {
     const result = diagnoseStuckStates();
     setDiagnosis(result);
 
