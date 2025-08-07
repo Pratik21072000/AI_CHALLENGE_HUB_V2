@@ -1,6 +1,7 @@
 import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
 import { useAuth } from './AuthContext';
-import { useSubmission, ChallengeSubmission } from './SubmissionContext';
+import { useSubmission } from './SubmissionContext';
+import { ChallengeSubmission } from '@shared/types';
 import { useChallengeAcceptance } from './ChallengeAcceptanceContext';
 import { useChallenges } from './ChallengesContext';
 import { storageService } from '@/services/storageService';
