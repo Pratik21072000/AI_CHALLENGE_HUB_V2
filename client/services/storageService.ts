@@ -28,18 +28,18 @@ class StorageService {
     // Always ensure localStorage is working first
     localStorageService.getStorageSummary();
 
-    // Try to initialize MySQL as secondary/sync option
+    // Try to initialize MSSQL as secondary/sync option
     try {
-      const mysqlSuccess = await mysqlStorageService.initialize();
-      if (mysqlSuccess) {
-        console.log('✅ MySQL storage available - enabling cross-device sync');
-        // Auto-migrate existing localStorage data to MySQL
-        await this.migrateToMySQL();
+      const mssqlSuccess = await mssqlStorageService.initialize();
+      if (mssqlSuccess) {
+        console.log('✅ MSSQL storage available - enabling cross-device sync');
+        // Auto-migrate existing localStorage data to MSSQL
+        await this.migrateToMSSQL();
       } else {
-        console.log('⚠️ MySQL not available - using localStorage as primary storage');
+        console.log('⚠️ MSSQL not available - using localStorage as primary storage');
       }
     } catch (error) {
-      console.warn('⚠️ MySQL initialization failed, using localStorage:', error);
+      console.warn('⚠️ MSSQL initialization failed, using localStorage:', error);
     }
 
     this.initialized = true;
