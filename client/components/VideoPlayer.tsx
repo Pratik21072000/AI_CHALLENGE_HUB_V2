@@ -19,6 +19,8 @@ interface VideoPlayerProps {
   className?: string;
   showDownloadButton?: boolean;
   onDownload?: () => void;
+  isPlaceholder?: boolean;
+  recommendedAction?: string;
 }
 
 export default function VideoPlayer({
