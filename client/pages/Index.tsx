@@ -1269,7 +1269,7 @@ export default function Index() {
                 {/* Stats Row */}
                 <div className="grid grid-cols-2 gap-4 mb-4">
                   <div className="flex items-center role-description text-gray-600">
-                    <span className="mr-1">📨</span>
+                    <span className="mr-1">����</span>
                     <span>{getSubmissionCount(challenge.id)} Submissions</span>
                   </div>
                   <div className="flex items-center role-description text-gray-600">
@@ -1498,21 +1498,22 @@ export default function Index() {
             <DialogDescription>
               Are you sure you want to delete the challenge "
               <strong>{deleteDialog.challengeTitle}</strong>"?
-              <br />
-              <br />
-              <span className="text-red-600 font-medium">
-                This action cannot be undone. The challenge will be removed for ALL users
-                (employees and managers), and all associated data will be permanently deleted:
-              </span>
-              <br />
-              <ul className="list-disc list-inside mt-2 text-sm text-red-600">
-                <li>Challenge acceptances</li>
-                <li>Solution submissions</li>
-                <li>Review comments and ratings</li>
-                <li>Audit log entries</li>
-              </ul>
             </DialogDescription>
           </DialogHeader>
+
+          {/* Warning content moved outside DialogDescription to avoid DOM nesting issues */}
+          <div className="space-y-3">
+            <p className="text-red-600 font-medium">
+              This action cannot be undone. The challenge will be removed for ALL users
+              (employees and managers), and all associated data will be permanently deleted:
+            </p>
+            <ul className="list-disc list-inside text-sm text-red-600">
+              <li>Challenge acceptances</li>
+              <li>Solution submissions</li>
+              <li>Review comments and ratings</li>
+              <li>Audit log entries</li>
+            </ul>
+          </div>
           <div className="flex justify-end gap-2 pt-4">
             <Button
               variant="outline"
