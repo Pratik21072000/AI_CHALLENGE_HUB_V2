@@ -60,6 +60,25 @@ export default function ReviewChallenges() {
   const { getAllUserAcceptances } = useChallengeAcceptance();
   const { addAuditLog } = useAuditLog();
 
+  // Listen for challenge changes and refresh the page
+  React.useEffect(() => {
+    const handleChallengeChanges = () => {
+      console.log('🔄 Challenge changes detected in ReviewChallenges - refreshing...');
+      // Use a small delay then reload to ensure all contexts are updated
+      setTimeout(() => {
+        window.location.reload();
+      }, 500);
+    };
+
+    window.addEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
+    window.addEventListener('challengeHub:challengeDeleted', handleChallengeChanges);
+
+    return () => {
+      window.removeEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
+      window.removeEventListener('challengeHub:challengeDeleted', handleChallengeChanges);
+    };
+  }, []);
+
   // Helper function to get video URL from localStorage
   const getVideoUrl = (fileId: string): string | null => {
     try {
