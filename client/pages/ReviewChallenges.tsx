@@ -42,9 +42,23 @@ interface ReviewAction {
 export default function ReviewChallenges() {
   const { user } = useAuth();
   const { challenges } = useChallenges();
-  const { submissions } = useSubmission();
+  const { submissions, downloadFile } = useSubmission();
   const { approveSubmission, rejectSubmission, requestRework } = useSubmissionReview();
   const { getAllUserAcceptances } = useChallengeAcceptance();
+
+  // Helper function to get video URL from localStorage
+  const getVideoUrl = (fileId: string): string | null => {
+    try {
+      const fileData = localStorage.getItem(`challengeHub_file_${fileId}`);
+      if (fileData) {
+        const { content } = JSON.parse(fileData);
+        return content; // base64 data URL
+      }
+    } catch (error) {
+      console.error('Error retrieving video file:', error);
+    }
+    return null;
+  };
 
   const [reviewDialog, setReviewDialog] = useState<{
     open: boolean;
