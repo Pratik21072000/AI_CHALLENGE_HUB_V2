@@ -29,7 +29,9 @@ export default function VideoPlayer({
   poster,
   className = '',
   showDownloadButton = true,
-  onDownload
+  onDownload,
+  isPlaceholder = false,
+  recommendedAction
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
