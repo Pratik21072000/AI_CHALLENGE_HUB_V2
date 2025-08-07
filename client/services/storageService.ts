@@ -73,9 +73,9 @@ class StorageService {
     return localStorageService.getAcceptances();
   }
 
-  // Async version that uses MySQL
+  // Async version that uses MSSQL
   async getAcceptancesAsync(): Promise<ChallengeAcceptance[]> {
-    return await mysqlStorageService.getAcceptances();
+    return await mssqlStorageService.getAllAcceptances();
   }
 
   addAcceptance(acceptance: ChallengeAcceptance): boolean {
@@ -85,7 +85,7 @@ class StorageService {
     // Also try to sync to MySQL if available (non-blocking)
     if (this.isUsingMySQL()) {
       mysqlStorageService.addAcceptance(acceptance).catch(error => {
-        console.warn('���️ MySQL sync failed for acceptance:', error);
+        console.warn('⚠️ MySQL sync failed for acceptance:', error);
       });
     }
 
