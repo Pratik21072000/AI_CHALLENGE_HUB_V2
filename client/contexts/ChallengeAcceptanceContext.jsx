@@ -225,7 +225,7 @@ export function ChallengeAcceptanceProvider({ children }) {
         console.error('��� Failed to refresh acceptances from MSSQL');
       }
     } catch (error) {
-      console.error('❌ Error refreshing acceptances, falling back to localStorage:', error);
+      console.log('⚠️ MSSQL not available, falling back to localStorage');
       // Fallback to localStorage
       try {
         const stored = localStorage.getItem('challengeHub_acceptances');
