@@ -1,0 +1,243 @@
+// Challenge Hub - MSSQL Storage Service
+// This provides cross-device synchronization through database persistence
+
+class MSSQLStorageService {
+  constructor() {
+    this.baseUrl = '/api/mssql';
+    this.isInitialized = false;
+  }
+
+  async initialize() {
+    try {
+      const response = await fetch(`${this.baseUrl}/test`);
+      if (response.ok) {
+        this.isInitialized = true;
+        console.log('✅ MSSQL Storage Service initialized successfully');
+        return true;
+      } else {
+        console.log('⚠️ MSSQL not available, falling back to localStorage');
+        return false;
+      }
+    } catch (error) {
+      console.log('⚠️ MSSQL connection failed, using localStorage:', error);
+      return false;
+    }
+  }
+
+  isAvailable() {
+    return this.isInitialized;
+  }
+
+  // User operations
+  async getUser(username) {
+    if (!this.isInitialized) return null;
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/users/${username}`);
+      if (response.ok) {
+        return await response.json();
+      }
+      return null;
+    } catch (error) {
+      console.error('Error fetching user from MSSQL:', error);
+      return null;
+    }
+  }
+
+  async addUserPoints(username, points, reason) {
+    if (!this.isInitialized) return false;
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/users/${username}/add-points`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ points, reason })
+      });
+      return response.ok;
+    } catch (error) {
+      console.error('Error adding points in MSSQL:', error);
+      return false;
+    }
+  }
+
+  // Challenge acceptance operations
+  async acceptChallenge(username, challengeId, committedDate) {
+    if (!this.isInitialized) return null;
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/accept-challenge`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ username, challengeId, committedDate })
+      });
+      
+      if (response.ok) {
+        return await response.json();
+      }
+      return null;
+    } catch (error) {
+      console.error('Error accepting challenge in MSSQL:', error);
+      return null;
+    }
+  }
+
+  async getUserAcceptances(username) {
+    if (!this.isInitialized) return [];
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/acceptances/${username}`);
+      if (response.ok) {
+        return await response.json();
+      }
+      return [];
+    } catch (error) {
+      console.error('Error fetching acceptances from MSSQL:', error);
+      return [];
+    }
+  }
+
+  async getAllAcceptances() {
+    if (!this.isInitialized) return [];
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/acceptances`);
+      if (response.ok) {
+        return await response.json();
+      }
+      return [];
+    } catch (error) {
+      console.error('Error fetching all acceptances from MSSQL:', error);
+      return [];
+    }
+  }
+
+  async updateAcceptanceStatus(username, challengeId, status) {
+    if (!this.isInitialized) return false;
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/acceptances/${username}/${challengeId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status })
+      });
+      return response.ok;
+    } catch (error) {
+      console.error('Error updating acceptance status in MSSQL:', error);
+      return false;
+    }
+  }
+
+  // Submission operations
+  async submitSolution(username, challengeId, submissionData) {
+    if (!this.isInitialized) return null;
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/submit-solution`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username,
+          challengeId,
+          ...submissionData
+        })
+      });
+      
+      if (response.ok) {
+        return await response.json();
+      }
+      return null;
+    } catch (error) {
+      console.error('Error submitting solution to MSSQL:', error);
+      return null;
+    }
+  }
+
+  async getAllSubmissions() {
+    if (!this.isInitialized) return [];
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/submissions`);
+      if (response.ok) {
+        return await response.json();
+      }
+      return [];
+    } catch (error) {
+      console.error('Error fetching submissions from MSSQL:', error);
+      return [];
+    }
+  }
+
+  // Review operations
+  async addReview(reviewData) {
+    if (!this.isInitialized) return null;
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/reviews`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(reviewData)
+      });
+      
+      if (response.ok) {
+        return await response.json();
+      }
+      return null;
+    } catch (error) {
+      console.error('Error adding review to MSSQL:', error);
+      return null;
+    }
+  }
+
+  async getAllReviews() {
+    if (!this.isInitialized) return [];
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/reviews`);
+      if (response.ok) {
+        return await response.json();
+      }
+      return [];
+    } catch (error) {
+      console.error('Error fetching reviews from MSSQL:', error);
+      return [];
+    }
+  }
+
+  // Data management
+  async resetAllData() {
+    if (!this.isInitialized) return false;
+    
+    try {
+      const response = await fetch(`${this.baseUrl}/reset-all`, {
+        method: 'DELETE'
+      });
+      return response.ok;
+    } catch (error) {
+      console.error('Error resetting MSSQL data:', error);
+      return false;
+    }
+  }
+
+  // Utility methods for backward compatibility
+  convertToLocalFormat(mssqlData) {
+    return mssqlData.map(item => ({
+      ...item,
+      challengeId: item.challenge_id,
+      userId: item.user_id,
+      submissionId: item.submission_id,
+      acceptedAt: item.accepted_at,
+      submittedAt: item.submitted_at,
+      reviewedAt: item.reviewed_at
+    }));
+  }
+}
+
+// Create and export singleton instance
+const mssqlStorageService = new MSSQLStorageService();
+export { mssqlStorageService, MSSQLStorageService };
+export default mssqlStorageService;
+
+// Make available globally for debugging
+if (typeof window !== 'undefined') {
+  window.mssqlStorageService = mssqlStorageService;
+}
