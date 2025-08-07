@@ -26,7 +26,7 @@ import {
   getUserData,
   getAllUsers
 } from "./routes/users";
-import { mysqlRouter, initializeMySQL } from "./routes/mysql";
+import { mssqlRouter, initializeMSSQL } from "./routes/mssql";
 
 export function createServer() {
   const app = express();
