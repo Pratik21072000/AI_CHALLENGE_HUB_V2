@@ -46,8 +46,8 @@ class StorageService {
     console.log('✅ Storage service initialized');
   }
 
-  // Migrate localStorage data to MySQL
-  async migrateToMySQL(): Promise<void> {
+  // Migrate localStorage data to MSSQL
+  async migrateToMSSQL(): Promise<void> {
     try {
       console.log('🔄 Migrating localStorage data to MySQL...');
       await mysqlStorageService.migrateFromLocalStorage();
@@ -120,7 +120,7 @@ class StorageService {
       acc.username === username && blockingStatuses.includes(acc.status)
     ) || null;
 
-    console.log(`🔍 getUserActiveChallenge(${username}):`, {
+    console.log(`�� getUserActiveChallenge(${username}):`, {
       allUserAcceptances: userAcceptances.map(acc => ({ challengeId: acc.challengeId, status: acc.status })),
       blockingStatuses,
       activeChallenge: activeChallenge ? { challengeId: activeChallenge.challengeId, status: activeChallenge.status } : null,
