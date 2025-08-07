@@ -186,9 +186,10 @@ export default function VideoPlayer({
             ref={videoRef}
             src={videoUrl}
             poster={poster}
-            className="w-full max-h-96 object-contain bg-black"
+            className="w-full h-auto max-h-96 md:max-h-[500px] object-contain bg-black"
             preload="metadata"
             onContextMenu={(e) => e.preventDefault()} // Disable right-click menu
+            playsInline // Prevents fullscreen on iOS
           >
             <p className="text-white p-4">
               Your browser does not support the video tag. 
