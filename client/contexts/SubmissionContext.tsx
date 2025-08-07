@@ -535,26 +535,79 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
 
   const downloadFile = (fileUrl: string) => {
     try {
-      // Retrieve file from localStorage
+      // Handle different types of file URLs
+
+      // 1. Check if it's a localStorage-based file
       const fileData = localStorage.getItem(`challengeHub_file_${fileUrl}`);
-      if (!fileData) {
-        console.error('File not found:', fileUrl);
+      if (fileData) {
+        const { content, fileName, mimeType } = JSON.parse(fileData);
+
+        // Create download link using base64 data
+        const link = document.createElement('a');
+        link.href = content; // base64 data URL
+        link.download = fileName;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        console.log('✅ Downloaded file from localStorage:', fileName);
         return;
       }
 
-      const { content, fileName, mimeType } = JSON.parse(fileData);
+      // 2. Handle mock URLs (e.g., /mock/submissions/...)
+      if (fileUrl.startsWith('/mock/')) {
+        // For mock files, create a simple text file with the URL info
+        const mockContent = `This is a mock file reference.\n\nOriginal URL: ${fileUrl}\n\nIn a real application, this would download the actual file from the server.`;
+        const blob = new Blob([mockContent], { type: 'text/plain' });
+        const url = URL.createObjectURL(blob);
 
-      // Create download link
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = fileUrl.split('/').pop() || 'mock-file.txt';
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        // Clean up the object URL
+        URL.revokeObjectURL(url);
+
+        console.log('✅ Downloaded mock file:', fileUrl);
+        return;
+      }
+
+      // 3. Handle direct HTTP(S) URLs
+      if (fileUrl.startsWith('http://') || fileUrl.startsWith('https://')) {
+        // For direct URLs, open in new tab or trigger download
+        const link = document.createElement('a');
+        link.href = fileUrl;
+        link.target = '_blank';
+        link.download = ''; // Let browser decide
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+
+        console.log('✅ Opened/downloaded file from URL:', fileUrl);
+        return;
+      }
+
+      // 4. Handle relative URLs or other formats
+      console.warn('⚠️ Unknown file URL format:', fileUrl);
+
+      // Try to download anyway by creating a link
       const link = document.createElement('a');
-      link.href = content; // base64 data URL
-      link.download = fileName;
+      link.href = fileUrl;
+      link.download = fileUrl.split('/').pop() || 'download';
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
 
-      console.log('✅ Downloaded file:', fileName);
+      console.log('✅ Attempted download of unknown URL format:', fileUrl);
+
     } catch (error) {
       console.error('Failed to download file:', error);
+
+      // Show user-friendly error message
+      alert(`Failed to download file: ${error instanceof Error ? error.message : 'Unknown error'}`);
     }
   };
 
