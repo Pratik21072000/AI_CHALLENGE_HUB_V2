@@ -37,17 +37,10 @@ export function initializeCrossRoleSync() {
 }
 
 function refreshAllContexts() {
-  // Dispatch events that all contexts listen to
+  // Dispatch only essential events that contexts listen to
   window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
-  window.dispatchEvent(new CustomEvent('challengeHub:challengesChanged'));
-  window.dispatchEvent(new CustomEvent('challengeHub:acceptanceChanged'));
-  window.dispatchEvent(new CustomEvent('challengeHub:submissionChanged'));
-  window.dispatchEvent(new CustomEvent('challengeHub:reviewChanged'));
-  
-  // Small delay to ensure all contexts have time to update
-  setTimeout(() => {
-    window.dispatchEvent(new CustomEvent('challengeHub:uiRefresh'));
-  }, 100);
+
+  // Don't dispatch multiple events simultaneously to prevent cascading refreshes
 }
 
 // Function to trigger a complete UI refresh
