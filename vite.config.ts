@@ -12,10 +12,7 @@ export default defineConfig(({ mode }) => ({
       overlay: false, // Disable error overlay to prevent blocking
       clientPort: 8080,
       timeout: 60000, // Increase timeout for slower connections
-      ping: {
-        interval: 10000, // Ping every 10 seconds instead of default
-        timeout: 5000,   // Wait 5 seconds for ping response
-      },
+      skipPingOptimization: true, // Skip ping optimization to prevent fetch errors
     },
     ws: {
       timeout: 30000, // WebSocket timeout
