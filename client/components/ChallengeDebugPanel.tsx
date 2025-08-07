@@ -73,20 +73,26 @@ export default function ChallengeDebugPanel() {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
             <h4 className="font-semibold mb-2">Context State</h4>
-            <p>Total challenges: {challenges.length}</p>
-            <p>Challenge#3 in context: {ch003InContext ? 
-              <Badge variant="destructive">YES - "{ch003InContext.title}"</Badge> : 
-              <Badge variant="secondary">NO</Badge>
-            }</p>
+            <div className="mb-2">Total challenges: {challenges.length}</div>
+            <div className="flex items-center gap-2">
+              <span>Challenge#3 in context:</span>
+              {ch003InContext ?
+                <Badge variant="destructive">YES - "{ch003InContext.title}"</Badge> :
+                <Badge variant="secondary">NO</Badge>
+              }
+            </div>
           </div>
-          
+
           <div>
             <h4 className="font-semibold mb-2">localStorage State</h4>
-            <p>Has localStorage: {debugInfo?.hasLocalStorage ? 'YES' : 'NO'}</p>
-            <p>Challenge#3 in storage: {ch003InStorage ? 
-              <Badge variant="destructive">YES - "{ch003InStorage.title}"</Badge> : 
-              <Badge variant="secondary">NO</Badge>
-            }</p>
+            <div className="mb-2">Has localStorage: {debugInfo?.hasLocalStorage ? 'YES' : 'NO'}</div>
+            <div className="flex items-center gap-2">
+              <span>Challenge#3 in storage:</span>
+              {ch003InStorage ?
+                <Badge variant="destructive">YES - "{ch003InStorage.title}"</Badge> :
+                <Badge variant="secondary">NO</Badge>
+              }
+            </div>
           </div>
         </div>
         
