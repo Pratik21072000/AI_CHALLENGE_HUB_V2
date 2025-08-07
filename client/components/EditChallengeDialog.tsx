@@ -182,94 +182,22 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }:
               )}
             />
 
-            {/* Total Points */}
+            {/* Preferred Technologies / Skills */}
             <FormField
               control={form.control}
-              name="points"
+              name="preferredTechnologies"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Total Points *</FormLabel>
+                  <FormLabel>Preferred Technologies / Skills</FormLabel>
                   <FormControl>
                     <Input
-                      type="number"
-                      placeholder="100"
+                      placeholder="e.g., React, Node.js, Python, Docker..."
                       {...field}
-                      onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
                     />
                   </FormControl>
                   <FormDescription>
-                    Points awarded for completing this challenge
+                    Comma-separated list of preferred technologies or skills
                   </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Penalty Points */}
-            <FormField
-              control={form.control}
-              name="penaltyPoints"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Penalty Points</FormLabel>
-                  <FormControl>
-                    <Input
-                      type="number"
-                      placeholder="0"
-                      {...field}
-                      onChange={(e) => field.onChange(parseInt(e.target.value) || 0)}
-                    />
-                  </FormControl>
-                  <FormDescription>
-                    Points deducted for late submission or violations (optional)
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/* Tech Stack */}
-            <FormField
-              control={form.control}
-              name="techStack"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Technologies/Skills Required</FormLabel>
-                  <FormDescription>
-                    Select all technologies and skills relevant to this challenge
-                  </FormDescription>
-                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-2 max-h-40 overflow-y-auto border rounded-lg p-3">
-                    {techStackOptions.map((tech) => (
-                      <div key={tech} className="flex items-center space-x-2">
-                        <Checkbox
-                          id={tech}
-                          checked={field.value.includes(tech)}
-                          onCheckedChange={(checked) => {
-                            if (checked) {
-                              field.onChange([...field.value, tech]);
-                            } else {
-                              field.onChange(field.value.filter(item => item !== tech));
-                            }
-                          }}
-                        />
-                        <label
-                          htmlFor={tech}
-                          className="text-sm font-medium leading-none peer-disabled:cursor-not-allowed peer-disabled:opacity-70"
-                        >
-                          {tech}
-                        </label>
-                      </div>
-                    ))}
-                  </div>
-                  {field.value.length > 0 && (
-                    <div className="flex flex-wrap gap-1 mt-2">
-                      {field.value.map((tech) => (
-                        <Badge key={tech} variant="secondary" className="text-xs">
-                          {tech}
-                        </Badge>
-                      ))}
-                    </div>
-                  )}
                   <FormMessage />
                 </FormItem>
               )}
