@@ -57,9 +57,9 @@ class StorageService {
     }
   }
 
-  // Check if MySQL is active
-  isUsingMySQL(): boolean {
-    return mysqlStorageService.isActive();
+  // Check if MSSQL is active
+  isUsingMSSQL(): boolean {
+    return mssqlStorageService.isAvailable();
   }
 
   // Get current user
@@ -85,7 +85,7 @@ class StorageService {
     // Also try to sync to MySQL if available (non-blocking)
     if (this.isUsingMySQL()) {
       mysqlStorageService.addAcceptance(acceptance).catch(error => {
-        console.warn('⚠️ MySQL sync failed for acceptance:', error);
+        console.warn('���️ MySQL sync failed for acceptance:', error);
       });
     }
 
