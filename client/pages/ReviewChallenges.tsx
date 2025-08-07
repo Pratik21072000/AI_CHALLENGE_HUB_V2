@@ -27,6 +27,7 @@ import {
 import Layout from '@/components/Layout';
 import ManagerAuditHistory from '@/components/ManagerAuditHistory';
 import VideoPlayer from '@/components/VideoPlayer';
+import EditChallengeDialog from '@/components/EditChallengeDialog';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChallenges } from '@/contexts/ChallengesContext';
 import { useSubmission } from '@/contexts/SubmissionContext';
