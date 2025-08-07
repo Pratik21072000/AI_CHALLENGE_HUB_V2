@@ -137,6 +137,15 @@ export default function ReviewChallenges() {
   });
   const [isDeletingChallenge, setIsDeletingChallenge] = useState(false);
 
+  // Edit challenge state
+  const [editChallengeDialog, setEditChallengeDialog] = useState<{
+    open: boolean;
+    challengeId: string | null;
+  }>({
+    open: false,
+    challengeId: null
+  });
+
   // Access control - only managers can access this page
   if (!user || (user.role !== 'Management' && user.role !== 'Admin')) {
     return (
