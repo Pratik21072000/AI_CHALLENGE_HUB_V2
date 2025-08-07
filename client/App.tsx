@@ -5,11 +5,13 @@ import { storageService } from "./services/storageService";
 import { initializeDemoData } from "./utils/demoDataInitializer";
 // Removed problematic data reset utilities that were clearing data on refresh
 
+// Import error suppression for all environments (FullStory can cause errors in production too)
+import('./utils/suppressHmrErrors').then(({ suppressHmrErrors }) => {
+  suppressHmrErrors(); // Suppress network/analytics related fetch errors
+});
+
 // Import utilities for debugging (only in development)
 if (import.meta.env.DEV) {
-  import('./utils/suppressHmrErrors').then(({ suppressHmrErrors }) => {
-    suppressHmrErrors(); // Suppress HMR related fetch errors
-  });
   import('./utils/preserveData'); // Load first to protect data
   import('./utils/verifyDataPersistence');
   import('./utils/verifyButtonBehavior');
