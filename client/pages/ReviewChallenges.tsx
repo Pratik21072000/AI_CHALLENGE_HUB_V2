@@ -109,8 +109,10 @@ export default function ReviewChallenges() {
 
   // Handle challenge editing
   const handleEditChallenge = (challengeId: string) => {
-    // Navigate to edit challenge page
-    window.open(`/create-challenge?edit=${challengeId}`, '_blank');
+    setEditChallengeDialog({
+      open: true,
+      challengeId
+    });
   };
 
   const [reviewDialog, setReviewDialog] = useState<{
