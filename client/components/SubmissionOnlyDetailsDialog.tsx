@@ -225,11 +225,14 @@ export default function SubmissionOnlyDetailsDialog({
                 Demo Video
               </h3>
               <VideoPlayer
-                videoUrl={getVideoUrl((submission?.videoFile || submissionDetails?.videoFile)?.fileUrl) || ''}
+                videoUrl={getVideoUrl((submission?.videoFile || submissionDetails?.videoFile)?.fileUrl) || (submission?.videoFile || submissionDetails?.videoFile)?.fileUrl || ''}
                 fileName={(submission?.videoFile || submissionDetails?.videoFile)?.fileName || 'demo-video'}
-                showDownloadButton={true}
+                showDownloadButton={!((submission?.videoFile || submissionDetails?.videoFile)?.isPlaceholder)}
                 onDownload={() => downloadFile((submission?.videoFile || submissionDetails?.videoFile)!.fileUrl)}
                 className="mb-6"
+                isPlaceholder={(submission?.videoFile || submissionDetails?.videoFile)?.isPlaceholder}
+                recommendedAction={(submission?.videoFile || submissionDetails?.videoFile)?.recommendedAction}
+                fileSize={(submission?.videoFile || submissionDetails?.videoFile)?.fileSize}
               />
             </div>
           )}
