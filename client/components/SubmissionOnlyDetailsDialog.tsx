@@ -77,7 +77,8 @@ export default function SubmissionOnlyDetailsDialog({
       sourceCodeUrl: submission.sourceCodeUrl || '',
       hostedAppUrl: submission.hostedAppUrl || '',
       additionalNotes: '', // Not available in ChallengeSubmission type
-      files
+      files,
+      videoFile: submission.videoFile
     };
   }
 
