@@ -65,7 +65,7 @@ import { useChallengeStatus } from "@/hooks/useChallengeStatus.js";
 import { toast } from "@/hooks/use-toast.js";
 import "@/utils/clearStuckChallenge";
 import "@/utils/debugChallenges";
-import { scoringService } from "@/services/scoringService";
+import { scoringService } from "@/services/scoringService.js";
 import {
   debugDashboardState,
   fixCommonStateIssues,
