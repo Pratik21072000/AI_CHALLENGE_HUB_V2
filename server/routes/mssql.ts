@@ -436,6 +436,101 @@ router.post('/reviews', async (req, res) => {
   }
 });
 
+// Get audit logs
+router.get('/audit-logs', async (req, res) => {
+  try {
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
+    }
+
+    const result = await sequelize.query(
+      'SELECT * FROM audit_logs ORDER BY timestamp DESC',
+      { type: QueryTypes.SELECT }
+    );
+
+    res.json(result);
+  } catch (error) {
+    console.error('Error fetching audit logs:', error);
+    res.status(500).json({ error: 'Failed to fetch audit logs' });
+  }
+});
+
+// Add audit log
+router.post('/audit-logs', async (req, res) => {
+  try {
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
+    }
+
+    const { challengeId, challengeTitle, employeeName, employeeUsername, action, reviewerName, reviewerUsername, comments, reason, pointsAwarded } = req.body;
+
+    const insertResult = await sequelize.query(
+      `INSERT INTO audit_logs (
+        challenge_id, challenge_title, employee_name, employee_username, action,
+        reviewer_name, reviewer_username, comments, reason, points_awarded, timestamp
+      ) OUTPUT INSERTED.id VALUES (
+        :challengeId, :challengeTitle, :employeeName, :employeeUsername, :action,
+        :reviewerName, :reviewerUsername, :comments, :reason, :pointsAwarded, GETDATE()
+      )`,
+      {
+        replacements: {
+          challengeId, challengeTitle, employeeName, employeeUsername, action,
+          reviewerName, reviewerUsername, comments, reason, pointsAwarded
+        },
+        type: QueryTypes.INSERT
+      }
+    );
+
+    // Fetch and return the created audit log
+    const result = await sequelize.query(
+      'SELECT * FROM audit_logs WHERE id = :id',
+      {
+        replacements: { id: (insertResult[0] as any).id },
+        type: QueryTypes.SELECT
+      }
+    );
+
+    res.json(result[0]);
+  } catch (error) {
+    console.error('Error adding audit log:', error);
+    res.status(500).json({ error: 'Failed to add audit log' });
+  }
+});
+
+// Cleanup challenge related data
+router.delete('/cleanup-challenge', async (req, res) => {
+  try {
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
+    }
+
+    const { challengeId } = req.body;
+
+    // Clean up in correct order due to foreign key constraints
+    await sequelize.query('DELETE FROM audit_logs WHERE challenge_id = :challengeId', {
+      replacements: { challengeId },
+      type: QueryTypes.DELETE
+    });
+    await sequelize.query('DELETE FROM submission_reviews WHERE submission_id IN (SELECT id FROM submissions WHERE challenge_id = :challengeId)', {
+      replacements: { challengeId },
+      type: QueryTypes.DELETE
+    });
+    await sequelize.query('DELETE FROM submissions WHERE challenge_id = :challengeId', {
+      replacements: { challengeId },
+      type: QueryTypes.DELETE
+    });
+    await sequelize.query('DELETE FROM challenge_acceptances WHERE challenge_id = :challengeId', {
+      replacements: { challengeId },
+      type: QueryTypes.DELETE
+    });
+
+    res.json({ success: true, message: 'Challenge data cleaned up successfully' });
+  } catch (error) {
+    console.error('Error cleaning up challenge data:', error);
+    res.status(500).json({ error: 'Failed to cleanup challenge data' });
+  }
+});
+
 // Reset all data (development only)
 router.delete('/reset-all', async (req, res) => {
   try {
@@ -444,6 +539,7 @@ router.delete('/reset-all', async (req, res) => {
     }
 
     // Clear in correct order due to foreign key constraints using raw SQL
+    await sequelize.query('DELETE FROM audit_logs', { type: QueryTypes.DELETE });
     await sequelize.query('DELETE FROM submission_reviews', { type: QueryTypes.DELETE });
     await sequelize.query('DELETE FROM submissions', { type: QueryTypes.DELETE });
     await sequelize.query('DELETE FROM challenge_acceptances', { type: QueryTypes.DELETE });
