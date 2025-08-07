@@ -43,7 +43,7 @@ export function ChallengeAcceptanceProvider({ children }) {
           setAcceptances([]);
         }
       } catch (error) {
-        console.error('❌ Error loading acceptances, falling back to localStorage:', error);
+        console.log('⚠️ MSSQL not available, using localStorage fallback');
         // Fallback to localStorage on network error
         try {
           const stored = localStorage.getItem('challengeHub_acceptances');
