@@ -216,7 +216,7 @@ export function ChallengeAcceptanceProvider({ children }) {
     );
   };
 
-  const refreshAcceptances = async () => {
+  const refreshAcceptances = useCallback(async () => {
     if (!user) return;
 
     try {
@@ -259,7 +259,7 @@ export function ChallengeAcceptanceProvider({ children }) {
         console.error('❌ Fallback refresh also failed:', fallbackError);
       }
     }
-  };
+  }, [user]);
 
   const value = {
     acceptances,
