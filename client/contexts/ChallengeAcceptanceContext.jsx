@@ -93,11 +93,25 @@ export function ChallengeAcceptanceProvider({ children }) {
   };
 
   const isUserAccepted = (username, challengeId) => {
-    return acceptances.some(acc => 
-      acc.username === username && 
+    return acceptances.some(acc =>
+      acc.username === username &&
       acc.challengeId === challengeId &&
       ['Accepted', 'Submitted', 'Pending Review', 'Under Review', 'Approved'].includes(acc.status)
     );
+  };
+
+  const refreshAcceptances = () => {
+    // Force reload acceptances from localStorage
+    try {
+      const stored = localStorage.getItem('challengeHub_acceptances');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        setAcceptances(parsed);
+        console.log('✅ Refreshed acceptances from localStorage:', parsed.length, 'records');
+      }
+    } catch (error) {
+      console.error('❌ Error refreshing acceptances:', error);
+    }
   };
 
   const value = {
@@ -107,7 +121,8 @@ export function ChallengeAcceptanceProvider({ children }) {
     getUserActiveChallenge,
     getUserAcceptedChallenges,
     getChallengeAcceptances,
-    isUserAccepted
+    isUserAccepted,
+    refreshAcceptances
   };
 
   return (
