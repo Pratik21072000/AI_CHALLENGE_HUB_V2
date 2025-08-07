@@ -210,8 +210,8 @@ export default function VideoPlayer({
           )}
 
           {/* Custom Controls */}
-          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-4">
-            <div className="space-y-2">
+          <div className="absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black to-transparent p-2 md:p-4">
+            <div className="space-y-1 md:space-y-2">
               {/* Progress Bar */}
               <div className="flex items-center space-x-2">
                 <span className="text-white text-xs min-w-[40px]">
