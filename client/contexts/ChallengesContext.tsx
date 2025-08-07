@@ -349,6 +349,35 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  // Helper function to clean up challenge-related data
+  const cleanupChallengeRelatedData = (challengeId: string) => {
+    try {
+      // Clean up acceptances
+      const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+      const filteredAcceptances = acceptances.filter((acc: any) => acc.challengeId !== challengeId);
+      localStorage.setItem('challengeHub_acceptances', JSON.stringify(filteredAcceptances));
+
+      // Clean up submissions
+      const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+      const filteredSubmissions = submissions.filter((sub: any) => sub.challengeId !== challengeId);
+      localStorage.setItem('challengeHub_submissions', JSON.stringify(filteredSubmissions));
+
+      // Clean up reviews
+      const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+      const filteredReviews = reviews.filter((rev: any) => rev.challengeId !== challengeId);
+      localStorage.setItem('challengeHub_reviews', JSON.stringify(filteredReviews));
+
+      // Clean up audit logs
+      const auditLogs = JSON.parse(localStorage.getItem('challengeHub_auditLogs') || '[]');
+      const filteredAuditLogs = auditLogs.filter((log: any) => log.challengeId !== challengeId);
+      localStorage.setItem('challengeHub_auditLogs', JSON.stringify(filteredAuditLogs));
+
+      console.log(`🧹 Cleaned up all data related to challenge ${challengeId}`);
+    } catch (error) {
+      console.error('Error cleaning up challenge-related data:', error);
+    }
+  };
+
   const deleteChallenge = (id: string) => {
     setChallenges(prev => {
       const updated = prev.filter(challenge => challenge.id !== id);
