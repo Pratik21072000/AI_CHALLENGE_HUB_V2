@@ -58,6 +58,7 @@ export default function ReviewChallenges() {
   const { approveSubmission, rejectSubmission, requestRework } =
     useSubmissionReview();
   const { getAllUserAcceptances } = useChallengeAcceptance();
+  const { addAuditLog } = useAuditLog();
 
   // Helper function to get video URL from localStorage
   const getVideoUrl = (fileId: string): string | null => {
