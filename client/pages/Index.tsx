@@ -380,6 +380,9 @@ export default function Index() {
     return calculateUserEarnedPoints(challengeId);
   };
 
+  // Track last toast to prevent spam
+  const [lastToastTime, setLastToastTime] = React.useState<number>(0);
+
   // Handle challenge acceptance - open dialog for date selection
   const handleAcceptChallenge = async (challengeId: string) => {
     if (!user) {
