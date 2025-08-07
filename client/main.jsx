@@ -1,6 +1,6 @@
 import { createRoot } from "react-dom/client";
 import App from "./App";
-import "./utils/initMSSQL";
+import "./utils/initMSSQL.js";
 import "./utils/apiTroubleshoot";
 
 const container = document.getElementById("root");
