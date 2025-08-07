@@ -121,7 +121,7 @@ export function ChallengeAcceptanceProvider({ children }) {
         return false;
       }
     } catch (error) {
-      console.error('❌ Error accepting challenge, falling back to localStorage:', error);
+      console.log('⚠️ MSSQL not available for challenge acceptance, using localStorage fallback');
       // Fallback to localStorage on network error
       try {
         const acceptance = {
