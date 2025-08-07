@@ -83,26 +83,22 @@ const App = () => {
   useEffect(() => {
     // Handle unhandled promise rejections (network errors, etc.)
     const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
-      if (event.reason?.message?.includes('Failed to fetch') ||
-          event.reason?.name === 'NetworkError' ||
-          event.reason?.message?.includes('fetch')) {
-        console.warn('🌐 Network error detected, but app will continue working:', event.reason);
+      // Check if this is a Vite HMR or FullStory related fetch error
+      if (event.reason?.message?.includes('Failed to fetch') &&
+          (event.reason?.stack?.includes('vite/client') ||
+           event.reason?.stack?.includes('fullstory') ||
+           event.reason?.stack?.includes('ping') ||
+           event.reason?.stack?.includes('waitForSuccessfulPing'))) {
+        console.warn('🌐 HMR/Analytics network error suppressed:', event.reason.message);
         event.preventDefault(); // Prevent the error from showing in console
+        return;
       }
-    };
 
-    // Handle global fetch errors
-    const originalFetch = window.fetch;
-    window.fetch = async (...args) => {
-      try {
-        return await originalFetch(...args);
-      } catch (error) {
-        if (error instanceof Error && error.message.includes('Failed to fetch')) {
-          console.warn('🌐 Fetch error caught and handled:', error.message);
-          // Return a rejected promise that can be handled by calling code
-          throw error;
-        }
-        throw error;
+      // Handle other network errors more selectively
+      if (event.reason?.name === 'NetworkError' ||
+          (event.reason?.message?.includes('fetch') && !event.reason?.stack?.includes('App.tsx'))) {
+        console.warn('🌐 Network error detected:', event.reason);
+        event.preventDefault();
       }
     };
 
@@ -110,7 +106,6 @@ const App = () => {
 
     return () => {
       window.removeEventListener('unhandledrejection', handleUnhandledRejection);
-      window.fetch = originalFetch;
     };
   }, []);
 
