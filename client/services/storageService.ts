@@ -49,8 +49,8 @@ class StorageService {
   // Migrate localStorage data to MSSQL
   async migrateToMSSQL(): Promise<void> {
     try {
-      console.log('🔄 Migrating localStorage data to MySQL...');
-      await mysqlStorageService.migrateFromLocalStorage();
+      console.log('🔄 Migrating localStorage data to MSSQL...');
+      await mssqlStorageService.migrateFromLocalStorage();
       console.log('✅ Migration completed - data now synced across devices');
     } catch (error) {
       console.error('❌ Migration failed:', error);
