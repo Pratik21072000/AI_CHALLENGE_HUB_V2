@@ -45,8 +45,8 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange })
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [existingAttachments, setExistingAttachments] = useState([]);
 
-  // Early return if challenge is null
-  if (!challenge) {
+  // Early return if challenge is null or undefined
+  if (!challenge || !isOpen) {
     return null;
   }
 
