@@ -129,23 +129,20 @@ export default function Index() {
   } = useChallengeStatus();
   const { refreshAcceptances } = useChallengeAcceptance();
 
-  // Listen for challenge changes from other users/roles
+  // Listen for challenge changes from other users/roles (without aggressive reload)
   React.useEffect(() => {
     const handleChallengeChanges = () => {
-      console.log('🔄 Challenge changes detected - refreshing dashboard...');
+      console.log('🔄 Challenge changes detected - refreshing scoring...');
       setScoringRefreshKey(prev => prev + 1);
-      // Force component to re-evaluate challenges
-      window.location.reload();
+      // Just refresh the scoring, don't reload the page
     };
 
     window.addEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
     window.addEventListener('challengeHub:challengeDeleted', handleChallengeChanges);
-    window.addEventListener('challengeHub:challengesChanged', handleChallengeChanges);
 
     return () => {
       window.removeEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
       window.removeEventListener('challengeHub:challengeDeleted', handleChallengeChanges);
-      window.removeEventListener('challengeHub:challengesChanged', handleChallengeChanges);
     };
   }, []);
 
