@@ -44,6 +44,7 @@ import {
   XCircle,
   Trash2,
   Flame,
+  FileText,
 } from "lucide-react";
 import Layout from "@/components/Layout";
 import CreateChallengeDialog from "@/components/CreateChallengeDialog";
