@@ -86,7 +86,7 @@ import MySubmissions from "./pages/MySubmissions";
 import ReviewChallenges from "./pages/ReviewChallenges";
 import NewLeaderboard from "./pages/NewLeaderboard";
 import ScoringConfig from "./pages/ScoringConfig";
-import Login from "./pages/Login";
+import Login from "./pages/Login.jsx";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
