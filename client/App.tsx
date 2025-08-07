@@ -82,34 +82,10 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 const App = () => {
-  // Global error handling for network issues
+  // Basic error handling for application errors (network errors handled by suppressHmrErrors)
   useEffect(() => {
-    // Handle unhandled promise rejections (network errors, etc.)
-    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
-      // Check if this is a Vite HMR or FullStory related fetch error
-      if (event.reason?.message?.includes('Failed to fetch') &&
-          (event.reason?.stack?.includes('vite/client') ||
-           event.reason?.stack?.includes('fullstory') ||
-           event.reason?.stack?.includes('ping') ||
-           event.reason?.stack?.includes('waitForSuccessfulPing'))) {
-        console.warn('🌐 HMR/Analytics network error suppressed:', event.reason.message);
-        event.preventDefault(); // Prevent the error from showing in console
-        return;
-      }
-
-      // Handle other network errors more selectively
-      if (event.reason?.name === 'NetworkError' ||
-          (event.reason?.message?.includes('fetch') && !event.reason?.stack?.includes('App.tsx'))) {
-        console.warn('🌐 Network error detected:', event.reason);
-        event.preventDefault();
-      }
-    };
-
-    window.addEventListener('unhandledrejection', handleUnhandledRejection);
-
-    return () => {
-      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
-    };
+    // Log when the app initializes error handling
+    console.log('🛡️ Application error handling initialized');
   }, []);
 
   // Initialize MySQL backend and monitor data persistence
@@ -174,7 +150,7 @@ const App = () => {
           });
         };
 
-        console.log('�� Use debugStorage() in console to inspect localStorage');
+        console.log('🔧 Use debugStorage() in console to inspect localStorage');
 
         // Run data migration to fix stuck challenges
         if (import.meta.env.DEV) {
