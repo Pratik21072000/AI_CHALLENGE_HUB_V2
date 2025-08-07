@@ -924,6 +924,15 @@ export default function ReviewChallenges() {
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Edit Challenge Dialog */}
+        {editChallengeDialog.challengeId && (
+          <EditChallengeDialog
+            challenge={challenges.find(c => c.id === editChallengeDialog.challengeId)!}
+            isOpen={editChallengeDialog.open}
+            onOpenChange={(open) => setEditChallengeDialog(prev => ({ ...prev, open }))}
+          />
+        )}
       </div>
     </Layout>
   );
