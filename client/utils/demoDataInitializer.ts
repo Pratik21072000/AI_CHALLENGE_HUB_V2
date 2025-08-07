@@ -188,28 +188,6 @@ export const DEMO_REVIEWS: SubmissionReview[] = [
     submissionDate: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
     commitmentDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     isOnTime: true
-  },
-  {
-    submissionId: 'employee02-demo-challenge-2',
-    challengeId: 'demo-challenge-2',
-    username: 'employee02',
-    status: 'Needs Rework',
-    reviewedBy: 'Mike Chen',
-    reviewedAt: new Date(Date.now() - 18 * 60 * 60 * 1000).toISOString(),
-    reviewComment: 'Good foundation but animations need refinement and Lighthouse score is 82. Please optimize performance.',
-    pointsAwarded: 400,
-    submissionDate: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
-    commitmentDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    isOnTime: true
-  },
-  {
-    submissionId: 'employee03-demo-challenge-3',
-    challengeId: 'demo-challenge-3',
-    username: 'employee03',
-    status: 'Pending Review',
-    submissionDate: new Date(Date.now() - 6 * 60 * 60 * 1000).toISOString(),
-    commitmentDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
-    isOnTime: true
   }
 ];
 
@@ -245,7 +223,7 @@ export function initializeDemoData(): void {
 
   if (!existingSubmissions) {
     localStorage.setItem('challengeHub_submissions', JSON.stringify(DEMO_SUBMISSIONS));
-    console.log('✅ Added demo submissions');
+    console.log('��� Added demo submissions');
   } else {
     console.log('⚡ Preserving existing submissions');
   }
