@@ -21,6 +21,7 @@ interface ChallengesContextType {
   addChallenge: (challenge: Challenge) => void;
   createChallenge: (challengeData: ChallengeFormData) => void;
   updateChallenge: (id: string, updatedChallenge: Partial<Challenge>) => void;
+  deleteChallenge: (id: string) => void;
   getChallenge: (id: string) => Challenge | undefined;
   acceptChallenge: (challengeId: string, userId: string, committedDate: string) => void;
   reviewChallenge: (challengeId: string, action: 'Approved' | 'Rejected' | 'Needs Rework', reviewerId: string, comment?: string) => UserPointsRecord | null;
@@ -340,6 +341,16 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
     });
   };
 
+  const deleteChallenge = (id: string) => {
+    setChallenges(prev => {
+      const updated = prev.filter(challenge => challenge.id !== id);
+      // Save to localStorage immediately
+      localStorage.setItem('challengeHub_challenges', JSON.stringify(updated));
+      console.log('✅ Challenge deleted and saved to localStorage:', id);
+      return updated;
+    });
+  };
+
   const acceptChallenge = (challengeId: string, userId: string, committedDate: string) => {
     updateChallenge(challengeId, {
       status: 'Accepted',
@@ -410,6 +421,7 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
       addChallenge,
       createChallenge,
       updateChallenge,
+      deleteChallenge,
       getChallenge,
       acceptChallenge,
       reviewChallenge,
