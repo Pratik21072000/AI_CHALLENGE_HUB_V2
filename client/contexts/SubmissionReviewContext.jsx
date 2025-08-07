@@ -56,12 +56,17 @@ export function SubmissionReviewProvider({ children }) {
     return reviews.filter(review => review.username === username);
   };
 
+  const getSubmissionReview = (submissionId) => {
+    return reviews.find(review => review.submissionId === submissionId) || null;
+  };
+
   const value = {
     reviews,
     addReview,
     getReviewsForChallenge,
     getReviewForSubmission,
-    getUserReviews
+    getUserReviews,
+    getSubmissionReview
   };
 
   return (
