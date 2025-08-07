@@ -1245,32 +1245,26 @@ export default function Index() {
                 </div>
 
                 {/* Score Summary */}
-                <div className="mb-4 p-3 bg-green-50 border border-green-200 rounded-lg">
+                <div className="mb-4 py-2 px-3 bg-green-50 border border-green-300 rounded-lg shadow-sm">
                   <div className="flex items-center">
                     {/* Trophy Icon */}
-                    <Trophy className="w-6 h-6 mr-3 text-green-600 flex-shrink-0" />
+                    <Trophy className="w-[18px] h-[18px] mr-[6px] text-green-600 flex-shrink-0" />
 
-                    {/* Vertical Stack of Two Lines */}
-                    <div className="flex flex-col space-y-1">
-                      {/* Line 1: You earned */}
-                      <div className="flex items-center">
-                        <span className="font-bold text-sm text-green-700 mr-2">
-                          You earned:
-                        </span>
-                        <span className="text-lg font-bold text-green-800">
-                          {calculateUserEarnedPoints(challenge.id)} pts
-                        </span>
-                      </div>
-
-                      {/* Line 2: Total earned */}
-                      <div className="flex items-center">
-                        <span className="text-sm text-green-600 mr-2">
-                          Total earned:
-                        </span>
-                        <span className="font-bold text-green-700">
-                          {getPointsEarnedByAllUsers(challenge.id)} pts
-                        </span>
-                      </div>
+                    {/* Horizontal Layout */}
+                    <div className="flex items-center">
+                      <span className="font-bold text-green-700 mr-1" style={{ fontSize: '16px' }}>
+                        You earned:
+                      </span>
+                      <span className="font-bold text-green-800 mr-3" style={{ fontSize: '16px' }}>
+                        {calculateUserEarnedPoints(challenge.id)} pts
+                      </span>
+                      <span className="text-gray-400 mr-2">|</span>
+                      <span className="font-medium text-green-600 mr-1" style={{ fontSize: '14px' }}>
+                        Total:
+                      </span>
+                      <span className="font-medium text-green-700" style={{ fontSize: '14px' }}>
+                        {getPointsEarnedByAllUsers(challenge.id)} pts
+                      </span>
                     </div>
                   </div>
                 </div>
