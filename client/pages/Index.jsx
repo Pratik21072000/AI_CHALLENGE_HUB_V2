@@ -62,7 +62,7 @@ import { useAuth } from "@/contexts/AuthContext";
 import { useSubmission } from "@/contexts/SubmissionContext";
 import { useSubmissionReview } from "@/contexts/SubmissionReviewContext";
 import { useChallengeStatus } from "@/hooks/useChallengeStatus";
-import { toast } from "@/hooks/use-toast";
+import { toast } from "@/hooks/use-toast.js";
 import "@/utils/clearStuckChallenge";
 import "@/utils/debugChallenges";
 import { scoringService } from "@/services/scoringService";
