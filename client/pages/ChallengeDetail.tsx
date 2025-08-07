@@ -499,7 +499,8 @@ export default function ChallengeDetail() {
         sourceCodeUrl: submissionData.sourceCodeUrl,
         hostedAppUrl: submissionData.hostedUrl,
         solutionFile: submissionData.solutionFiles[0] || new File([], 'solution.txt'), // Use first uploaded file or mock
-        supportingDocs: submissionData.solutionFiles.slice(1) // Use remaining files as supporting docs
+        supportingDocs: submissionData.solutionFiles.slice(1), // Use remaining files as supporting docs
+        videoFile: submissionData.videoFile // Pass video file if provided
       });
 
       if (submissionSuccess) {
