@@ -206,12 +206,10 @@ export function initializeDemoData(): void {
     console.log('⚡ Preserving existing challenges');
   }
 
-  if (!existingAcceptances) {
-    localStorage.setItem('challengeHub_acceptances', JSON.stringify(DEMO_ACCEPTANCES));
-    console.log('✅ Added demo acceptances');
-  } else {
-    console.log('⚡ Preserving existing acceptances');
-  }
+  // Force refresh acceptances with updated data for dashboard active counts
+  localStorage.setItem('challengeHub_acceptances', JSON.stringify(DEMO_ACCEPTANCES));
+  console.log('✅ Force updated demo acceptances with correct challenge IDs');
+  console.log('📊 Demo acceptances created:', DEMO_ACCEPTANCES.length, 'records');
 
   if (!existingSubmissions) {
     localStorage.setItem('challengeHub_submissions', JSON.stringify(DEMO_SUBMISSIONS));
