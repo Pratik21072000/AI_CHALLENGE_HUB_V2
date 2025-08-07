@@ -205,7 +205,7 @@ export default function ReviewChallenges() {
     const submittedSubmissions = submissions.filter(
       (sub) =>
         sub.submitted &&
-        (sub.status === "Submitted" || sub.status === "Under Review"),
+        (sub.status === "Submitted" || sub.status === "Under Review" || sub.status === "Pending Review"),
     );
 
     return submittedSubmissions
