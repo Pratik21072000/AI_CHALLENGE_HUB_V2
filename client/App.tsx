@@ -55,6 +55,9 @@ if (import.meta.env.DEV) {
   import('./utils/immediateDOMFix'); // Immediate DOM-based fix
   import('./utils/acceptanceMonitor'); // Monitor acceptance state for demo reliability
   import('./utils/resetChallengeStates'); // Challenge state reset utilities
+  import('./utils/crossRoleSync').then(({ initializeCrossRoleSync }) => {
+    initializeCrossRoleSync(); // Enable cross-role synchronization
+  });
   // Removed problematic auto-refresh utilities
   // executeStorageFix removed to stop continuous refresh
 }
