@@ -175,6 +175,14 @@ export function ChallengeAcceptanceProvider({ children }) {
     return acceptances.filter(acc => acc.username === username);
   };
 
+  const getUserAcceptances = (username) => {
+    return acceptances.filter(acc => acc.username === username);
+  };
+
+  const getAllUserAcceptances = (username) => {
+    return acceptances.filter(acc => acc.username === username);
+  };
+
   const getChallengeAcceptances = (challengeId) => {
     return acceptances.filter(acc => acc.challengeId === challengeId);
   };
