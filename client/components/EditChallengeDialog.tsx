@@ -155,23 +155,28 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }:
               )}
             />
 
-            {/* Expected Outcome */}
+            {/* Acceptance Criteria */}
             <FormField
               control={form.control}
-              name="expectedOutcome"
+              name="acceptanceCriteria"
               render={({ field }) => (
                 <FormItem>
-                  <FormLabel>Expected Outcome *</FormLabel>
+                  <FormLabel>Acceptance Criteria *</FormLabel>
                   <FormControl>
                     <Textarea
                       placeholder="What should the final solution achieve or deliver..."
-                      className="min-h-24"
+                      className="min-h-20"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Define what success looks like for this challenge
+                  <FormDescription className="text-sm text-gray-600">
+                    Define what success looks like for this challenge (minimum 30 characters)
                   </FormDescription>
+                  <div className="mt-1 text-right">
+                    <span className={`text-xs font-medium ${field.value?.length < 30 ? 'text-red-500' : 'text-green-600'}`}>
+                      {field.value?.length || 0} characters {field.value?.length >= 30 ? '✓' : `(need ${30 - (field.value?.length || 0)} more)`}
+                    </span>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
