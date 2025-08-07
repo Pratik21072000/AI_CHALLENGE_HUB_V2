@@ -1,7 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
-import stateSynchronizer from '@/utils/stateSynchronizer';
-import { ensureCleanAcceptanceState, debugAcceptanceState } from '@/utils/ensureCleanAcceptanceState';
 
 const ChallengeAcceptanceContext = createContext(undefined);
 
@@ -9,30 +7,30 @@ export function ChallengeAcceptanceProvider({ children }) {
   const [acceptances, setAcceptances] = useState([]);
   const { user } = useAuth();
 
-  // Load acceptances from localStorage on mount
+  // Load acceptances from MSSQL database
   useEffect(() => {
-    const loadAcceptances = () => {
+    const loadAcceptances = async () => {
+      if (!user) return;
+      
       try {
-        const stored = localStorage.getItem('challengeHub_acceptances');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          setAcceptances(parsed);
-          console.log('✅ Loaded acceptances from localStorage:', parsed.length, 'records');
+        console.log('🔄 Loading acceptances from MSSQL database...');
+        const response = await fetch(`/api/mssql/acceptances/${user.username}`);
+        if (response.ok) {
+          const data = await response.json();
+          setAcceptances(data);
+          console.log('✅ Loaded acceptances from MSSQL:', data.length, 'records');
+        } else {
+          console.error('❌ Failed to load acceptances from MSSQL:', response.status);
+          setAcceptances([]);
         }
       } catch (error) {
-        console.error('❌ Error loading acceptances:', error);
+        console.error('❌ Error loading acceptances from MSSQL:', error);
+        setAcceptances([]);
       }
     };
 
     loadAcceptances();
-  }, []);
-
-  // Save acceptances to localStorage whenever they change
-  useEffect(() => {
-    if (acceptances.length >= 0) {
-      localStorage.setItem('challengeHub_acceptances', JSON.stringify(acceptances));
-    }
-  }, [acceptances]);
+  }, [user]);
 
   const acceptChallenge = async (challengeId, committedDate) => {
     if (!user) {
@@ -41,38 +39,59 @@ export function ChallengeAcceptanceProvider({ children }) {
     }
 
     try {
-      const acceptance = {
-        id: `acc_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        username: user.username,
-        challengeId,
-        status: 'Accepted',
-        committedDate,
-        acceptedAt: new Date().toISOString()
-      };
+      console.log('🔄 Accepting challenge in MSSQL database...');
+      const response = await fetch('/api/mssql/accept-challenge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: user.username,
+          challengeId,
+          committedDate
+        })
+      });
 
-      setAcceptances(prev => [...prev, acceptance]);
-      console.log('✅ Challenge accepted:', acceptance);
-      return true;
+      if (response.ok) {
+        const acceptance = await response.json();
+        setAcceptances(prev => [...prev, acceptance]);
+        console.log('✅ Challenge accepted in MSSQL:', acceptance);
+        return true;
+      } else {
+        const error = await response.json();
+        console.error('❌ Failed to accept challenge in MSSQL:', error);
+        return false;
+      }
     } catch (error) {
-      console.error('❌ Error accepting challenge:', error);
+      console.error('❌ Error accepting challenge in MSSQL:', error);
       return false;
     }
   };
 
-  const withdrawChallenge = (challengeId) => {
+  const withdrawChallenge = async (challengeId) => {
     if (!user) {
       console.error('❌ No user logged in');
       return false;
     }
 
     try {
-      setAcceptances(prev => 
-        prev.filter(acc => !(acc.challengeId === challengeId && acc.username === user.username))
-      );
-      console.log('✅ Challenge withdrawn:', challengeId);
-      return true;
+      console.log('🔄 Withdrawing challenge from MSSQL database...');
+      const response = await fetch(`/api/mssql/acceptances/${user.username}/${challengeId}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ status: 'Withdrawn' })
+      });
+
+      if (response.ok) {
+        setAcceptances(prev => 
+          prev.filter(acc => !(acc.challengeId === challengeId && acc.username === user.username))
+        );
+        console.log('✅ Challenge withdrawn from MSSQL:', challengeId);
+        return true;
+      } else {
+        console.error('❌ Failed to withdraw challenge from MSSQL');
+        return false;
+      }
     } catch (error) {
-      console.error('❌ Error withdrawing challenge:', error);
+      console.error('❌ Error withdrawing challenge from MSSQL:', error);
       return false;
     }
   };
@@ -93,24 +112,28 @@ export function ChallengeAcceptanceProvider({ children }) {
   };
 
   const isUserAccepted = (username, challengeId) => {
-    return acceptances.some(acc =>
-      acc.username === username &&
+    return acceptances.some(acc => 
+      acc.username === username && 
       acc.challengeId === challengeId &&
       ['Accepted', 'Submitted', 'Pending Review', 'Under Review', 'Approved'].includes(acc.status)
     );
   };
 
-  const refreshAcceptances = () => {
-    // Force reload acceptances from localStorage
+  const refreshAcceptances = async () => {
+    if (!user) return;
+    
     try {
-      const stored = localStorage.getItem('challengeHub_acceptances');
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        setAcceptances(parsed);
-        console.log('✅ Refreshed acceptances from localStorage:', parsed.length, 'records');
+      console.log('🔄 Refreshing acceptances from MSSQL database...');
+      const response = await fetch(`/api/mssql/acceptances/${user.username}`);
+      if (response.ok) {
+        const data = await response.json();
+        setAcceptances(data);
+        console.log('✅ Refreshed acceptances from MSSQL:', data.length, 'records');
+      } else {
+        console.error('❌ Failed to refresh acceptances from MSSQL');
       }
     } catch (error) {
-      console.error('❌ Error refreshing acceptances:', error);
+      console.error('❌ Error refreshing acceptances from MSSQL:', error);
     }
   };
 
