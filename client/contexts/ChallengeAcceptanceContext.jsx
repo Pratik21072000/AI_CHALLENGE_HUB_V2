@@ -195,7 +195,7 @@ export function ChallengeAcceptanceProvider({ children }) {
 
   const refreshAcceptances = async () => {
     if (!user) return;
-    
+
     try {
       console.log('🔄 Refreshing acceptances from MSSQL database...');
       const response = await fetch(`/api/mssql/acceptances/${user.username}`);
@@ -203,11 +203,37 @@ export function ChallengeAcceptanceProvider({ children }) {
         const data = await response.json();
         setAcceptances(data);
         console.log('✅ Refreshed acceptances from MSSQL:', data.length, 'records');
+      } else if (response.status === 500) {
+        // MSSQL not available, refresh from localStorage
+        console.log('⚠️ MSSQL not available, refreshing from localStorage');
+        const stored = localStorage.getItem('challengeHub_acceptances');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const userAcceptances = parsed.filter(acc => acc.username === user.username);
+          setAcceptances(userAcceptances);
+          console.log('✅ Refreshed acceptances from localStorage:', userAcceptances.length, 'records');
+        } else {
+          setAcceptances([]);
+        }
       } else {
-        console.error('❌ Failed to refresh acceptances from MSSQL');
+        console.error('��� Failed to refresh acceptances from MSSQL');
       }
     } catch (error) {
-      console.error('❌ Error refreshing acceptances from MSSQL:', error);
+      console.error('❌ Error refreshing acceptances, falling back to localStorage:', error);
+      // Fallback to localStorage
+      try {
+        const stored = localStorage.getItem('challengeHub_acceptances');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          const userAcceptances = parsed.filter(acc => acc.username === user.username);
+          setAcceptances(userAcceptances);
+          console.log('✅ Refreshed acceptances from localStorage (error fallback):', userAcceptances.length, 'records');
+        } else {
+          setAcceptances([]);
+        }
+      } catch (fallbackError) {
+        console.error('❌ Fallback refresh also failed:', fallbackError);
+      }
     }
   };
 
