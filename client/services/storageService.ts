@@ -1,6 +1,6 @@
 // Unified Storage Service - Prioritizes MySQL over localStorage for cross-device sync
 import type { ChallengeAcceptance, ChallengeSubmission, SubmissionReview } from '@shared/types';
-import { mysqlStorageService } from './mysqlStorageService';
+import { mssqlStorageService } from './mssqlStorageService';
 import { localStorageService } from './localStorageService';
 
 export interface StorageData {
