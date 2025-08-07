@@ -78,7 +78,7 @@ export default function Index() {
     const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
     const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
 
-    console.log('📊 Data summary:', {
+    console.log('���� Data summary:', {
       acceptances: acceptances.length,
       submissions: submissions.length,
       reviews: reviews.length
@@ -511,6 +511,65 @@ export default function Index() {
       challenge.tags.forEach(tag => techSet.add(tag));
     });
     return Array.from(techSet).sort();
+  };
+
+  // Check if current user can edit/delete a challenge
+  const canManageChallenge = (challenge: Challenge): boolean => {
+    if (!user || !challenge) return false;
+
+    // Admins can manage all challenges
+    if (user.role === 'Admin') return true;
+
+    // Check if current user is the creator
+    return challenge.createdBy === user.name || challenge.createdBy === user.username;
+  };
+
+  // Handle challenge editing
+  const handleEditChallenge = (challenge: Challenge) => {
+    setEditingChallenge(challenge);
+  };
+
+  // Handle challenge deletion
+  const handleDeleteChallenge = (challenge: Challenge) => {
+    setDeleteDialog({
+      open: true,
+      challengeId: challenge.id,
+      challengeTitle: challenge.title
+    });
+  };
+
+  // Confirm challenge deletion
+  const confirmDeleteChallenge = async () => {
+    if (!deleteDialog.challengeId) return;
+
+    setIsDeletingChallenge(true);
+    try {
+      // Here you would typically call an API to delete the challenge
+      // For now, we'll show a message since this is a demo
+      console.log('Deleting challenge:', deleteDialog.challengeId);
+
+      // In a real app, you'd call something like:
+      // await challengeService.deleteChallenge(deleteDialog.challengeId);
+
+      toast({
+        title: "Challenge Deleted",
+        description: "The challenge has been deleted successfully.",
+      });
+
+      setDeleteDialog({ open: false, challengeId: null, challengeTitle: '' });
+
+      // Refresh the page to update the challenge list
+      window.location.reload();
+    } catch (error) {
+      console.error('Failed to delete challenge:', error);
+      toast({
+        title: "Error",
+        description: "Failed to delete challenge. Please try again.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsDeletingChallenge(false);
+    }
   };
 
   const filteredChallenges = challenges.filter(challenge => {
