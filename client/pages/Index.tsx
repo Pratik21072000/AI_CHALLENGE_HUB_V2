@@ -615,7 +615,7 @@ export default function Index() {
       });
 
       console.log(
-        `��� Total points for challenge ${challengeId}: ${totalPoints}`,
+        `�� Total points for challenge ${challengeId}: ${totalPoints}`,
       );
       return totalPoints;
     },
@@ -1239,7 +1239,7 @@ export default function Index() {
                     <span>{getSubmissionCount(challenge.id)} Submissions</span>
                   </div>
                   <div className="flex items-center role-description text-gray-600">
-                    <Flame className="w-4 h-4 mr-1 text-orange-500" />
+                    <Flame className="w-4 h-4 mr-1 text-orange-500" fill="currentColor" />
                     <span>{getActiveChallengerCount(challenge.id)} Active</span>
                   </div>
                 </div>
