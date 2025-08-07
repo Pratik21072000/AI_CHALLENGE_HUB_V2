@@ -197,11 +197,30 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
       console.log('🔄 Storage event detected');
     };
 
+    // Handle force refresh events
+    const handleForceRefresh = () => {
+      console.log('🔄 Force refresh event detected, reloading challenges...');
+      // Force reload from localStorage
+      const storedChallenges = localStorage.getItem('challengeHub_challenges');
+      if (storedChallenges) {
+        try {
+          const parsed = JSON.parse(storedChallenges);
+          const sortedChallenges = sortChallengesByLatest(parsed);
+          setChallenges(sortedChallenges);
+          console.log('✅ Force refreshed challenges from localStorage:', sortedChallenges.length, 'records');
+        } catch (parseError) {
+          console.error('Error parsing localStorage challenges during force refresh:', parseError);
+        }
+      }
+    };
+
     // Don't listen to our own events to prevent cascading refreshes
     window.addEventListener('challengeHub:dataChanged', handleStorageOnly);
+    window.addEventListener('challengeHub:forceRefresh', handleForceRefresh);
 
     return () => {
       window.removeEventListener('challengeHub:dataChanged', handleStorageOnly);
+      window.removeEventListener('challengeHub:forceRefresh', handleForceRefresh);
     };
   }, []);
 
@@ -287,7 +306,7 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
       const updated = sortChallengesByLatest([challenge, ...prev]);
       // Save to localStorage immediately
       localStorage.setItem('challengeHub_challenges', JSON.stringify(updated));
-      console.log('✅ Challenge created and saved to localStorage:', challenge.title);
+      console.log('�� Challenge created and saved to localStorage:', challenge.title);
       return updated;
     });
   };
