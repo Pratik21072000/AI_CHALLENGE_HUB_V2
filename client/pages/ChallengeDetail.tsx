@@ -918,8 +918,9 @@ export default function ChallengeDetail() {
                 </Button>
               )}
             </div>
-          ) : isCompleted ? (
-            // Challenge is completed (approved, rejected, needs rework)
+          ) : isCompleted && userChallengeStatus?.effectiveStatus === "Approved" ? (
+            // Only show completed for truly final states (Approved only)
+            // Rejected and Needs Rework should allow re-acceptance
             <div className="p-4 bg-blue-50 border border-blue-200 rounded-lg">
               <div className="flex items-center">
                 <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
@@ -928,15 +929,7 @@ export default function ChallengeDetail() {
                 </span>
               </div>
               <p className="role-description text-blue-700 mt-1">
-                {userChallengeStatus?.effectiveStatus === "Approved" &&
-                  "Your solution has been approved! Great job!"}
-                {userChallengeStatus?.effectiveStatus === "Rejected" &&
-                  "Your solution was rejected. You can accept new challenges."}
-                {userChallengeStatus?.effectiveStatus === "Needs Rework" &&
-                  "Your solution needs rework. You can work on this or accept new challenges."}
-                {!["Approved", "Rejected", "Needs Rework"].includes(
-                  userChallengeStatus?.effectiveStatus || "",
-                ) && "This challenge has been completed."}
+                Your solution has been approved! Great job!
               </p>
             </div>
           ) : !isAccepted ||
