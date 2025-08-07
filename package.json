@@ -9,10 +9,9 @@
     "lint": "eslint . --ext ts,tsx --report-unused-disable-directives --max-warnings 0",
     "preview": "vite preview",
     "test": "vitest",
-    "setup-mysql": "bash scripts/deploy-mysql.sh",
-    "mysql-status": "flyctl status --app challengehub-mysql",
-    "mysql-logs": "flyctl logs --app challengehub-mysql",
-    "mysql-console": "flyctl ssh console --app challengehub-mysql"
+    "setup-mssql": "bash scripts/deploy-mssql.sh",
+    "mssql-status": "flyctl status --app challengehub-mssql",
+    "mssql-logs": "flyctl logs --app challengehub-mssql"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.2.1",
