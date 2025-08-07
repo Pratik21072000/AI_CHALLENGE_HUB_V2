@@ -175,7 +175,7 @@ class StorageService {
       if (index >= 0) {
         acceptances[index].status = status as any;
         localStorage.setItem(this.STORAGE_KEYS.acceptances, JSON.stringify(acceptances));
-        console.log('✅ Acceptance status updated in both MySQL and localStorage:', { username, challengeId, status });
+        console.log('✅ Acceptance status updated in both MSSQL and localStorage:', { username, challengeId, status });
 
         // Log whether this frees up the user to accept new challenges
         if (this.isChallengeCompleted(status)) {
