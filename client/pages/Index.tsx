@@ -51,6 +51,7 @@ import EditChallengeDialog from "@/components/EditChallengeDialog";
 import ChallengeAcceptanceDialog from "@/components/ChallengeAcceptanceDialog";
 import QuickStateFix from "@/components/QuickStateFix";
 import ChallengeFixGuide from "@/components/ChallengeFixGuide";
+import StateResetControls from "@/components/StateResetControls";
 import { useChallenges } from "@/contexts/ChallengesContext";
 import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
 import { useAuth } from "@/contexts/AuthContext";
