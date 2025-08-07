@@ -1074,12 +1074,6 @@ export default function Index() {
           </CardContent>
         </Card>
 
-        {/* Development State Reset Controls */}
-        {import.meta.env.DEV && (
-          <div className="mb-6">
-            <ChallengeDebugPanel />
-          </div>
-        )}
 
         {/* Active Challenge Warning */}
         {user && !canUserAcceptAnyChallenge(user.username) && (
