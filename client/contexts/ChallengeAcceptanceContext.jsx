@@ -73,6 +73,8 @@ export function ChallengeAcceptanceProvider({ children }) {
 
     try {
       console.log('🔄 Accepting challenge in MSSQL database...');
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 5000);
       const response = await fetch('/api/mssql/accept-challenge', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
@@ -80,8 +82,10 @@ export function ChallengeAcceptanceProvider({ children }) {
           username: user.username,
           challengeId,
           committedDate
-        })
+        }),
+        signal: controller.signal
       });
+      clearTimeout(timeoutId);
 
       if (response.ok) {
         const acceptance = await response.json();
