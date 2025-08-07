@@ -104,6 +104,7 @@ export default function Index() {
     challenges,
     addChallenge,
     updateChallenge,
+    deleteChallenge,
     getUserPoints,
     getChallenge,
   } = useChallenges();
