@@ -77,7 +77,7 @@ import { SubmissionProvider } from "./contexts/SubmissionContext";
 import { SubmissionReviewProvider } from "./contexts/SubmissionReviewContext";
 import { AuditLogProvider } from "./contexts/AuditLogContext";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Index from "./pages/Index";
+import Index from "./pages/Index.jsx";
 import ChallengeDetail from "./pages/ChallengeDetail";
 import ChallengeSubmission from "./pages/ChallengeSubmission";
 import SubmissionViewer from "./pages/SubmissionViewer";
