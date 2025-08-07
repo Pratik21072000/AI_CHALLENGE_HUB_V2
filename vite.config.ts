@@ -11,6 +11,10 @@ export default defineConfig(({ mode }) => ({
     hmr: {
       overlay: false, // Disable error overlay to prevent blocking
       clientPort: 8080,
+      timeout: 60000, // Increase timeout for slower connections
+    },
+    ws: {
+      timeout: 30000, // WebSocket timeout
     },
     fs: {
       allow: ["./client", "./shared"],
