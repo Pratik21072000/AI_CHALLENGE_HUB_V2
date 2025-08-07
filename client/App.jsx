@@ -98,9 +98,9 @@ const App = () => {
     console.log('🛡️ Application error handling initialized');
   }, []);
 
-  // Initialize MySQL backend and monitor data persistence
+  // Initialize MSSQL backend and monitor data persistence
   useEffect(() => {
-    console.log('🚀 Challenge Hub App Starting - Initializing MySQL Backend');
+    console.log('🚀 Challenge Hub App Starting - Initializing MSSQL Backend');
 
     // Check for old submission data format and auto-migrate
     import('./utils/dataMigration').then(({ checkForOldDataAndRefresh }) => {
@@ -145,7 +145,7 @@ const App = () => {
         const acceptances = storageService.getAcceptances();
         const totalUsers = [...new Set(acceptances.map(acc => acc.username))].length;
 
-        console.log('📊 Data integrity check:', {
+        console.log('�� Data integrity check:', {
           acceptances: acceptances.length,
           totalUsers,
           uniqueUsernames: [...new Set(acceptances.map(acc => acc.username))]
