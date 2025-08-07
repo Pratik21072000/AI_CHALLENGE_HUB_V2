@@ -68,6 +68,7 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { ChallengeAcceptanceProvider } from "./contexts/ChallengeAcceptanceContext";
 import { SubmissionProvider } from "./contexts/SubmissionContext";
 import { SubmissionReviewProvider } from "./contexts/SubmissionReviewContext";
+import { AuditLogProvider } from "./contexts/AuditLogContext";
 import ProtectedRoute from "./components/ProtectedRoute";
 import Index from "./pages/Index";
 import ChallengeDetail from "./pages/ChallengeDetail";
