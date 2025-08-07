@@ -271,7 +271,8 @@ export function ChallengeAcceptanceProvider({ children }) {
     getAllUserAcceptances,
     getChallengeAcceptances,
     isUserAccepted,
-    refreshAcceptances
+    refreshAcceptances,
+    updateAcceptanceStatus
   };
 
   return (
