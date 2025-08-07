@@ -1,4 +1,4 @@
-// Unified Storage Service - Prioritizes MySQL over localStorage for cross-device sync
+// Unified Storage Service - Prioritizes MSSQL over localStorage for cross-device sync
 import type { ChallengeAcceptance, ChallengeSubmission, SubmissionReview } from '@shared/types';
 import { mssqlStorageService } from './mssqlStorageService';
 import { localStorageService } from './localStorageService';
@@ -120,7 +120,7 @@ class StorageService {
       acc.username === username && blockingStatuses.includes(acc.status)
     ) || null;
 
-    console.log(`�� getUserActiveChallenge(${username}):`, {
+    console.log(`🔍 getUserActiveChallenge(${username}):`, {
       allUserAcceptances: userAcceptances.map(acc => ({ challengeId: acc.challengeId, status: acc.status })),
       blockingStatuses,
       activeChallenge: activeChallenge ? { challengeId: activeChallenge.challengeId, status: activeChallenge.status } : null,
