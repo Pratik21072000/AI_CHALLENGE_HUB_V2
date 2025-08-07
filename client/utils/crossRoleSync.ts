@@ -1,39 +1,25 @@
 // Cross-role synchronization utility for challenge changes
+let lastSyncTime = 0;
+const SYNC_THROTTLE = 2000; // 2 second throttle
+
 export function initializeCrossRoleSync() {
   console.log('🔄 Initializing cross-role synchronization...');
 
-  // Listen for storage events from other tabs/windows
+  // Listen for storage events from other tabs/windows (throttled)
   window.addEventListener('storage', (event) => {
     if (event.key?.startsWith('challengeHub_')) {
-      console.log(`🔄 Data changed in another tab: ${event.key}`);
-      
-      // Dispatch appropriate refresh events
-      window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
-      
-      if (event.key === 'challengeHub_challenges') {
-        window.dispatchEvent(new CustomEvent('challengeHub:challengesChanged'));
-      } else if (event.key === 'challengeHub_acceptances') {
-        window.dispatchEvent(new CustomEvent('challengeHub:acceptanceChanged'));
-      } else if (event.key === 'challengeHub_submissions') {
-        window.dispatchEvent(new CustomEvent('challengeHub:submissionChanged'));
-      } else if (event.key === 'challengeHub_reviews') {
-        window.dispatchEvent(new CustomEvent('challengeHub:reviewChanged'));
+      const now = Date.now();
+      if (now - lastSyncTime > SYNC_THROTTLE) {
+        lastSyncTime = now;
+        console.log(`🔄 Data changed in another tab: ${event.key}`);
+
+        // Only dispatch one event to prevent cascading
+        window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
       }
     }
   });
 
-  // Listen for challenge update events and refresh UI for all roles
-  window.addEventListener('challengeHub:challengeUpdated', () => {
-    console.log('📝 Challenge updated - refreshing UI for all roles');
-    refreshAllContexts();
-  });
-
-  window.addEventListener('challengeHub:challengeDeleted', () => {
-    console.log('🗑️ Challenge deleted - refreshing UI for all roles');
-    refreshAllContexts();
-  });
-
-  console.log('✅ Cross-role synchronization initialized');
+  console.log('✅ Cross-role synchronization initialized with throttling');
 }
 
 function refreshAllContexts() {
