@@ -347,57 +347,74 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
       // Use the real API service to submit
       const backendSubmission = await apiService.submitSolution(submissionRequest);
 
-      // Store the video file if provided
+      // Handle video file - use alternative storage strategy for large files
       let videoFileData = undefined;
       if (formData.videoFile && formData.videoFile.size > 0) {
-        const timestamp = Date.now();
-        const videoFileId = `${user.username}-${challengeId}-video-${timestamp}`;
+        const videoSizeMB = formData.videoFile.size / 1024 / 1024;
 
-        try {
-          const base64Content = await fileToBase64(formData.videoFile, true);
-          const fileData = {
-            id: videoFileId,
-            content: base64Content,
+        // For files larger than 8MB, don't store in localStorage - provide guidance instead
+        if (videoSizeMB > 8) {
+          console.warn(`⚠️ Video file too large for storage (${videoSizeMB.toFixed(1)}MB). Recommending cloud storage.`);
+
+          // Create a placeholder video entry with instructions
+          videoFileData = {
+            fileUrl: 'too-large',
             fileName: formData.videoFile.name,
             fileSize: formData.videoFile.size,
-            mimeType: formData.videoFile.type
+            mimeType: formData.videoFile.type,
+            isPlaceholder: true,
+            recommendedAction: 'Please upload this video to YouTube, Vimeo, or Google Drive and share the link in your solution description.'
           };
 
-          const success = safeLocalStorageSet(`challengeHub_file_${videoFileId}`, JSON.stringify(fileData));
-          if (success) {
-            videoFileData = {
-              fileUrl: videoFileId,
+          console.log('📝 Created placeholder for large video file:', formData.videoFile.name);
+        } else {
+          // Try to store smaller video files
+          const timestamp = Date.now();
+          const videoFileId = `${user.username}-${challengeId}-video-${timestamp}`;
+
+          try {
+            const base64Content = await fileToBase64(formData.videoFile, true);
+            const fileData = {
+              id: videoFileId,
+              content: base64Content,
               fileName: formData.videoFile.name,
               fileSize: formData.videoFile.size,
               mimeType: formData.videoFile.type
             };
-            console.log('✅ Stored video file:', formData.videoFile.name);
-          } else {
-            console.error('❌ Failed to store video file due to storage quota');
-            // Try cleanup for videos
-            const emergencyCleanup = cleanupOldFiles(1);
-            if (emergencyCleanup.removed > 0) {
-              console.log('🚨 Emergency cleanup freed some space for video, retrying...');
-              const retrySuccess = safeLocalStorageSet(`challengeHub_file_${videoFileId}`, JSON.stringify(fileData));
-              if (retrySuccess) {
-                videoFileData = {
-                  fileUrl: videoFileId,
-                  fileName: formData.videoFile.name,
-                  fileSize: formData.videoFile.size,
-                  mimeType: formData.videoFile.type
-                };
-                console.log('✅ Stored video file after emergency cleanup:', formData.videoFile.name);
-              } else {
-                console.warn('⚠️ Could not store video file after cleanup - continuing without video');
-              }
+
+            const success = safeLocalStorageSet(`challengeHub_file_${videoFileId}`, JSON.stringify(fileData));
+            if (success) {
+              videoFileData = {
+                fileUrl: videoFileId,
+                fileName: formData.videoFile.name,
+                fileSize: formData.videoFile.size,
+                mimeType: formData.videoFile.type
+              };
+              console.log('✅ Stored video file:', formData.videoFile.name);
             } else {
-              console.warn('⚠️ Could not store video file due to storage limits - continuing without video');
+              console.warn('⚠️ Could not store video file due to storage limits');
+              // Create placeholder instead of failing
+              videoFileData = {
+                fileUrl: 'storage-failed',
+                fileName: formData.videoFile.name,
+                fileSize: formData.videoFile.size,
+                mimeType: formData.videoFile.type,
+                isPlaceholder: true,
+                recommendedAction: 'Storage quota exceeded. Please upload to cloud storage and share the link.'
+              };
             }
+          } catch (error) {
+            console.error('Failed to process video file:', error);
+            // Create error placeholder
+            videoFileData = {
+              fileUrl: 'processing-failed',
+              fileName: formData.videoFile.name,
+              fileSize: formData.videoFile.size,
+              mimeType: formData.videoFile.type,
+              isPlaceholder: true,
+              recommendedAction: `Processing failed: ${error instanceof Error ? error.message : 'Unknown error'}`
+            };
           }
-        } catch (error) {
-          console.error('Failed to store video file:', error);
-          // Continue without video instead of failing the entire submission
-          console.warn('⚠️ Continuing submission without video file due to storage error');
         }
       }
 
