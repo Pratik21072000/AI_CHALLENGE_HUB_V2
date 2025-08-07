@@ -24,7 +24,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Badge } from "@/components/ui/badge";
 import { X, Plus, Calendar, DollarSign, Target, FileText, Upload } from "lucide-react";
-import TechStackInput from "@/components/TechStackInput";
+// import TechStackInput from "@/components/TechStackInput";
 import { useChallenges } from "@/contexts/ChallengesContext";
 import { toast } from "@/hooks/use-toast";
 
