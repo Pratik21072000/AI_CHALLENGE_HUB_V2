@@ -288,6 +288,60 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
       // Use the real API service to submit
       const backendSubmission = await apiService.submitSolution(submissionRequest);
 
+      // Store the video file if provided
+      let videoFileData = undefined;
+      if (formData.videoFile && formData.videoFile.size > 0) {
+        const timestamp = Date.now();
+        const videoFileId = `${user.username}-${challengeId}-video-${timestamp}`;
+
+        try {
+          const base64Content = await fileToBase64(formData.videoFile, true);
+          const fileData = {
+            id: videoFileId,
+            content: base64Content,
+            fileName: formData.videoFile.name,
+            fileSize: formData.videoFile.size,
+            mimeType: formData.videoFile.type
+          };
+
+          const success = safeLocalStorageSet(`challengeHub_file_${videoFileId}`, JSON.stringify(fileData));
+          if (success) {
+            videoFileData = {
+              fileUrl: videoFileId,
+              fileName: formData.videoFile.name,
+              fileSize: formData.videoFile.size,
+              mimeType: formData.videoFile.type
+            };
+            console.log('✅ Stored video file:', formData.videoFile.name);
+          } else {
+            console.error('❌ Failed to store video file due to storage quota');
+            // Try cleanup for videos
+            const emergencyCleanup = cleanupOldFiles(1);
+            if (emergencyCleanup.removed > 0) {
+              console.log('🚨 Emergency cleanup freed some space for video, retrying...');
+              const retrySuccess = safeLocalStorageSet(`challengeHub_file_${videoFileId}`, JSON.stringify(fileData));
+              if (retrySuccess) {
+                videoFileData = {
+                  fileUrl: videoFileId,
+                  fileName: formData.videoFile.name,
+                  fileSize: formData.videoFile.size,
+                  mimeType: formData.videoFile.type
+                };
+                console.log('✅ Stored video file after emergency cleanup:', formData.videoFile.name);
+              } else {
+                console.warn('⚠️ Could not store video file after cleanup - continuing without video');
+              }
+            } else {
+              console.warn('⚠️ Could not store video file due to storage limits - continuing without video');
+            }
+          }
+        } catch (error) {
+          console.error('Failed to store video file:', error);
+          // Continue without video instead of failing the entire submission
+          console.warn('⚠️ Continuing submission without video file due to storage error');
+        }
+      }
+
       // Process supporting documents with actual file storage
       const timestamp = Date.now();
       const supportingDocs = [];
@@ -309,7 +363,7 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
           // Store in localStorage with quota safety
           const success = safeLocalStorageSet(`challengeHub_file_${fileId}`, JSON.stringify(fileData));
           if (success) {
-            console.log('✅ Stored supporting file:', file.name, 'Size:', file.size, 'bytes');
+            console.log('�� Stored supporting file:', file.name, 'Size:', file.size, 'bytes');
             supportingDocs.push({
               fileUrl: fileId,
               fileName: file.name,
