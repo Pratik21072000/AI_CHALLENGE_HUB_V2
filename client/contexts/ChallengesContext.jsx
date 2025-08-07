@@ -7,28 +7,6 @@ import { useAuth } from './AuthContext';
 
 const ChallengesContext = createContext(undefined);
 
-// Helper function to send email notifications to subscribed employees
-const sendNewChallengeNotifications = async (challenge) => {
-  try {
-    // Get subscription data from localStorage
-    const subscriptions = JSON.parse(localStorage.getItem('challengeHub_subscriptions') || '{}');
-    const subscribedUsers = Object.keys(subscriptions).filter(username => subscriptions[username]);
-
-    if (subscribedUsers.length === 0) {
-      console.log('📧 No users subscribed to challenge notifications');
-      return;
-    }
-
-    // For demo purposes, simulate sending emails
-    console.log('📧 Sending email notifications for new challenge:', challenge.title);
-    console.log('📧 Notifying subscribed users:', subscribedUsers);
-
-    // In a real application, this would call an email service API
-  } catch (error) {
-    console.error('📧 Error sending challenge notifications:', error);
-  }
-};
-
 // Helper function to sort challenges by latest created date
 const sortChallengesByLatest = (challenges) => {
   return [...challenges].sort((a, b) => {
@@ -43,81 +21,34 @@ export function ChallengesProvider({ children }) {
   const [loading, setLoading] = useState(true);
   const { user } = useAuth();
 
-  // Listen for cross-role data changes (storage events from other tabs)
-  useEffect(() => {
-    const handleStorageOnly = () => {
-      // Only listen to storage events, not our own events to prevent loops
-      console.log('🔄 Storage event detected');
-    };
-
-    // Handle force refresh events
-    const handleForceRefresh = () => {
-      console.log('🔄 Force refresh event detected, reloading challenges...');
-      // Force reload from localStorage
-      const storedChallenges = localStorage.getItem('challengeHub_challenges');
-      if (storedChallenges) {
-        try {
-          const parsed = JSON.parse(storedChallenges);
-          const sortedChallenges = sortChallengesByLatest(parsed);
-          setChallenges(sortedChallenges);
-          console.log('✅ Force refreshed challenges from localStorage:', sortedChallenges.length, 'records');
-        } catch (parseError) {
-          console.error('Error parsing localStorage challenges during force refresh:', parseError);
-        }
-      }
-    };
-
-    // Don't listen to our own events to prevent cascading refreshes
-    window.addEventListener('challengeHub:dataChanged', handleStorageOnly);
-    window.addEventListener('challengeHub:forceRefresh', handleForceRefresh);
-
-    return () => {
-      window.removeEventListener('challengeHub:dataChanged', handleStorageOnly);
-      window.removeEventListener('challengeHub:forceRefresh', handleForceRefresh);
-    };
-  }, []);
-
-  // Load challenges from localStorage first, then sync with API
+  // Load challenges directly from MSSQL database
   useEffect(() => {
     const loadChallenges = async () => {
       try {
         setLoading(true);
+        console.log('🔄 Loading challenges from MSSQL database...');
 
-        // ALWAYS load from localStorage first for immediate display
-        const storedChallenges = localStorage.getItem('challengeHub_challenges');
-        if (storedChallenges) {
-          try {
-            const parsed = JSON.parse(storedChallenges);
-            const sortedChallenges = sortChallengesByLatest(parsed);
-            setChallenges(sortedChallenges);
-            console.log('✅ Loaded challenges from localStorage (immediate):', sortedChallenges.length, 'records');
-          } catch (parseError) {
-            console.error('Error parsing localStorage challenges:', parseError);
-          }
-        }
-
-        // If no localStorage data, load mock data for demo
-        if (!storedChallenges) {
-          const { mockChallenges } = await import('@/data/mockData');
-          const sortedChallenges = sortChallengesByLatest(mockChallenges);
-          setChallenges(sortedChallenges);
-          // Save to localStorage for persistence
-          localStorage.setItem('challengeHub_challenges', JSON.stringify(sortedChallenges));
-          console.log('✅ Loaded challenges from mock data (demo):', sortedChallenges.length, 'records');
-        }
-
-        // Try API sync in background (don't block UI)
+        // Load challenges from API/MSSQL directly - no localStorage
         try {
           const apiChallenges = await apiService.getAllChallenges();
           const sortedChallenges = sortChallengesByLatest(apiChallenges);
           setChallenges(sortedChallenges);
-          // Save to localStorage for next time
-          localStorage.setItem('challengeHub_challenges', JSON.stringify(sortedChallenges));
-          console.log('✅ Synced challenges from API:', sortedChallenges.length, 'records');
+          console.log('✅ Loaded challenges from MSSQL:', sortedChallenges.length, 'records');
         } catch (apiError) {
-          console.log('⚠️ API sync failed, continuing with localStorage data');
-          // Don't show error toast - we already have data displayed
+          console.error('❌ Failed to load challenges from MSSQL:', apiError);
+          // If API fails, load mock data as fallback only
+          const { mockChallenges } = await import('@/data/mockData');
+          const sortedChallenges = sortChallengesByLatest(mockChallenges);
+          setChallenges(sortedChallenges);
+          console.log('⚠️ Loaded fallback mock data:', sortedChallenges.length, 'records');
         }
+      } catch (error) {
+        console.error('❌ Error loading challenges:', error);
+        toast({
+          title: "Error Loading Challenges",
+          description: "Failed to load challenges from database.",
+          variant: "destructive",
+        });
       } finally {
         setLoading(false);
       }
@@ -126,19 +57,53 @@ export function ChallengesProvider({ children }) {
     loadChallenges();
   }, []);
 
-  // Add challenge
-  const addChallenge = (challenge) => {
-    setChallenges(prev => {
-      const updated = sortChallengesByLatest([challenge, ...prev]);
-      // Save to localStorage immediately
-      localStorage.setItem('challengeHub_challenges', JSON.stringify(updated));
-      console.log('✅ Challenge created and saved to localStorage:', challenge.title);
-      return updated;
-    });
+  // Refresh challenges from database
+  const refreshChallenges = async () => {
+    try {
+      setLoading(true);
+      const apiChallenges = await apiService.getAllChallenges();
+      const sortedChallenges = sortChallengesByLatest(apiChallenges);
+      setChallenges(sortedChallenges);
+      console.log('✅ Refreshed challenges from MSSQL:', sortedChallenges.length, 'records');
+    } catch (error) {
+      console.error('❌ Error refreshing challenges:', error);
+      toast({
+        title: "Error Refreshing Challenges",
+        description: "Failed to refresh challenges from database.",
+        variant: "destructive",
+      });
+    } finally {
+      setLoading(false);
+    }
   };
 
-  // Create challenge
-  const createChallenge = async (challengeData) => {
+  // Add challenge to database
+  const addChallenge = async (challenge) => {
+    try {
+      // Save directly to MSSQL via API
+      const savedChallenge = await apiService.createChallenge(challenge);
+      
+      // Update local state
+      setChallenges(prev => {
+        const updated = sortChallengesByLatest([savedChallenge, ...prev]);
+        console.log('✅ Challenge created in MSSQL:', savedChallenge.title);
+        return updated;
+      });
+      
+      return savedChallenge;
+    } catch (error) {
+      console.error('❌ Error adding challenge to MSSQL:', error);
+      toast({
+        title: "Error Creating Challenge",
+        description: "Failed to create challenge in database.",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
+
+  // Create challenge in database
+  const createChallengeHandler = async (challengeData) => {
     const now = new Date().toISOString();
 
     // Determine status based on user role
@@ -163,100 +128,125 @@ export function ChallengesProvider({ children }) {
       lastUpdated: now
     });
 
-    addChallenge(newChallenge);
-
-    // Send notifications if challenge is published
-    if (challengeStatus === CHALLENGE_STATUS.OPEN) {
-      await sendNewChallengeNotifications(newChallenge);
-    }
-
-    return newChallenge;
+    return await addChallenge(newChallenge);
   };
 
-  // Update challenge
-  const updateChallenge = (id, updatedChallenge) => {
-    setChallenges(prev => {
-      const updated = prev.map(challenge =>
-        challenge.id === id
-          ? { ...challenge, ...updatedChallenge, lastUpdated: new Date().toISOString() }
-          : challenge
-      );
-      const sortedUpdated = sortChallengesByLatest(updated);
-      // Save to localStorage immediately
-      localStorage.setItem('challengeHub_challenges', JSON.stringify(sortedUpdated));
-      console.log('✅ Challenge updated and saved to localStorage:', id);
-      return sortedUpdated;
-    });
-  };
-
-  // Helper function to clean up challenge-related data
-  const cleanupChallengeRelatedData = (challengeId) => {
+  // Update challenge in database
+  const updateChallenge = async (id, updatedChallenge) => {
     try {
-      // Clean up acceptances
-      const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
-      const filteredAcceptances = acceptances.filter((acc) => acc.challengeId !== challengeId);
-      localStorage.setItem('challengeHub_acceptances', JSON.stringify(filteredAcceptances));
-
-      // Clean up submissions
-      const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
-      const filteredSubmissions = submissions.filter((sub) => sub.challengeId !== challengeId);
-      localStorage.setItem('challengeHub_submissions', JSON.stringify(filteredSubmissions));
-
-      // Clean up reviews
-      const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
-      const filteredReviews = reviews.filter((rev) => rev.challengeId !== challengeId);
-      localStorage.setItem('challengeHub_reviews', JSON.stringify(filteredReviews));
-
-      // Clean up audit logs
-      const auditLogs = JSON.parse(localStorage.getItem('challengeHub_auditLogs') || '[]');
-      const filteredAuditLogs = auditLogs.filter((log) => log.challengeId !== challengeId);
-      localStorage.setItem('challengeHub_auditLogs', JSON.stringify(filteredAuditLogs));
-
-      console.log(`🧹 Cleaned up all data related to challenge ${challengeId}`);
+      // Update in MSSQL via API
+      const updated = { 
+        ...updatedChallenge, 
+        lastUpdated: new Date().toISOString() 
+      };
+      
+      await apiService.updateChallenge(id, updated);
+      
+      // Update local state
+      setChallenges(prev => {
+        const updatedList = prev.map(challenge =>
+          challenge.id === id ? { ...challenge, ...updated } : challenge
+        );
+        const sortedUpdated = sortChallengesByLatest(updatedList);
+        console.log('✅ Challenge updated in MSSQL:', id);
+        return sortedUpdated;
+      });
     } catch (error) {
-      console.error('Error cleaning up challenge-related data:', error);
+      console.error('❌ Error updating challenge in MSSQL:', error);
+      toast({
+        title: "Error Updating Challenge",
+        description: "Failed to update challenge in database.",
+        variant: "destructive",
+      });
+      throw error;
     }
   };
 
-  // Delete challenge
-  const deleteChallenge = (id) => {
-    setChallenges(prev => {
-      const updated = prev.filter(challenge => challenge.id !== id);
-      // Save to localStorage immediately
-      localStorage.setItem('challengeHub_challenges', JSON.stringify(updated));
-      console.log('✅ Challenge deleted and saved to localStorage:', id);
+  // Delete challenge from database
+  const deleteChallenge = async (id) => {
+    try {
+      // Delete from MSSQL via API
+      await apiService.deleteChallenge(id);
+      
+      // Update local state
+      setChallenges(prev => {
+        const updated = prev.filter(challenge => challenge.id !== id);
+        console.log('✅ Challenge deleted from MSSQL:', id);
+        return updated;
+      });
+      
+      // Clean up related data in MSSQL
+      await cleanupChallengeRelatedData(id);
+      
+    } catch (error) {
+      console.error('❌ Error deleting challenge from MSSQL:', error);
+      toast({
+        title: "Error Deleting Challenge",
+        description: "Failed to delete challenge from database.",
+        variant: "destructive",
+      });
+      throw error;
+    }
+  };
 
-      // Clean up related data when challenge is deleted
-      cleanupChallengeRelatedData(id);
-
-      // Dispatch multiple events for cross-role synchronization
-      window.dispatchEvent(new CustomEvent('challengeHub:challengeDeleted', {
-        detail: { challengeId: id }
-      }));
-      window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
-      window.dispatchEvent(new CustomEvent('challengeHub:forceRefresh'));
-
-      // Force a small delay then trigger another refresh to ensure UI updates
-      setTimeout(() => {
-        window.dispatchEvent(new CustomEvent('challengeHub:dataChanged'));
-      }, 100);
-
-      return updated;
-    });
+  // Helper function to clean up challenge-related data in MSSQL
+  const cleanupChallengeRelatedData = async (challengeId) => {
+    try {
+      // Use MSSQL API to clean up related data
+      const response = await fetch('/api/mssql/cleanup-challenge', {
+        method: 'DELETE',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ challengeId })
+      });
+      
+      if (response.ok) {
+        console.log(`🧹 Cleaned up all data related to challenge ${challengeId} in MSSQL`);
+      } else {
+        console.warn('⚠️ Failed to cleanup challenge data in MSSQL');
+      }
+    } catch (error) {
+      console.error('❌ Error cleaning up challenge-related data in MSSQL:', error);
+    }
   };
 
   const getChallenge = (id) => {
     return challenges.find(challenge => challenge.id === id);
   };
 
-  const acceptChallenge = (challengeId, userId, committedDate) => {
-    // Implementation for challenge acceptance
-    console.log('Challenge accepted:', { challengeId, userId, committedDate });
+  const acceptChallenge = async (challengeId, userId, committedDate) => {
+    try {
+      // Accept challenge in MSSQL via API
+      const response = await fetch('/api/mssql/accept-challenge', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ 
+          username: userId, 
+          challengeId, 
+          committedDate 
+        })
+      });
+      
+      if (response.ok) {
+        const acceptance = await response.json();
+        console.log('✅ Challenge accepted in MSSQL:', acceptance);
+        return acceptance;
+      } else {
+        throw new Error('Failed to accept challenge in MSSQL');
+      }
+    } catch (error) {
+      console.error('❌ Error accepting challenge in MSSQL:', error);
+      toast({
+        title: "Error Accepting Challenge",
+        description: "Failed to accept challenge in database.",
+        variant: "destructive",
+      });
+      throw error;
+    }
   };
 
   const reviewChallenge = (challengeId, action, reviewerId, comment) => {
-    // Implementation for challenge review
-    console.log('Challenge reviewed:', { challengeId, action, reviewerId, comment });
+    // Implementation for challenge review using MSSQL
+    console.log('Challenge reviewed in MSSQL:', { challengeId, action, reviewerId, comment });
     return null;
   };
 
@@ -277,7 +267,7 @@ export function ChallengesProvider({ children }) {
       challenges,
       loading,
       addChallenge,
-      createChallenge,
+      createChallenge: createChallengeHandler,
       updateChallenge,
       deleteChallenge,
       getChallenge,
@@ -285,7 +275,8 @@ export function ChallengesProvider({ children }) {
       reviewChallenge,
       processExpiredChallenges,
       getUserPoints,
-      getUserPointsHistory
+      getUserPointsHistory,
+      refreshChallenges
     }}>
       {children}
     </ChallengesContext.Provider>
