@@ -152,6 +152,123 @@ class ScoringService {
   }
 
   /**
+   * Calculate points for a submission based on status and timing
+   */
+  calculateSubmissionPoints(status, submissionDate, committedDate, challengeId) {
+    const config = this.getScoringConfig();
+    let basePoints = config.challengeBasePoints;
+    let penalties = 0;
+    let finalPoints = 0;
+    let isLate = false;
+
+    // Check if submission is late
+    if (submissionDate && committedDate) {
+      const submissionDateTime = new Date(submissionDate);
+      const committedDateTime = new Date(committedDate);
+      isLate = submissionDateTime > committedDateTime;
+    }
+
+    // Calculate points based on status
+    switch (status?.toLowerCase()) {
+      case 'approved':
+        finalPoints = basePoints;
+        if (isLate) {
+          penalties += config.missedDeadlinePenalty;
+          finalPoints -= config.missedDeadlinePenalty;
+        }
+        break;
+
+      case 'rework':
+        // Default rework penalty (managers can override this when reviewing)
+        const defaultReworkPenalty = 100;
+        penalties += defaultReworkPenalty;
+        finalPoints = basePoints - defaultReworkPenalty;
+        if (isLate) {
+          penalties += config.missedDeadlinePenalty;
+          finalPoints -= config.missedDeadlinePenalty;
+        }
+        break;
+
+      case 'rejected':
+      case 'denied':
+        finalPoints = 0;
+        break;
+
+      case 'pending':
+      case 'not submitted':
+      default:
+        finalPoints = 0;
+        break;
+    }
+
+    // Ensure final points is never negative
+    finalPoints = Math.max(0, finalPoints);
+
+    return {
+      challengeId: challengeId || '',
+      username: '',
+      basePoints,
+      penalties,
+      finalPoints,
+      status: status,
+      isLate,
+      submissionDate,
+      committedDate
+    };
+  }
+
+  /**
+   * Calculate total points for a user across all challenges
+   */
+  calculateUserTotalPoints(username) {
+    try {
+      // Get all user data
+      const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+      const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+      const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+
+      // Get user's acceptances
+      const userAcceptances = acceptances.filter(acc => acc.username === username);
+
+      let totalPoints = 0;
+
+      userAcceptances.forEach(acceptance => {
+        // Find corresponding submission and review
+        const submission = submissions.find(sub =>
+          sub.challengeId === acceptance.challengeId && sub.username === username
+        );
+
+        const review = reviews.find(rev =>
+          rev.challengeId === acceptance.challengeId && rev.username === username
+        );
+
+        // Priority 1: Use points from review if available (manager set points)
+        if (review && review.pointsAwarded !== undefined && review.pointsAwarded !== null) {
+          totalPoints += review.pointsAwarded;
+          return;
+        }
+
+        // Priority 2: Calculate based on review status
+        if (review && submission) {
+          const score = this.calculateSubmissionPoints(
+            review.status || 'pending',
+            submission.submittedAt,
+            acceptance.committedDate,
+            acceptance.challengeId
+          );
+          totalPoints += score.finalPoints;
+        }
+      });
+
+      console.log(`💰 Calculated total points for ${username}:`, totalPoints);
+      return totalPoints;
+    } catch (error) {
+      console.error('Error calculating user total points:', error);
+      return 0;
+    }
+  }
+
+  /**
    * Reset scoring configuration to defaults
    */
   resetScoringConfig() {
