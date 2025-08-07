@@ -1016,7 +1016,10 @@ export default function Index() {
         {/* Filter Challenges Section */}
         <Card className="mb-8">
           <CardHeader>
-            <CardTitle className="role-card-title">Filter Challenges</CardTitle>
+            <div className="flex items-center justify-between">
+              <CardTitle className="role-card-title">Filter Challenges</CardTitle>
+              <DataRefreshButton size="sm" variant="outline" />
+            </div>
           </CardHeader>
           <CardContent>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
