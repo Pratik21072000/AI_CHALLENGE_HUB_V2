@@ -297,7 +297,7 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
         const fileId = `${user.username}-${challengeId}-${timestamp}-${index}`;
 
         try {
-          const base64Content = await fileToBase64(file);
+          const base64Content = await fileToBase64(file, false);
           const fileData = {
             id: fileId,
             content: base64Content,
@@ -339,6 +339,7 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
         ...backendSubmission,
         fileUrl: mainFileUrl || backendSubmission.fileUrl, // Use stored file ID or fallback to backend URL
         supportingDocs: supportingDocs.length > 0 ? supportingDocs : undefined,
+        videoFile: videoFileData,
       };
 
       setSubmissions(prev => {
