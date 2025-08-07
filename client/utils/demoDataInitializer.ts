@@ -207,9 +207,18 @@ export function initializeDemoData(): void {
   }
 
   // Force refresh acceptances with updated data for dashboard active counts
+  console.log('🚀 Initializing demo acceptances...', DEMO_ACCEPTANCES);
   localStorage.setItem('challengeHub_acceptances', JSON.stringify(DEMO_ACCEPTANCES));
   console.log('✅ Force updated demo acceptances with correct challenge IDs');
   console.log('📊 Demo acceptances created:', DEMO_ACCEPTANCES.length, 'records');
+
+  // Verify the data was stored
+  const stored = localStorage.getItem('challengeHub_acceptances');
+  if (stored) {
+    const parsed = JSON.parse(stored);
+    console.log('🔍 Verified localStorage acceptances:', parsed.length, 'records');
+    console.log('🔍 Challenge IDs in acceptances:', parsed.map(acc => acc.challengeId));
+  }
 
   if (!existingSubmissions) {
     localStorage.setItem('challengeHub_submissions', JSON.stringify(DEMO_SUBMISSIONS));
