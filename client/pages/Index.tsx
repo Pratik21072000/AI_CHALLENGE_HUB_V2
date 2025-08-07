@@ -43,6 +43,7 @@ import {
   CheckCircle,
   XCircle,
   Trash2,
+  Flame,
 } from "lucide-react";
 import Layout from "@/components/Layout";
 import CreateChallengeDialog from "@/components/CreateChallengeDialog";
@@ -689,9 +690,20 @@ export default function Index() {
     if (user.role === "Admin") return true;
 
     // Check if current user is the creator
-    return (
-      challenge.createdBy === user.name || challenge.createdBy === user.username
-    );
+    const isCreator = challenge.createdBy === user.name ||
+                     challenge.createdBy === user.username ||
+                     challenge.createdBy === user.displayName;
+
+    console.log('🔍 Checking canManageChallenge:', {
+      challenge: challenge.id,
+      challengeCreatedBy: challenge.createdBy,
+      userName: user.name,
+      userUsername: user.username,
+      userDisplayName: user.displayName,
+      isCreator
+    });
+
+    return isCreator;
   };
 
   // Handle challenge editing
@@ -1228,7 +1240,7 @@ export default function Index() {
                     <span>{getSubmissionCount(challenge.id)} Submissions</span>
                   </div>
                   <div className="flex items-center role-description text-gray-600">
-                    <span className="mr-1">��</span>
+                    <Flame className="w-4 h-4 mr-1 text-orange-500" />
                     <span>{getActiveChallengerCount(challenge.id)} Active</span>
                   </div>
                 </div>
