@@ -1,4 +1,4 @@
-import { Challenge, User } from '@shared/types';
+import { Challenge, User, ChallengeStatus } from '@shared/types';
 
 export const mockChallenges: Challenge[] = [
   {
