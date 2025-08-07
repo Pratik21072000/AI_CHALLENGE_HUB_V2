@@ -168,13 +168,13 @@ const App = () => {
 
           // Show storage status
           setTimeout(() => {
-            if (storageService.isUsingMySQL()) {
-              console.log('\n🗄️ MYSQL ACTIVE: Data is now synced across devices!');
+            if (storageService.isUsingMSSQL()) {
+              console.log('\n🗄️ MSSQL ACTIVE: Data is now synced across devices!');
               console.log('📱 Changes on this device will appear on other devices automatically.');
-              console.log('🔄 Run "migrateToMySQL()" to migrate existing localStorage data.');
+              console.log('🔄 Run "migrateToMSSQL()" to migrate existing localStorage data.');
             } else {
               console.log('\n💾 LOCALHOST ONLY: Data stored locally (device-specific).');
-              console.log('📋 For cross-device sync, ensure MySQL backend is available.');
+              console.log('📋 For cross-device sync, ensure MSSQL backend is available.');
             }
             console.log('🔍 Run "debugSystem()" to see current data status.');
           }, 3000);
