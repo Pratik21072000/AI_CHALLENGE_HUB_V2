@@ -81,15 +81,71 @@ const fileToBase64 = (file: File, isVideo: boolean = false): Promise<string> => 
   });
 };
 
+// Emergency cleanup function
+const emergencyCleanupFiles = () => {
+  const keysToRemove: string[] = [];
+  let totalSize = 0;
+
+  // Find all file entries
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('challengeHub_file_')) {
+      const data = localStorage.getItem(key);
+      if (data) {
+        totalSize += data.length;
+        keysToRemove.push(key);
+      }
+    }
+  }
+
+  // Remove oldest files first (keep only the most recent 3)
+  keysToRemove.sort();
+  const toRemove = keysToRemove.slice(0, -3); // Keep last 3 files
+
+  let removedSize = 0;
+  toRemove.forEach(key => {
+    const data = localStorage.getItem(key);
+    if (data) removedSize += data.length;
+    localStorage.removeItem(key);
+  });
+
+  return { removed: toRemove.length, freedSpace: removedSize };
+};
+
 // Helper function to safely store data with quota error handling
 const safeLocalStorageSet = (key: string, value: string): boolean => {
   try {
+    // Check available space before attempting to store
+    const storageInfo = getLocalStorageUsage();
+    const valueSize = value.length;
+
+    if (valueSize > storageInfo.available) {
+      console.error('❌ File too large for available storage:', {
+        fileSize: `${(valueSize / 1024 / 1024).toFixed(1)}MB`,
+        available: `${(storageInfo.available / 1024 / 1024).toFixed(1)}MB`
+      });
+      return false;
+    }
+
     localStorage.setItem(key, value);
     return true;
   } catch (error) {
     if (error instanceof Error && error.name === 'QuotaExceededError') {
       console.error('❌ localStorage quota exceeded for key:', key);
-      console.error('Available storage space exhausted. Consider deleting old files.');
+      console.error('Available storage space exhausted. Attempting emergency cleanup...');
+
+      // Attempt emergency cleanup and retry once
+      try {
+        const cleanupResult = emergencyCleanupFiles();
+        if (cleanupResult.removed > 0) {
+          console.log(`🧹 Emergency cleanup freed ${(cleanupResult.freedSpace / 1024 / 1024).toFixed(1)}MB`);
+          localStorage.setItem(key, value);
+          return true;
+        }
+      } catch (retryError) {
+        console.error('❌ Emergency cleanup failed:', retryError);
+      }
+
       return false;
     }
     console.error('❌ localStorage error:', error);
