@@ -35,11 +35,13 @@ import Layout from "@/components/Layout";
 import ManagerAuditHistory from "@/components/ManagerAuditHistory";
 import VideoPlayer from "@/components/VideoPlayer";
 import EditChallengeDialog from "@/components/EditChallengeDialog";
+import AuditLogView from "@/components/AuditLogView";
 import { useAuth } from "@/contexts/AuthContext";
 import { useChallenges } from "@/contexts/ChallengesContext";
 import { useSubmission } from "@/contexts/SubmissionContext";
 import { useSubmissionReview } from "@/contexts/SubmissionReviewContext";
 import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
+import { useAuditLog } from "@/contexts/AuditLogContext";
 
 interface ReviewAction {
   type: "approve" | "reject" | "rework";
