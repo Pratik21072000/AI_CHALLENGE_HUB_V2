@@ -55,27 +55,51 @@ export const DEMO_CHALLENGES: Challenge[] = [
 // Demo acceptances with submissions and reviews
 export const DEMO_ACCEPTANCES: ChallengeAcceptance[] = [
   {
-    id: 'acc_employee01_demo-challenge-1',
+    id: 'acc_employee01_ch001',
     username: 'employee01',
-    challengeId: 'demo-challenge-1',
-    status: 'Approved',
+    challengeId: 'ch001',
+    status: 'Accepted',
     committedDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     acceptedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
-    id: 'acc_employee02_demo-challenge-2',
+    id: 'acc_employee02_ch001',
     username: 'employee02',
-    challengeId: 'demo-challenge-2',
-    status: 'Needs Rework',
-    committedDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    challengeId: 'ch001',
+    status: 'Submitted',
+    committedDate: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    acceptedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: 'acc_employee03_ch001',
+    username: 'employee03',
+    challengeId: 'ch001',
+    status: 'Under Review',
+    committedDate: new Date(Date.now() + 14 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    acceptedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: 'acc_employee01_ch002',
+    username: 'employee01',
+    challengeId: 'ch002',
+    status: 'Pending Review',
+    committedDate: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     acceptedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString()
   },
   {
-    id: 'acc_employee03_demo-challenge-3',
-    username: 'employee03',
-    challengeId: 'demo-challenge-3',
-    status: 'Submitted',
-    committedDate: new Date(Date.now() + 20 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    id: 'acc_employee04_ch002',
+    username: 'employee04',
+    challengeId: 'ch002',
+    status: 'Accepted',
+    committedDate: new Date(Date.now() + 16 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    acceptedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: 'acc_employee05_ch004',
+    username: 'employee05',
+    challengeId: 'ch004',
+    status: 'Accepted',
+    committedDate: new Date(Date.now() + 6 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
     acceptedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
   }
 ];
