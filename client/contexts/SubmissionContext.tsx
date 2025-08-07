@@ -48,10 +48,10 @@ interface SubmissionContextType {
 const SubmissionContext = createContext<SubmissionContextType | undefined>(undefined);
 
 // Helper function to convert File to base64 string with size validation
-const fileToBase64 = (file: File): Promise<string> => {
+const fileToBase64 = (file: File, isVideo: boolean = false): Promise<string> => {
   return new Promise((resolve, reject) => {
-    // File size limit: 5MB per file (increased from 2MB)
-    const MAX_FILE_SIZE = 5 * 1024 * 1024; // 5MB
+    // Realistic localStorage limits: 2MB for regular files, 8MB max for videos due to base64 overhead
+    const MAX_STORAGE_SIZE = isVideo ? 8 * 1024 * 1024 : 2 * 1024 * 1024;
 
     // Format file size for user-friendly display
     const formatFileSize = (bytes: number): string => {
@@ -60,8 +60,11 @@ const fileToBase64 = (file: File): Promise<string> => {
       return `${(bytes / 1024 / 1024).toFixed(1)} MB`;
     };
 
-    if (file.size > MAX_FILE_SIZE) {
-      reject(new Error(`File "${file.name}" is too large (${formatFileSize(file.size)}). Maximum size is 5MB. Please compress your file or use a cloud storage link instead.`));
+    // Check if file would exceed realistic storage limits (accounting for 33% base64 overhead)
+    const estimatedStorageSize = file.size * 1.33;
+    if (estimatedStorageSize > MAX_STORAGE_SIZE) {
+      const maxSizeLabel = isVideo ? '8MB' : '2MB';
+      reject(new Error(`File "${file.name}" is too large for browser storage (${formatFileSize(file.size)}). Maximum size is ${maxSizeLabel}. Please use cloud storage links for larger files.`));
       return;
     }
 
