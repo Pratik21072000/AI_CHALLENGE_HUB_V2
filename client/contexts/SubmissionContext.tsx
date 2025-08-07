@@ -232,7 +232,7 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
   const [submissions, setSubmissions] = useState<ChallengeSubmission[]>([]);
 
   // We'll use a ref to avoid circular dependency issues
-  const updateAcceptanceStatusRef = React.useRef<
+  const updateAcceptanceStatusRef = useRef<
     | ((
         username: string,
         challengeId: string,
