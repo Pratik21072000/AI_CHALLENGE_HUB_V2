@@ -1,6 +1,6 @@
 // Storage Service - JavaScript version
-import { mssqlStorageService } from './mssqlStorageService.js';
-import { localStorageService } from './localStorageService.js';
+import { mssqlStorageService } from './mssqlStorageService';
+import { localStorageService } from './localStorageService';
 
 class StorageService {
   constructor() {
