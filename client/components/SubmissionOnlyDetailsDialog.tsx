@@ -218,17 +218,17 @@ export default function SubmissionOnlyDetailsDialog({
           )}
 
           {/* Demo Video */}
-          {submission?.videoFile && (
+          {(submission?.videoFile || submissionDetails?.videoFile) && (
             <div>
               <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
                 <Video className="w-5 h-5" />
                 Demo Video
               </h3>
               <VideoPlayer
-                videoUrl={getVideoUrl(submission.videoFile.fileUrl) || ''}
-                fileName={submission.videoFile.fileName}
+                videoUrl={getVideoUrl((submission?.videoFile || submissionDetails?.videoFile)?.fileUrl) || ''}
+                fileName={(submission?.videoFile || submissionDetails?.videoFile)?.fileName || 'demo-video'}
                 showDownloadButton={true}
-                onDownload={() => downloadFile(submission.videoFile!.fileUrl)}
+                onDownload={() => downloadFile((submission?.videoFile || submissionDetails?.videoFile)!.fileUrl)}
                 className="mb-6"
               />
             </div>
