@@ -971,7 +971,7 @@ export default function Index() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Stats Cards - Consistent for all roles */}
         <div
-          className={`grid grid-cols-1 gap-6 mb-8 ${user?.role === "Management" || user?.role === "Admin" ? "md:grid-cols-4" : "md:grid-cols-3"}`}
+          className={`grid grid-cols-1 gap-6 mb-8 ${user?.role === "Management" || user?.role === "Admin" ? "md:grid-cols-5" : "md:grid-cols-3"}`}
         >
           <Card className="cursor-pointer hover:shadow-md transition-shadow duration-200">
             <CardContent className="p-6">
