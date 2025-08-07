@@ -20,7 +20,9 @@ import {
   AlertTriangle,
   History,
   ChevronDown,
-  Video
+  Video,
+  Edit,
+  Trash2
 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import ManagerAuditHistory from '@/components/ManagerAuditHistory';
