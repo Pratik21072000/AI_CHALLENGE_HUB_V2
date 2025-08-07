@@ -74,6 +74,18 @@ export default function ReviewChallenges() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isAuditLogExpanded, setIsAuditLogExpanded] = useState(false);
 
+  // Challenge management state
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean;
+    challengeId: string | null;
+    challengeTitle: string;
+  }>({
+    open: false,
+    challengeId: null,
+    challengeTitle: ''
+  });
+  const [isDeletingChallenge, setIsDeletingChallenge] = useState(false);
+
   // Access control - only managers can access this page
   if (!user || (user.role !== 'Management' && user.role !== 'Admin')) {
     return (
