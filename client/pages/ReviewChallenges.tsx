@@ -62,6 +62,56 @@ export default function ReviewChallenges() {
     return null;
   };
 
+  // Check if current user can edit/delete a challenge
+  const canManageChallenge = (challenge: any): boolean => {
+    if (!user || !challenge) return false;
+
+    // Admins can manage all challenges
+    if (user.role === 'Admin') return true;
+
+    // Challenge creator can manage their own challenges
+    return challenge.createdBy === user.name || challenge.createdBy === user.username;
+  };
+
+  // Handle challenge deletion
+  const handleDeleteChallenge = (challengeId: string, challengeTitle: string) => {
+    setDeleteDialog({
+      open: true,
+      challengeId,
+      challengeTitle
+    });
+  };
+
+  // Confirm challenge deletion
+  const confirmDeleteChallenge = async () => {
+    if (!deleteDialog.challengeId) return;
+
+    setIsDeletingChallenge(true);
+    try {
+      // Here you would typically call an API to delete the challenge
+      // For now, we'll show a message since we're using mock data
+      console.log('Deleting challenge:', deleteDialog.challengeId);
+
+      // In a real app, you'd call something like:
+      // await challengeService.deleteChallenge(deleteDialog.challengeId);
+
+      alert('Challenge deletion is not implemented in this demo. In a real application, this would permanently delete the challenge and all associated submissions.');
+
+      setDeleteDialog({ open: false, challengeId: null, challengeTitle: '' });
+    } catch (error) {
+      console.error('Failed to delete challenge:', error);
+      alert('Failed to delete challenge. Please try again.');
+    } finally {
+      setIsDeletingChallenge(false);
+    }
+  };
+
+  // Handle challenge editing
+  const handleEditChallenge = (challengeId: string) => {
+    // Navigate to edit challenge page
+    window.open(`/create-challenge?edit=${challengeId}`, '_blank');
+  };
+
   const [reviewDialog, setReviewDialog] = useState<{
     open: boolean;
     action: ReviewAction | null;
