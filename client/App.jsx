@@ -115,14 +115,11 @@ const App = () => {
       console.log('🛠️ State debugging utilities loaded. Use fixMyState() if needed.');
     });
 
-    // Initialize demo data for localStorage persistence (without clearing existing data)
+    // Initialize demo data for localStorage persistence (force update for active counts fix)
     import('./utils/demoDataInitializer').then(({ initializeDemoData }) => {
-      // Only initialize if no data exists
-      const hasExistingData = localStorage.getItem('challengeHub_challenges') ||
-                              localStorage.getItem('challengeHub_acceptances');
-      if (!hasExistingData) {
-        initializeDemoData();
-      }
+      // Force initialize to ensure demo acceptances are populated for active counts
+      console.log('🚀 Force initializing demo data for active count fix...');
+      initializeDemoData();
     });
 
     // Validate demo data in development (no auto-refresh)
