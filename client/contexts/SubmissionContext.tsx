@@ -207,6 +207,23 @@ export function SubmissionProvider({ children }: SubmissionProviderProps) {
     | null
   >(null);
 
+  // Listen for challenge deletion events to clean up submissions
+  useEffect(() => {
+    const handleChallengeDeleted = (event: CustomEvent) => {
+      const { challengeId } = event.detail;
+      console.log(`🧹 Cleaning up submissions for deleted challenge: ${challengeId}`);
+
+      setSubmissions(prev => {
+        const filtered = prev.filter(sub => sub.challengeId !== challengeId);
+        localStorage.setItem('challengeHub_submissions', JSON.stringify(filtered));
+        return filtered;
+      });
+    };
+
+    window.addEventListener('challengeHub:challengeDeleted', handleChallengeDeleted as EventListener);
+    return () => window.removeEventListener('challengeHub:challengeDeleted', handleChallengeDeleted as EventListener);
+  }, []);
+
   // Load submissions from localStorage on mount and migrate old format
   useEffect(() => {
     const storedSubmissions = localStorage.getItem("challengeHub_submissions");
