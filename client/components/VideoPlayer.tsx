@@ -154,6 +154,37 @@ export default function VideoPlayer({
     }
   };
 
+  // Handle placeholder videos (files too large or failed to store)
+  if (isPlaceholder || videoUrl === 'too-large' || videoUrl === 'storage-failed' || videoUrl === 'processing-failed') {
+    return (
+      <Card className={`w-full ${className}`}>
+        <CardContent className="p-6">
+          <div className="flex flex-col items-center text-center space-y-4">
+            <AlertTriangle className="w-12 h-12 text-blue-500" />
+            <div>
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">Video File Too Large</h3>
+              <p className="text-sm text-gray-600 mb-4">
+                {recommendedAction || 'This video file could not be stored due to size limitations.'}
+              </p>
+              <p className="text-xs text-gray-500 mb-4">
+                File: {fileName} ({((videoPlayerProps as any).fileSize / 1024 / 1024).toFixed(1)}MB)
+              </p>
+              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
+                <h4 className="font-semibold text-blue-800 mb-2">Recommended Solutions:</h4>
+                <ul className="text-sm text-blue-700 space-y-1">
+                  <li>• Upload to YouTube and share the link</li>
+                  <li>• Use Google Drive or Dropbox</li>
+                  <li>• Compress the video file</li>
+                  <li>• Include the link in your solution description</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </CardContent>
+      </Card>
+    );
+  }
+
   if (hasError) {
     return (
       <Card className={`w-full ${className}`}>
