@@ -79,6 +79,41 @@ import NotFound from "./pages/NotFound";
 const queryClient = new QueryClient();
 
 const App = () => {
+  // Global error handling for network issues
+  useEffect(() => {
+    // Handle unhandled promise rejections (network errors, etc.)
+    const handleUnhandledRejection = (event: PromiseRejectionEvent) => {
+      if (event.reason?.message?.includes('Failed to fetch') ||
+          event.reason?.name === 'NetworkError' ||
+          event.reason?.message?.includes('fetch')) {
+        console.warn('🌐 Network error detected, but app will continue working:', event.reason);
+        event.preventDefault(); // Prevent the error from showing in console
+      }
+    };
+
+    // Handle global fetch errors
+    const originalFetch = window.fetch;
+    window.fetch = async (...args) => {
+      try {
+        return await originalFetch(...args);
+      } catch (error) {
+        if (error instanceof Error && error.message.includes('Failed to fetch')) {
+          console.warn('🌐 Fetch error caught and handled:', error.message);
+          // Return a rejected promise that can be handled by calling code
+          throw error;
+        }
+        throw error;
+      }
+    };
+
+    window.addEventListener('unhandledrejection', handleUnhandledRejection);
+
+    return () => {
+      window.removeEventListener('unhandledrejection', handleUnhandledRejection);
+      window.fetch = originalFetch;
+    };
+  }, []);
+
   // Initialize MySQL backend and monitor data persistence
   useEffect(() => {
     console.log('🚀 Challenge Hub App Starting - Initializing MySQL Backend');
