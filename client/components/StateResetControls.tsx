@@ -10,6 +10,16 @@ export default function StateResetControls() {
   const [isResetting, setIsResetting] = useState(false);
   const [diagnosis, setDiagnosis] = useState<any>(null);
 
+  // Auto-diagnose on mount to show current issues
+  React.useEffect(() => {
+    const result = diagnoseStuckStates();
+    setDiagnosis(result);
+
+    if (result.issues.length > 0) {
+      console.log('🔍 Auto-detected stuck states:', result.issues);
+    }
+  }, []);
+
   const handleFullReset = async () => {
     setIsResetting(true);
     try {
