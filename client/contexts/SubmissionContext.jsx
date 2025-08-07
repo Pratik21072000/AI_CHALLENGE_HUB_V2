@@ -1,6 +1,5 @@
 import React, { createContext, useContext, useState, useEffect } from "react";
 import { useAuth } from "./AuthContext";
-import { apiService } from "@/services/api";
 
 const SubmissionContext = createContext(undefined);
 
@@ -8,30 +7,28 @@ export function SubmissionProvider({ children }) {
   const [submissions, setSubmissions] = useState([]);
   const { user } = useAuth();
 
-  // Load submissions from localStorage on mount
+  // Load submissions from MSSQL database
   useEffect(() => {
-    const loadSubmissions = () => {
+    const loadSubmissions = async () => {
       try {
-        const stored = localStorage.getItem('challengeHub_submissions');
-        if (stored) {
-          const parsed = JSON.parse(stored);
-          setSubmissions(parsed);
-          console.log('✅ Loaded submissions from localStorage:', parsed.length, 'records');
+        console.log('🔄 Loading submissions from MSSQL database...');
+        const response = await fetch('/api/mssql/submissions');
+        if (response.ok) {
+          const data = await response.json();
+          setSubmissions(data);
+          console.log('✅ Loaded submissions from MSSQL:', data.length, 'records');
+        } else {
+          console.error('❌ Failed to load submissions from MSSQL:', response.status);
+          setSubmissions([]);
         }
       } catch (error) {
-        console.error('❌ Error loading submissions:', error);
+        console.error('❌ Error loading submissions from MSSQL:', error);
+        setSubmissions([]);
       }
     };
 
     loadSubmissions();
   }, []);
-
-  // Save submissions to localStorage whenever they change
-  useEffect(() => {
-    if (submissions.length >= 0) {
-      localStorage.setItem('challengeHub_submissions', JSON.stringify(submissions));
-    }
-  }, [submissions]);
 
   const submitSolution = async (challengeId, formData) => {
     if (!user) {
@@ -40,37 +37,45 @@ export function SubmissionProvider({ children }) {
     }
 
     try {
-      const submission = {
-        id: `sub_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
-        username: user.username,
-        challengeId,
-        submitted: true,
-        submittedAt: new Date().toISOString(),
-        shortDescription: formData.shortDescription,
-        technologies: formData.technologies,
-        sourceCodeUrl: formData.sourceCodeUrl,
-        hostedAppUrl: formData.hostedAppUrl,
-        status: 'Submitted'
-      };
+      console.log('🔄 Submitting solution to MSSQL database...');
+      const response = await fetch('/api/mssql/submit-solution', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          username: user.username,
+          challengeId,
+          description: formData.shortDescription,
+          technologies: formData.technologies,
+          sourceCodeUrl: formData.sourceCodeUrl,
+          hostedAppUrl: formData.hostedAppUrl
+        })
+      });
 
-      setSubmissions(prev => [...prev, submission]);
-      console.log('✅ Solution submitted:', submission);
-      return true;
+      if (response.ok) {
+        const submission = await response.json();
+        setSubmissions(prev => [...prev, submission]);
+        console.log('✅ Solution submitted to MSSQL:', submission);
+        return true;
+      } else {
+        const error = await response.json();
+        console.error('❌ Failed to submit solution to MSSQL:', error);
+        return false;
+      }
     } catch (error) {
-      console.error('❌ Error submitting solution:', error);
+      console.error('❌ Error submitting solution to MSSQL:', error);
       return false;
     }
   };
 
   const hasUserSubmitted = (username, challengeId) => {
     return submissions.some(sub => 
-      sub.username === username && sub.challengeId === challengeId
+      sub.username === username && sub.challenge_id === challengeId
     );
   };
 
   const getUserSubmission = (username, challengeId) => {
     return submissions.find(sub => 
-      sub.username === username && sub.challengeId === challengeId
+      sub.username === username && sub.challenge_id === challengeId
     ) || null;
   };
 
@@ -79,7 +84,23 @@ export function SubmissionProvider({ children }) {
   };
 
   const getChallengeSubmissions = (challengeId) => {
-    return submissions.filter(sub => sub.challengeId === challengeId);
+    return submissions.filter(sub => sub.challenge_id === challengeId);
+  };
+
+  const refreshSubmissions = async () => {
+    try {
+      console.log('🔄 Refreshing submissions from MSSQL database...');
+      const response = await fetch('/api/mssql/submissions');
+      if (response.ok) {
+        const data = await response.json();
+        setSubmissions(data);
+        console.log('✅ Refreshed submissions from MSSQL:', data.length, 'records');
+      } else {
+        console.error('❌ Failed to refresh submissions from MSSQL');
+      }
+    } catch (error) {
+      console.error('❌ Error refreshing submissions from MSSQL:', error);
+    }
   };
 
   const value = {
@@ -88,7 +109,8 @@ export function SubmissionProvider({ children }) {
     hasUserSubmitted,
     getUserSubmission,
     getUserSubmissions,
-    getChallengeSubmissions
+    getChallengeSubmissions,
+    refreshSubmissions
   };
 
   return (
