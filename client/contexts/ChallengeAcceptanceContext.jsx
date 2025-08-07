@@ -256,9 +256,9 @@ export function ChallengeAcceptanceProvider({ children }) {
         const stored = localStorage.getItem('challengeHub_acceptances');
         if (stored) {
           const parsed = JSON.parse(stored);
-          const userAcceptances = parsed.filter(acc => acc.username === user.username);
-          setAcceptances(userAcceptances);
-          console.log('✅ Refreshed acceptances from localStorage:', userAcceptances.length, 'records');
+          // Load ALL acceptances for dashboard active counts
+          setAcceptances(parsed);
+          console.log('✅ Refreshed acceptances from localStorage:', parsed.length, 'records for all users');
         } else {
           setAcceptances([]);
         }
