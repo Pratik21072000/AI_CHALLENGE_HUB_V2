@@ -8,6 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Upload, FileText } from 'lucide-react';
 import { toast } from '@/hooks/use-toast';
 import { Challenge } from '@shared/types';
 
@@ -30,6 +31,8 @@ interface EditChallengeDialogProps {
 export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }: EditChallengeDialogProps) {
   const { updateChallenge } = useChallenges();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [selectedFiles, setSelectedFiles] = useState<File[]>([]);
+  const [existingAttachments, setExistingAttachments] = useState<string[]>([]);
 
   const form = useForm<ChallengeForm>({
     resolver: zodResolver(challengeSchema),
@@ -49,6 +52,10 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }:
       acceptanceCriteria: challenge.expectedOutcome,
       preferredTechnologies: challenge.tags ? challenge.tags.join(', ') : ''
     });
+
+    // Set existing attachments
+    setExistingAttachments(challenge.attachments || []);
+    setSelectedFiles([]);
   }, [challenge, form]);
 
   const onSubmit = async (data: ChallengeForm) => {
@@ -68,7 +75,8 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }:
         description: data.description,
         fullDescription: data.description,
         expectedOutcome: data.acceptanceCriteria,
-        tags: techArray
+        tags: techArray,
+        attachments: [...existingAttachments, ...selectedFiles.map(file => file.name)]
       });
 
       // Show success notification
@@ -193,6 +201,97 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }:
                 </FormItem>
               )}
             />
+
+            {/* Supporting Documents */}
+            <div className="space-y-3">
+              <div>
+                <label className="text-sm font-medium leading-none">Supporting Documents</label>
+                <p className="text-sm text-muted-foreground">
+                  Upload requirements, specifications, or reference materials
+                </p>
+              </div>
+
+              {/* Existing Attachments */}
+              {existingAttachments.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-gray-700">Current attachments:</p>
+                  {existingAttachments.map((attachment, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 bg-blue-50 rounded border border-blue-200">
+                      <div className="flex items-center">
+                        <FileText className="w-4 h-4 text-blue-600 mr-2" />
+                        <span className="text-sm text-blue-800">{attachment}</span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setExistingAttachments(prev => prev.filter((_, i) => i !== index));
+                        }}
+                        className="text-red-600 hover:text-red-700 hover:bg-red-50"
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
+                <div className="text-center">
+                  <Upload className="mx-auto h-8 w-8 text-gray-400" />
+                  <div className="mt-2">
+                    <label htmlFor="edit-challenge-file-upload" className="cursor-pointer">
+                      <span className="mt-2 block text-sm font-medium text-gray-900">
+                        Upload new files
+                      </span>
+                      <span className="mt-1 block text-xs text-gray-500">
+                        PDF, DOC, PNG, JPG up to 10MB each
+                      </span>
+                    </label>
+                    <input
+                      id="edit-challenge-file-upload"
+                      name="edit-challenge-file-upload"
+                      type="file"
+                      className="sr-only"
+                      multiple
+                      accept=".pdf,.doc,.docx,.png,.jpg,.jpeg"
+                      onChange={(event) => {
+                        const files = Array.from(event.target.files || []);
+                        setSelectedFiles(prev => [...prev, ...files]);
+                      }}
+                    />
+                  </div>
+                </div>
+              </div>
+
+              {selectedFiles.length > 0 && (
+                <div className="space-y-2">
+                  <p className="text-sm font-medium text-gray-700">New files to upload:</p>
+                  {selectedFiles.map((file, index) => (
+                    <div key={index} className="flex items-center justify-between p-2 bg-gray-50 rounded">
+                      <div className="flex items-center">
+                        <FileText className="w-4 h-4 text-gray-400 mr-2" />
+                        <span className="text-sm">{file.name}</span>
+                        <span className="text-xs text-gray-500 ml-2">
+                          ({(file.size / 1024 / 1024).toFixed(2)} MB)
+                        </span>
+                      </div>
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="sm"
+                        onClick={() => {
+                          setSelectedFiles(prev => prev.filter((_, i) => i !== index));
+                        }}
+                      >
+                        Remove
+                      </Button>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
 
             {/* Submit Buttons */}
             <div className="flex justify-end space-x-4 pt-6">
