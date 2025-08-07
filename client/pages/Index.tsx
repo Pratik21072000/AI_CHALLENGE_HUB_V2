@@ -1329,7 +1329,7 @@ export default function Index() {
                   const shouldShowAcceptButton =
                     (challengeStatus.displayStatus === "available" &&
                       canAcceptAny) ||
-                    (isCompletedButReacceptable && canAcceptAny) ||
+                    (isCompletedButReacceptable) || // Allow re-acceptance for rejected/rework without checking canAcceptAny
                     isUserOwnActiveChallenge || // Enable for submitted challenges (Under Review, Pending Review)
                     (isAcceptedButNotSubmitted && canAcceptAny); // Only enable Accepted if user can accept new challenges
 
