@@ -17,13 +17,36 @@ export function SubmissionProvider({ children }) {
           const data = await response.json();
           setSubmissions(data);
           console.log('✅ Loaded submissions from MSSQL:', data.length, 'records');
+        } else if (response.status === 500) {
+          // MSSQL not available, fall back to localStorage
+          console.log('⚠️ MSSQL not available, falling back to localStorage');
+          const stored = localStorage.getItem('challengeHub_submissions');
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            setSubmissions(parsed);
+            console.log('✅ Loaded submissions from localStorage fallback:', parsed.length, 'records');
+          } else {
+            setSubmissions([]);
+          }
         } else {
           console.error('❌ Failed to load submissions from MSSQL:', response.status);
           setSubmissions([]);
         }
       } catch (error) {
-        console.error('❌ Error loading submissions from MSSQL:', error);
-        setSubmissions([]);
+        console.error('❌ Error loading submissions, falling back to localStorage:', error);
+        // Fallback to localStorage
+        try {
+          const stored = localStorage.getItem('challengeHub_submissions');
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            setSubmissions(parsed);
+            console.log('✅ Loaded submissions from localStorage (error fallback):', parsed.length, 'records');
+          } else {
+            setSubmissions([]);
+          }
+        } catch (fallbackError) {
+          setSubmissions([]);
+        }
       }
     };
 
