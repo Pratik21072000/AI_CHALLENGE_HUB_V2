@@ -615,7 +615,7 @@ export default function Index() {
       });
 
       console.log(
-        `�� Total points for challenge ${challengeId}: ${totalPoints}`,
+        `��� Total points for challenge ${challengeId}: ${totalPoints}`,
       );
       return totalPoints;
     },
@@ -730,12 +730,10 @@ export default function Index() {
 
     setIsDeletingChallenge(true);
     try {
-      // Here you would typically call an API to delete the challenge
-      // For now, we'll show a message since this is a demo
-      console.log("Deleting challenge:", deleteDialog.challengeId);
+      // Delete the challenge using the context function
+      deleteChallenge(deleteDialog.challengeId);
 
-      // In a real app, you'd call something like:
-      // await challengeService.deleteChallenge(deleteDialog.challengeId);
+      console.log("✅ Challenge deleted successfully:", deleteDialog.challengeId);
 
       toast({
         title: "Challenge Deleted",
@@ -743,9 +741,6 @@ export default function Index() {
       });
 
       setDeleteDialog({ open: false, challengeId: null, challengeTitle: "" });
-
-      // Refresh the page to update the challenge list
-      window.location.reload();
     } catch (error) {
       console.error("Failed to delete challenge:", error);
       toast({
