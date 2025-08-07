@@ -246,6 +246,8 @@ export function ChallengeAcceptanceProvider({ children }) {
     withdrawChallenge,
     getUserActiveChallenge,
     getUserAcceptedChallenges,
+    getUserAcceptances,
+    getAllUserAcceptances,
     getChallengeAcceptances,
     isUserAccepted,
     refreshAcceptances
