@@ -61,15 +61,15 @@ import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubmission } from "@/contexts/SubmissionContext";
 import { useSubmissionReview } from "@/contexts/SubmissionReviewContext";
-import { useChallengeStatus } from "@/hooks/useChallengeStatus.js";
-import { toast } from "@/hooks/use-toast.js";
+import { useChallengeStatus } from "@/hooks/useChallengeStatus";
+import { toast } from "@/hooks/use-toast";
 import "@/utils/clearStuckChallenge";
 import "@/utils/debugChallenges";
-import { scoringService } from "@/services/scoringService.js";
+import { scoringService } from "@/services/scoringService";
 import {
   debugDashboardState,
   fixCommonStateIssues,
-} from "@/utils/stateDebugger.js";
+} from "@/utils/stateDebugger";
 import { fixChallengeSubmissionFlow } from "@/utils/challengeFlowFixer";
 import { nuclearStateFix, validateSystemHealth } from "@/utils/nuclearStateFix";
 import {
