@@ -378,7 +378,7 @@ export default function SubmitSolutionDialog({
                       Upload demo video
                     </span>
                     <span className="block text-xs text-gray-500 mt-1">
-                      MP4, MOV, AVI, WebM up to 100MB
+                      MP4, MOV, AVI, WebM up to 8MB
                     </span>
                   </label>
                   <input
