@@ -48,6 +48,23 @@ export function SubmissionReviewProvider({ children }: SubmissionReviewProviderP
   const [reviews, setReviews] = useState<SubmissionReview[]>([]);
   const [isLoadingFromStorage, setIsLoadingFromStorage] = useState(true);
 
+  // Listen for challenge deletion events to clean up reviews
+  useEffect(() => {
+    const handleChallengeDeleted = (event: CustomEvent) => {
+      const { challengeId } = event.detail;
+      console.log(`🧹 Cleaning up reviews for deleted challenge: ${challengeId}`);
+
+      setReviews(prev => {
+        const filtered = prev.filter(review => review.challengeId !== challengeId);
+        localStorage.setItem('challengeHub_reviews', JSON.stringify(filtered));
+        return filtered;
+      });
+    };
+
+    window.addEventListener('challengeHub:challengeDeleted', handleChallengeDeleted as EventListener);
+    return () => window.removeEventListener('challengeHub:challengeDeleted', handleChallengeDeleted as EventListener);
+  }, []);
+
   // Helper function to validate submission ID format
   const validateSubmissionId = async (submissionId: string): Promise<boolean> => {
     if (!submissionId || (!submissionId.startsWith('sub') && submissionId.includes('-ch'))) {
