@@ -32,7 +32,8 @@ export default function VideoPlayer({
   showDownloadButton = true,
   onDownload,
   isPlaceholder = false,
-  recommendedAction
+  recommendedAction,
+  fileSize
 }: VideoPlayerProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
