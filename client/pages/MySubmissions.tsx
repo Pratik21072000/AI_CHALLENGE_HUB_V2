@@ -125,6 +125,12 @@ export default function MySubmissions() {
           status = 'Accepted';
       }
 
+      // Get points for approved submissions
+      let pointsEarned: number | undefined;
+      if (status === 'Approved' && review) {
+        pointsEarned = review.pointsAwarded || challenge?.points;
+      }
+
       return {
         id: acceptance.id || `${challenge?.id}-${acceptance.username}-${acceptance.acceptedAt}`,
         submitterName: getUserDisplayName(acceptance.username),
@@ -137,6 +143,7 @@ export default function MySubmissions() {
         status,
         hasSubmission: !!submission?.submitted,
         shortDescription: submission?.shortDescription,
+        pointsEarned,
         challenge // Include challenge reference for sorting
       };
     }).filter(item => item.challengeTitle !== 'Unknown Challenge'); // Only include valid challenges
