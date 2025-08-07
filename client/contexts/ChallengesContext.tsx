@@ -172,6 +172,52 @@ export function ChallengesProvider({ children }: { children: ReactNode }) {
     }
   }, []);
 
+  // Listen for storage events to sync across tabs/users
+  useEffect(() => {
+    const handleStorageChange = (event: StorageEvent) => {
+      if (event.key === 'challengeHub_challenges' && event.newValue) {
+        try {
+          const updatedChallenges = JSON.parse(event.newValue);
+          setChallenges(updatedChallenges);
+          console.log('🔄 Challenges updated from another tab/user');
+        } catch (error) {
+          console.error('Error parsing challenges from storage event:', error);
+        }
+      }
+    };
+
+    window.addEventListener('storage', handleStorageChange);
+    return () => window.removeEventListener('storage', handleStorageChange);
+  }, []);
+
+  // Listen for custom events for same-tab updates
+  useEffect(() => {
+    const handleChallengeEvents = () => {
+      // Reload challenges from localStorage when events are triggered
+      const storedChallenges = localStorage.getItem('challengeHub_challenges');
+      if (storedChallenges) {
+        try {
+          const parsed = JSON.parse(storedChallenges);
+          const sortedChallenges = sortChallengesByLatest(parsed);
+          setChallenges(sortedChallenges);
+          console.log('🔄 Challenges refreshed from custom event');
+        } catch (error) {
+          console.error('Error refreshing challenges from event:', error);
+        }
+      }
+    };
+
+    window.addEventListener('challengeHub:challengesChanged', handleChallengeEvents);
+    window.addEventListener('challengeHub:challengeUpdated', handleChallengeEvents);
+    window.addEventListener('challengeHub:challengeDeleted', handleChallengeEvents);
+
+    return () => {
+      window.removeEventListener('challengeHub:challengesChanged', handleChallengeEvents);
+      window.removeEventListener('challengeHub:challengeUpdated', handleChallengeEvents);
+      window.removeEventListener('challengeHub:challengeDeleted', handleChallengeEvents);
+    };
+  }, []);
+
   // Load challenges from localStorage first, then sync with API
   useEffect(() => {
     const loadChallenges = async () => {
