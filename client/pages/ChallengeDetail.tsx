@@ -334,10 +334,11 @@ export default function ChallengeDetail() {
 
   // Check if challenge is in a completed/final state (approved, rejected, needs rework)
   // Exclude withdrawn to allow re-acceptance
+  // Also exclude if challenge is currently active (re-accepted after rejection/rework)
   const isCompleted = userChallengeStatus
     ? ["Approved", "Rejected", "Needs Rework"].includes(
         userChallengeStatus.effectiveStatus,
-      )
+      ) && !userChallengeStatus.isActive // If isActive is true, don't treat as completed
     : false;
 
   const hasUserSubmittedSolution = user
