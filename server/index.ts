@@ -68,26 +68,26 @@ export function createServer() {
   app.get("/api/users/:username", getUserData);
   app.get("/api/users", getAllUsers);
 
-  // MySQL API routes
-  app.use("/api/mysql", mysqlRouter);
+  // MSSQL API routes
+  app.use("/api/mssql", mssqlRouter);
 
-  // Initialize MySQL connection if environment variables are available
-  if (process.env.MYSQL_HOST && process.env.MYSQL_USER && process.env.MYSQL_PASSWORD && process.env.MYSQL_DATABASE) {
-    console.log('🔄 Initializing MySQL connection...');
+  // Initialize MSSQL connection if environment variables are available
+  if (process.env.MSSQL_SERVER && process.env.MSSQL_USER && process.env.MSSQL_PASSWORD && process.env.MSSQL_DATABASE) {
+    console.log('🔄 Initializing MSSQL connection...');
     try {
-      initializeMySQL({
-        host: process.env.MYSQL_HOST,
-        port: parseInt(process.env.MYSQL_PORT || '3306'),
-        user: process.env.MYSQL_USER,
-        password: process.env.MYSQL_PASSWORD,
-        database: process.env.MYSQL_DATABASE
+      initializeMSSQL({
+        server: process.env.MSSQL_SERVER,
+        port: parseInt(process.env.MSSQL_PORT || '1433'),
+        user: process.env.MSSQL_USER,
+        password: process.env.MSSQL_PASSWORD,
+        database: process.env.MSSQL_DATABASE
       });
-      console.log('✅ MySQL connection initialized');
+      console.log('✅ MSSQL connection initialized');
     } catch (error) {
-      console.error('❌ MySQL initialization failed:', error);
+      console.error('❌ MSSQL initialization failed:', error);
     }
   } else {
-    console.log('⚠️ MySQL environment variables not found - MySQL features disabled');
+    console.log('⚠️ MSSQL environment variables not found - MSSQL features disabled');
   }
 
   return app;
