@@ -1035,6 +1035,28 @@ export default function Index() {
               </CardContent>
             </Card>
           )}
+
+          {/* Pending Reviews Card - Only for Admin/Manager */}
+          {(user?.role === "Management" || user?.role === "Admin") && (
+            <Card
+              className="cursor-pointer hover:shadow-md transition-shadow duration-200"
+              onClick={() => window.location.href = '/review-challenges'}
+            >
+              <CardContent className="p-6">
+                <div className="flex items-center">
+                  <Clock className="h-8 w-8 text-orange-500" />
+                  <div className="ml-4">
+                    <p className="text-heading-primary text-gray-900">
+                      {getPendingReviewsCount()}
+                    </p>
+                    <p className="text-small-primary text-gray-600">
+                      Pending Reviews
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
 
         {/* Filter Challenges Section */}
