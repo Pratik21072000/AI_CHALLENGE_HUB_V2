@@ -412,6 +412,15 @@ export default function Index() {
     return calculateUserEarnedPoints(challengeId);
   };
 
+  const getPendingReviewsCount = () => {
+    // Count submissions that are ready for manager review
+    return submissions.filter(
+      (sub) =>
+        sub.submitted &&
+        (sub.status === "Submitted" || sub.status === "Under Review" || sub.status === "Pending Review")
+    ).length;
+  };
+
   // Track last toast to prevent spam
   const [lastToastTime, setLastToastTime] = React.useState<number>(0);
 
