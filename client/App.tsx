@@ -54,6 +54,7 @@ if (import.meta.env.DEV) {
   import('./utils/acceptanceSynchronizer'); // Sync acceptance data between pages
   import('./utils/immediateDOMFix'); // Immediate DOM-based fix
   import('./utils/acceptanceMonitor'); // Monitor acceptance state for demo reliability
+  import('./utils/resetChallengeStates'); // Challenge state reset utilities
   // Removed problematic auto-refresh utilities
   // executeStorageFix removed to stop continuous refresh
 }
