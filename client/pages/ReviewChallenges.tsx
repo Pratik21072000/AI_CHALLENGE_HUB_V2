@@ -283,6 +283,24 @@ export default function ReviewChallenges() {
       }
 
       if (success) {
+        // Find the challenge and employee details for audit log
+        const challenge = challenges.find(c => c.id === challengeId);
+        const employeeName = getUserDisplayName(username);
+
+        // Add audit log entry
+        addAuditLog({
+          challengeId,
+          challengeTitle: challenge?.title || 'Unknown Challenge',
+          employeeName,
+          employeeUsername: username,
+          action: type === 'approve' ? 'Approved' : type === 'reject' ? 'Denied' : 'Rework',
+          reviewerName: user.displayName || user.username,
+          reviewerUsername: user.username,
+          comments: reviewComment.trim() || undefined,
+          reason: type !== 'approve' ? reviewComment.trim() : undefined,
+          pointsAwarded: type === 'approve' ? challenge?.points : undefined
+        });
+
         setReviewDialog({ open: false, action: null });
         setReviewComment("");
         setCustomPenalty("75");
