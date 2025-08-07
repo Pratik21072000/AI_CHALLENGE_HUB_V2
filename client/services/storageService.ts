@@ -82,10 +82,10 @@ class StorageService {
     // Use localStorage as primary storage
     const success = localStorageService.addAcceptance(acceptance);
 
-    // Also try to sync to MySQL if available (non-blocking)
-    if (this.isUsingMySQL()) {
-      mysqlStorageService.addAcceptance(acceptance).catch(error => {
-        console.warn('⚠️ MySQL sync failed for acceptance:', error);
+    // Also try to sync to MSSQL if available (non-blocking)
+    if (this.isUsingMSSQL()) {
+      mssqlStorageService.acceptChallenge(acceptance.username, acceptance.challengeId, acceptance.committedDate).catch(error => {
+        console.warn('⚠️ MSSQL sync failed for acceptance:', error);
       });
     }
 
