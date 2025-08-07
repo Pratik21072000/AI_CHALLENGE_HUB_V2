@@ -19,7 +19,8 @@ import {
   Clock,
   AlertTriangle,
   History,
-  ChevronDown
+  ChevronDown,
+  Video
 } from 'lucide-react';
 import Layout from '@/components/Layout';
 import ManagerAuditHistory from '@/components/ManagerAuditHistory';
