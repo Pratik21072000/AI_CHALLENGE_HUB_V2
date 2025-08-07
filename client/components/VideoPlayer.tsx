@@ -283,8 +283,8 @@ export default function VideoPlayer({
                       size="sm"
                       className="text-white hover:bg-white hover:bg-opacity-20 h-8 px-2"
                     >
-                      <Download className="w-4 h-4 mr-1" />
-                      <span className="text-xs">Download</span>
+                      <Download className="w-4 h-4 md:mr-1" />
+                      <span className="hidden md:inline text-xs">Download</span>
                     </Button>
                   )}
 
