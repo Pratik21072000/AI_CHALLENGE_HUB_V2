@@ -338,7 +338,7 @@ export default function ChallengeDetail() {
   const isCompleted = userChallengeStatus
     ? ["Approved", "Rejected", "Needs Rework"].includes(
         userChallengeStatus.effectiveStatus,
-      ) && !userChallengeStatus.isActive // If isActive is true, don't treat as completed
+      ) && !userChallengeStatus.isActive && !isAccepted // If isActive or isAccepted, don't treat as completed
     : false;
 
   const hasUserSubmittedSolution = user
