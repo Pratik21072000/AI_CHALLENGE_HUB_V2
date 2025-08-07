@@ -61,7 +61,7 @@ import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
 import { useAuth } from "@/contexts/AuthContext";
 import { useSubmission } from "@/contexts/SubmissionContext";
 import { useSubmissionReview } from "@/contexts/SubmissionReviewContext";
-import { useChallengeStatus } from "@/hooks/useChallengeStatus";
+import { useChallengeStatus } from "@/hooks/useChallengeStatus.js";
 import { toast } from "@/hooks/use-toast.js";
 import "@/utils/clearStuckChallenge";
 import "@/utils/debugChallenges";
