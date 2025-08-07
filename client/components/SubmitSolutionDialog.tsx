@@ -139,7 +139,7 @@ export default function SubmitSolutionDialog({
     const file = event.target.files?.[0];
     if (!file) return;
 
-    const MAX_VIDEO_SIZE = 100 * 1024 * 1024; // 100MB limit for videos
+    const MAX_VIDEO_SIZE = 8 * 1024 * 1024; // 8MB limit for videos (realistic for localStorage)
     const allowedTypes = ['video/mp4', 'video/quicktime', 'video/x-msvideo', 'video/webm'];
 
     // Validate file type
@@ -149,10 +149,16 @@ export default function SubmitSolutionDialog({
       return;
     }
 
-    // Validate file size
+    // Validate file size with helpful guidance
     if (file.size > MAX_VIDEO_SIZE) {
       const sizeMB = (file.size / 1024 / 1024).toFixed(1);
-      alert(`Video file "${file.name}" is too large (${sizeMB}MB). Maximum size is 100MB.\n\nSuggestions:\n• Compress the video using video compression tools\n• Upload to YouTube/Vimeo and share the link\n• Use a shorter video or lower resolution`);
+      const isVeryLarge = file.size > 50 * 1024 * 1024; // 50MB+
+
+      if (isVeryLarge) {
+        alert(`Video file "${file.name}" is very large (${sizeMB}MB).\n\nFor large videos, we recommend:\n• Upload to YouTube (unlisted) and share the link\n• Use Google Drive or Dropbox\n• Include the video link in your solution description\n\nFiles under 8MB can be uploaded directly.`);
+      } else {
+        alert(`Video file "${file.name}" is too large (${sizeMB}MB). Maximum size is 8MB.\n\nSuggestions:\n• Compress the video to reduce file size\n• Use a shorter video clip\n• Upload to cloud storage and share the link`);
+      }
       event.target.value = '';
       return;
     }
