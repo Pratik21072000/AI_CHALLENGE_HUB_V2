@@ -11,13 +11,6 @@ import { Textarea } from '@/components/ui/textarea';
 import { toast } from '@/hooks/use-toast';
 import { Challenge } from '@shared/types';
 
-const techStackOptions = [
-  'React', 'Vue.js', 'Angular', 'Node.js', 'Python', 'Java', 'C#', '.NET',
-  'JavaScript', 'TypeScript', 'PHP', 'Ruby', 'Go', 'Rust', 'Swift', 'Kotlin',
-  'Docker', 'Kubernetes', 'AWS', 'Azure', 'GCP', 'MongoDB', 'PostgreSQL', 'MySQL',
-  'Redis', 'GraphQL', 'REST API', 'Microservices', 'Machine Learning', 'AI',
-  'Blockchain', 'IoT', 'AR/VR', 'Mobile', 'Web3', 'TensorFlow', 'PyTorch'
-];
 
 const challengeSchema = z.object({
   title: z.string().min(10, 'Title must be at least 10 characters'),
