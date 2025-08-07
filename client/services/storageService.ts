@@ -162,8 +162,8 @@ class StorageService {
   }
 
   updateAcceptanceStatus(username: string, challengeId: string, status: string): boolean {
-    // Update in MySQL async (non-blocking)
-    mysqlStorageService.updateAcceptanceStatus(username, challengeId, status);
+    // Update in MSSQL async (non-blocking)
+    mssqlStorageService.updateAcceptanceStatus(username, challengeId, status);
 
     // Also update localStorage cache
     try {
