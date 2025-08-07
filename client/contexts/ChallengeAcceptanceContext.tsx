@@ -47,6 +47,23 @@ export function ChallengeAcceptanceProvider({ children }: ChallengeAcceptancePro
   const [acceptances, setAcceptances] = useState<ChallengeAcceptance[]>([]);
   const [loading, setLoading] = useState(true);
 
+  // Listen for challenge deletion events to clean up acceptances
+  useEffect(() => {
+    const handleChallengeDeleted = (event: CustomEvent) => {
+      const { challengeId } = event.detail;
+      console.log(`🧹 Cleaning up acceptances for deleted challenge: ${challengeId}`);
+
+      setAcceptances(prev => {
+        const filtered = prev.filter(acc => acc.challengeId !== challengeId);
+        localStorage.setItem('challengeHub_acceptances', JSON.stringify(filtered));
+        return filtered;
+      });
+    };
+
+    window.addEventListener('challengeHub:challengeDeleted', handleChallengeDeleted as EventListener);
+    return () => window.removeEventListener('challengeHub:challengeDeleted', handleChallengeDeleted as EventListener);
+  }, []);
+
   // Load acceptances from localStorage when user changes
   useEffect(() => {
     const loadAcceptances = () => {
