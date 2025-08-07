@@ -46,21 +46,6 @@ export const mockChallenges: Challenge[] = [
     createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
     lastUpdated: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString() // 12 hours ago
   },
-  {
-    id: 'ch003',
-    title: 'Mobile App with Push Notifications',
-    description: 'Develop a mobile application using React Native with real-time push notification capabilities.',
-    fullDescription: 'Create a cross-platform mobile app that can send and receive push notifications, with user authentication and offline data synchronization.',
-    expectedOutcome: 'A mobile app available for both iOS and Android that successfully implements push notifications and works offline.',
-    tags: ['React Native', 'Mobile Development', 'Push Notifications', 'Firebase'],
-    status: 'Open' as ChallengeStatus,
-    points: 1800,
-    penaltyPoints: 200,
-    deadline: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 28 days from now
-    createdBy: 'Sarah Wilson',
-    createdAt: new Date().toISOString(), // Now - this is the latest challenge
-    lastUpdated: new Date().toISOString()
-  }
 ];
 
 export const mockUsers: User[] = [
