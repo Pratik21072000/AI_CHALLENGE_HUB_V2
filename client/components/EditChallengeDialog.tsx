@@ -24,10 +24,8 @@ const techStackOptions = [
 const challengeSchema = z.object({
   title: z.string().min(10, 'Title must be at least 10 characters'),
   description: z.string().min(50, 'Description must be at least 50 characters'),
-  expectedOutcome: z.string().min(30, 'Expected outcome must be at least 30 characters'),
-  techStack: z.array(z.string()).optional().default([]),
-  points: z.number().min(0, 'Points must be a positive number'),
-  penaltyPoints: z.number().min(0, 'Penalty points must be a positive number').optional()
+  acceptanceCriteria: z.string().min(30, 'Acceptance criteria must be at least 30 characters'),
+  preferredTechnologies: z.string().optional().default('')
 });
 
 type ChallengeForm = z.infer<typeof challengeSchema>;
@@ -47,10 +45,8 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }:
     defaultValues: {
       title: challenge.title,
       description: challenge.description,
-      expectedOutcome: challenge.expectedOutcome,
-      techStack: challenge.tags || [],
-      points: challenge.points,
-      penaltyPoints: challenge.penaltyPoints || 0
+      acceptanceCriteria: challenge.expectedOutcome,
+      preferredTechnologies: challenge.tags ? challenge.tags.join(', ') : ''
     }
   });
 
@@ -59,10 +55,8 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }:
     form.reset({
       title: challenge.title,
       description: challenge.description,
-      expectedOutcome: challenge.expectedOutcome,
-      techStack: challenge.tags || [],
-      points: challenge.points,
-      penaltyPoints: challenge.penaltyPoints || 0
+      acceptanceCriteria: challenge.expectedOutcome,
+      preferredTechnologies: challenge.tags ? challenge.tags.join(', ') : ''
     });
   }, [challenge, form]);
 
@@ -74,14 +68,16 @@ export default function EditChallengeDialog({ challenge, isOpen, onOpenChange }:
       await new Promise(resolve => setTimeout(resolve, 1000));
 
       // Update challenge using context
+      const techArray = data.preferredTechnologies
+        ? data.preferredTechnologies.split(',').map(tech => tech.trim()).filter(tech => tech.length > 0)
+        : [];
+
       updateChallenge(challenge.id, {
         title: data.title,
         description: data.description,
         fullDescription: data.description,
-        expectedOutcome: data.expectedOutcome,
-        tags: data.techStack,
-        points: data.points,
-        penaltyPoints: data.penaltyPoints
+        expectedOutcome: data.acceptanceCriteria,
+        tags: techArray
       });
 
       // Show success notification
