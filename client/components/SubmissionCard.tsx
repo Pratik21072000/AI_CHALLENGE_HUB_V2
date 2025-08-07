@@ -286,11 +286,14 @@ export default function SubmissionCard({
                 {submission.status}
               </Badge>
               
-              {/* Thumbs-up for approved submissions */}
-              {submission.status === 'Approved' && (
-                <Button variant="ghost" size="sm" className="text-green-600 hover:text-green-800 p-1">
-                  <ThumbsUp className="w-4 h-4" />
-                </Button>
+              {/* Points display for approved submissions */}
+              {submission.status === 'Approved' && submission.pointsEarned && (
+                <div className="flex items-center space-x-1 bg-green-100 px-2 py-1 rounded">
+                  <ThumbsUp className="w-4 h-4 text-green-600" />
+                  <span className="text-sm font-medium text-green-700">
+                    +{submission.pointsEarned} pts
+                  </span>
+                </div>
               )}
             </div>
           </div>
