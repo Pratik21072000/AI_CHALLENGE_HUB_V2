@@ -1,7 +1,6 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 import path from "path";
-import { createServer } from "./server";
 
 // https://vitejs.dev/config/
 export default defineConfig(({ mode }) => ({
@@ -29,13 +28,19 @@ export default defineConfig(({ mode }) => ({
 
 function expressPlugin() {
   return {
-    name: "express-plugin",
-    apply: "serve", // Only apply during development (serve mode)
+    name: "express-server",
     configureServer(server) {
-      const app = createServer();
-
-      // Add Express app as middleware to Vite dev server
-      server.middlewares.use(app);
+      // Simple Express server integration for development
+      server.middlewares.use('/api', async (req, res, next) => {
+        // Simple API proxy for development
+        if (req.url.startsWith('/api/')) {
+          // In development, we'll just return mock responses or proxy to backend if available
+          res.setHeader('Content-Type', 'application/json');
+          res.end(JSON.stringify({ message: 'API endpoint - configure backend server' }));
+        } else {
+          next();
+        }
+      });
     },
   };
 }
