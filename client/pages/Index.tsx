@@ -686,21 +686,24 @@ export default function Index() {
   const canManageChallenge = (challenge: Challenge): boolean => {
     if (!user || !challenge) return false;
 
-    // Admins can manage all challenges
-    if (user.role === "Admin") return true;
+    // Admins and Management can manage all challenges
+    if (user.role === "Admin" || user.role === "Management") return true;
 
-    // Check if current user is the creator
+    // Check if current user is the creator (check multiple possible matches)
     const isCreator = challenge.createdBy === user.name ||
                      challenge.createdBy === user.username ||
                      challenge.createdBy === user.displayName;
 
     console.log('🔍 Checking canManageChallenge:', {
       challenge: challenge.id,
+      challengeTitle: challenge.title,
       challengeCreatedBy: challenge.createdBy,
+      userRole: user.role,
       userName: user.name,
       userUsername: user.username,
       userDisplayName: user.displayName,
-      isCreator
+      isCreator,
+      canManage: isCreator || user.role === "Admin" || user.role === "Management"
     });
 
     return isCreator;
