@@ -41,21 +41,7 @@ interface SubmissionReviewProviderProps {
 
 export function SubmissionReviewProvider({ children }: SubmissionReviewProviderProps) {
   const { user } = useAuth();
-
-  // Defensive hook calls with error boundaries
-  let submissionContext;
-  try {
-    submissionContext = useSubmission();
-  } catch (error) {
-    console.error('❌ Error accessing SubmissionContext:', error);
-    // Provide fallback values
-    submissionContext = {
-      submissions: [],
-      updateSubmissionStatus: undefined
-    };
-  }
-
-  const { submissions, updateSubmissionStatus } = submissionContext;
+  const { submissions, updateSubmissionStatus } = useSubmission();
   const { getChallengeAcceptances, updateAcceptanceStatus } = useChallengeAcceptance();
   const { getChallenge } = useChallenges();
   const [reviews, setReviews] = useState<SubmissionReview[]>([]);
