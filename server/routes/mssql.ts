@@ -1,13 +1,13 @@
-// Challenge Hub MSSQL Routes
+// Challenge Hub MSSQL Routes using Sequelize ORM with Raw SQL
 import express from 'express';
-import sql from 'mssql';
+import { Sequelize, QueryTypes } from 'sequelize';
 
 const router = express.Router();
 
-// MSSQL connection configuration
-let mssqlPool: sql.ConnectionPool | null = null;
+// Sequelize MSSQL connection
+let sequelize: Sequelize | null = null;
 
-// Initialize MSSQL connection pool
+// Initialize Sequelize MSSQL connection
 function initializeMSSQL(config: {
   server: string;
   port: number;
@@ -15,68 +15,73 @@ function initializeMSSQL(config: {
   password: string;
   database: string;
 }) {
-  const connectionConfig: sql.config = {
-    server: config.server,
-    port: config.port,
-    user: config.user,
-    password: config.password,
-    database: config.database,
-    options: {
-      encrypt: true, // Use encryption for Azure SQL
-      trustServerCertificate: true // For self-signed certificates
+  const connectionString = `mssql://${config.user}:${config.password}@${config.server}:${config.port}/${config.database}`;
+  
+  sequelize = new Sequelize(connectionString, {
+    dialect: 'mssql',
+    dialectOptions: {
+      options: {
+        encrypt: true, // Use encryption for Azure SQL
+        trustServerCertificate: true // For self-signed certificates
+      }
     },
     pool: {
       max: 10,
       min: 0,
-      idleTimeoutMillis: 30000
-    }
-  };
-
-  mssqlPool = new sql.ConnectionPool(connectionConfig);
-  
-  mssqlPool.connect((err) => {
-    if (err) {
-      console.error('❌ Failed to connect to MSSQL:', err);
-    } else {
-      console.log('✅ Connected to MSSQL database');
-    }
+      acquire: 30000,
+      idle: 10000
+    },
+    logging: (msg) => console.log('🗄️ MSSQL:', msg)
   });
+
+  // Test the connection
+  sequelize.authenticate()
+    .then(() => {
+      console.log('✅ Sequelize MSSQL connection established successfully');
+    })
+    .catch((err) => {
+      console.error('❌ Unable to connect to MSSQL via Sequelize:', err);
+    });
 }
 
 // Test MSSQL connection
 router.get('/test', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
     
-    const result = await mssqlPool.request().query('SELECT 1 as test');
+    const result = await sequelize.query('SELECT 1 as test', { type: QueryTypes.SELECT });
     
     res.json({ 
       status: 'success', 
-      message: 'MSSQL connection successful',
-      data: result.recordset
+      message: 'MSSQL Sequelize connection successful',
+      data: result
     });
   } catch (error) {
-    console.error('MSSQL test failed:', error);
-    res.status(500).json({ error: 'MSSQL connection failed' });
+    console.error('MSSQL Sequelize test failed:', error);
+    res.status(500).json({ error: 'MSSQL Sequelize connection failed' });
   }
 });
 
 // Get user by username
 router.get('/users/:username', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
     const { username } = req.params;
     
-    const result = await mssqlPool.request()
-      .input('username', sql.VarChar, username)
-      .query('SELECT * FROM users WHERE username = @username');
+    const result = await sequelize.query(
+      'SELECT * FROM users WHERE username = :username',
+      {
+        replacements: { username },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    res.json(result.recordset[0] || null);
+    res.json(result[0] || null);
   } catch (error) {
     console.error('Error fetching user:', error);
     res.status(500).json({ error: 'Failed to fetch user' });
@@ -86,33 +91,46 @@ router.get('/users/:username', async (req, res) => {
 // Add points to user
 router.post('/users/:username/add-points', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
     const { username } = req.params;
     const { points, reason } = req.body;
     
-    // Update user points
-    await mssqlPool.request()
-      .input('points', sql.Int, points)
-      .input('username', sql.VarChar, username)
-      .query('UPDATE users SET total_points = total_points + @points WHERE username = @username');
+    // Update user points using raw SQL
+    await sequelize.query(
+      'UPDATE users SET total_points = total_points + :points WHERE username = :username',
+      {
+        replacements: { points, username },
+        type: QueryTypes.UPDATE
+      }
+    );
 
     // Get user ID for points history
-    const userResult = await mssqlPool.request()
-      .input('username', sql.VarChar, username)
-      .query('SELECT id FROM users WHERE username = @username');
+    const userResult = await sequelize.query(
+      'SELECT id FROM users WHERE username = :username',
+      {
+        replacements: { username },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    if (userResult.recordset.length > 0) {
-      // Record in points history
-      await mssqlPool.request()
-        .input('userId', sql.Int, userResult.recordset[0].id)
-        .input('username', sql.VarChar, username)
-        .input('points', sql.Int, points)
-        .input('reason', sql.VarChar, reason)
-        .query(`INSERT INTO user_points_history (user_id, username, action_type, points_change, reason) 
-                VALUES (@userId, @username, 'points_awarded', @points, @reason)`);
+    if (userResult.length > 0) {
+      // Record in points history using raw SQL
+      await sequelize.query(
+        `INSERT INTO user_points_history (user_id, username, action_type, points_change, reason) 
+         VALUES (:userId, :username, 'points_awarded', :points, :reason)`,
+        {
+          replacements: { 
+            userId: (userResult[0] as any).id,
+            username,
+            points,
+            reason
+          },
+          type: QueryTypes.INSERT
+        }
+      );
     }
 
     res.json({ success: true, message: 'Points added successfully' });
@@ -125,49 +143,67 @@ router.post('/users/:username/add-points', async (req, res) => {
 // Accept challenge
 router.post('/accept-challenge', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
     const { username, challengeId, committedDate } = req.body;
 
-    // Get user ID
-    const userResult = await mssqlPool.request()
-      .input('username', sql.VarChar, username)
-      .query('SELECT id FROM users WHERE username = @username');
+    // Get user ID using raw SQL
+    const userResult = await sequelize.query(
+      'SELECT id FROM users WHERE username = :username',
+      {
+        replacements: { username },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    if (userResult.recordset.length === 0) {
+    if (userResult.length === 0) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    const userId = userResult.recordset[0].id;
+    const userId = (userResult[0] as any).id;
 
-    // Check for existing active challenges
-    const activeResult = await mssqlPool.request()
-      .input('username', sql.VarChar, username)
-      .query(`SELECT COUNT(*) as count FROM challenge_acceptances 
-              WHERE username = @username AND status IN ('Accepted', 'Submitted', 'Pending Review', 'Under Review')`);
+    // Check for existing active challenges using raw SQL
+    const activeResult = await sequelize.query(
+      `SELECT COUNT(*) as count FROM challenge_acceptances 
+       WHERE username = :username AND status IN ('Accepted', 'Submitted', 'Pending Review', 'Under Review')`,
+      {
+        replacements: { username },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    if (activeResult.recordset[0].count > 0) {
+    if ((activeResult[0] as any).count > 0) {
       return res.status(400).json({ error: 'User already has an active challenge' });
     }
 
-    // Insert new acceptance
-    const insertResult = await mssqlPool.request()
-      .input('userId', sql.Int, userId)
-      .input('username', sql.VarChar, username)
-      .input('challengeId', sql.VarChar, challengeId)
-      .input('committedDate', sql.DateTime, new Date(committedDate))
-      .query(`INSERT INTO challenge_acceptances (user_id, username, challenge_id, committed_date) 
-              OUTPUT INSERTED.id
-              VALUES (@userId, @username, @challengeId, @committedDate)`);
+    // Insert new acceptance using raw SQL
+    const insertResult = await sequelize.query(
+      `INSERT INTO challenge_acceptances (user_id, username, challenge_id, committed_date, status, accepted_at) 
+       OUTPUT INSERTED.id
+       VALUES (:userId, :username, :challengeId, :committedDate, 'Accepted', GETDATE())`,
+      {
+        replacements: { 
+          userId,
+          username,
+          challengeId,
+          committedDate: new Date(committedDate)
+        },
+        type: QueryTypes.INSERT
+      }
+    );
 
-    // Fetch and return the created acceptance
-    const result = await mssqlPool.request()
-      .input('id', sql.Int, insertResult.recordset[0].id)
-      .query('SELECT * FROM challenge_acceptances WHERE id = @id');
+    // Fetch and return the created acceptance using raw SQL
+    const result = await sequelize.query(
+      'SELECT * FROM challenge_acceptances WHERE id = :id',
+      {
+        replacements: { id: (insertResult[0] as any).id },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    res.json(result.recordset[0]);
+    res.json(result[0]);
   } catch (error) {
     console.error('Error accepting challenge:', error);
     res.status(500).json({ error: 'Failed to accept challenge' });
@@ -177,17 +213,21 @@ router.post('/accept-challenge', async (req, res) => {
 // Get user acceptances
 router.get('/acceptances/:username', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
     const { username } = req.params;
     
-    const result = await mssqlPool.request()
-      .input('username', sql.VarChar, username)
-      .query('SELECT * FROM challenge_acceptances WHERE username = @username ORDER BY accepted_at DESC');
+    const result = await sequelize.query(
+      'SELECT * FROM challenge_acceptances WHERE username = :username ORDER BY accepted_at DESC',
+      {
+        replacements: { username },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    res.json(result.recordset);
+    res.json(result);
   } catch (error) {
     console.error('Error fetching acceptances:', error);
     res.status(500).json({ error: 'Failed to fetch acceptances' });
@@ -197,56 +237,74 @@ router.get('/acceptances/:username', async (req, res) => {
 // Submit solution
 router.post('/submit-solution', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
     const { username, challengeId, description, technologies, sourceCodeUrl, hostedAppUrl } = req.body;
 
-    // Get user ID
-    const userResult = await mssqlPool.request()
-      .input('username', sql.VarChar, username)
-      .query('SELECT id FROM users WHERE username = @username');
+    // Get user ID using raw SQL
+    const userResult = await sequelize.query(
+      'SELECT id FROM users WHERE username = :username',
+      {
+        replacements: { username },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    if (userResult.recordset.length === 0) {
+    if (userResult.length === 0) {
       return res.status(404).json({ error: 'User not found' });
     }
 
-    const userId = userResult.recordset[0].id;
+    const userId = (userResult[0] as any).id;
 
-    // Get acceptance ID
-    const acceptanceResult = await mssqlPool.request()
-      .input('username', sql.VarChar, username)
-      .input('challengeId', sql.VarChar, challengeId)
-      .query('SELECT id FROM challenge_acceptances WHERE username = @username AND challenge_id = @challengeId');
+    // Get acceptance ID using raw SQL
+    const acceptanceResult = await sequelize.query(
+      'SELECT id FROM challenge_acceptances WHERE username = :username AND challenge_id = :challengeId',
+      {
+        replacements: { username, challengeId },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    if (acceptanceResult.recordset.length === 0) {
+    if (acceptanceResult.length === 0) {
       return res.status(404).json({ error: 'Challenge acceptance not found' });
     }
 
-    const insertResult = await mssqlPool.request()
-      .input('userId', sql.Int, userId)
-      .input('username', sql.VarChar, username)
-      .input('challengeId', sql.VarChar, challengeId)
-      .input('acceptanceId', sql.Int, acceptanceResult.recordset[0].id)
-      .input('description', sql.Text, description)
-      .input('technologies', sql.VarChar, technologies)
-      .input('sourceCodeUrl', sql.VarChar, sourceCodeUrl)
-      .input('hostedAppUrl', sql.VarChar, hostedAppUrl)
-      .query(`INSERT INTO submissions (
+    // Insert submission using raw SQL
+    const insertResult = await sequelize.query(
+      `INSERT INTO submissions (
         user_id, username, challenge_id, acceptance_id, description, 
-        technologies, source_code_url, hosted_app_url
+        technologies, source_code_url, hosted_app_url, status, submitted_at
       ) OUTPUT INSERTED.id VALUES (
-        @userId, @username, @challengeId, @acceptanceId, @description, 
-        @technologies, @sourceCodeUrl, @hostedAppUrl
-      )`);
+        :userId, :username, :challengeId, :acceptanceId, :description, 
+        :technologies, :sourceCodeUrl, :hostedAppUrl, 'Submitted', GETDATE()
+      )`,
+      {
+        replacements: { 
+          userId,
+          username,
+          challengeId,
+          acceptanceId: (acceptanceResult[0] as any).id,
+          description,
+          technologies,
+          sourceCodeUrl,
+          hostedAppUrl
+        },
+        type: QueryTypes.INSERT
+      }
+    );
 
-    // Fetch and return the created submission
-    const result = await mssqlPool.request()
-      .input('id', sql.Int, insertResult.recordset[0].id)
-      .query('SELECT * FROM submissions WHERE id = @id');
+    // Fetch and return the created submission using raw SQL
+    const result = await sequelize.query(
+      'SELECT * FROM submissions WHERE id = :id',
+      {
+        replacements: { id: (insertResult[0] as any).id },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    res.json(result.recordset[0]);
+    res.json(result[0]);
   } catch (error) {
     console.error('Error submitting solution:', error);
     res.status(500).json({ error: 'Failed to submit solution' });
@@ -256,14 +314,16 @@ router.post('/submit-solution', async (req, res) => {
 // Get all acceptances
 router.get('/acceptances', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
-    const result = await mssqlPool.request()
-      .query('SELECT * FROM challenge_acceptances ORDER BY accepted_at DESC');
+    const result = await sequelize.query(
+      'SELECT * FROM challenge_acceptances ORDER BY accepted_at DESC',
+      { type: QueryTypes.SELECT }
+    );
 
-    res.json(result.recordset);
+    res.json(result);
   } catch (error) {
     console.error('Error fetching acceptances:', error);
     res.status(500).json({ error: 'Failed to fetch acceptances' });
@@ -273,18 +333,20 @@ router.get('/acceptances', async (req, res) => {
 // Update acceptance status
 router.put('/acceptances/:username/:challengeId', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
     const { username, challengeId } = req.params;
     const { status } = req.body;
 
-    await mssqlPool.request()
-      .input('status', sql.VarChar, status)
-      .input('username', sql.VarChar, username)
-      .input('challengeId', sql.VarChar, challengeId)
-      .query('UPDATE challenge_acceptances SET status = @status, updated_at = GETDATE() WHERE username = @username AND challenge_id = @challengeId');
+    await sequelize.query(
+      'UPDATE challenge_acceptances SET status = :status, updated_at = GETDATE() WHERE username = :username AND challenge_id = :challengeId',
+      {
+        replacements: { status, username, challengeId },
+        type: QueryTypes.UPDATE
+      }
+    );
 
     res.json({ success: true, message: 'Status updated successfully' });
   } catch (error) {
@@ -296,14 +358,16 @@ router.put('/acceptances/:username/:challengeId', async (req, res) => {
 // Get all submissions
 router.get('/submissions', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
-    const result = await mssqlPool.request()
-      .query('SELECT * FROM submissions ORDER BY submitted_at DESC');
+    const result = await sequelize.query(
+      'SELECT * FROM submissions ORDER BY submitted_at DESC',
+      { type: QueryTypes.SELECT }
+    );
 
-    res.json(result.recordset);
+    res.json(result);
   } catch (error) {
     console.error('Error fetching submissions:', error);
     res.status(500).json({ error: 'Failed to fetch submissions' });
@@ -313,14 +377,16 @@ router.get('/submissions', async (req, res) => {
 // Get all reviews
 router.get('/reviews', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
-    const result = await mssqlPool.request()
-      .query('SELECT * FROM submission_reviews ORDER BY reviewed_at DESC');
+    const result = await sequelize.query(
+      'SELECT * FROM submission_reviews ORDER BY reviewed_at DESC',
+      { type: QueryTypes.SELECT }
+    );
 
-    res.json(result.recordset);
+    res.json(result);
   } catch (error) {
     console.error('Error fetching reviews:', error);
     res.status(500).json({ error: 'Failed to fetch reviews' });
@@ -330,30 +396,40 @@ router.get('/reviews', async (req, res) => {
 // Add review
 router.post('/reviews', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
     const { submissionId, status, reviewComment, pointsAwarded, reviewedBy } = req.body;
 
-    const insertResult = await mssqlPool.request()
-      .input('submissionId', sql.Int, submissionId)
-      .input('status', sql.VarChar, status)
-      .input('reviewComment', sql.Text, reviewComment)
-      .input('pointsAwarded', sql.Int, pointsAwarded)
-      .input('reviewedBy', sql.VarChar, reviewedBy)
-      .query(`INSERT INTO submission_reviews (
-        submission_id, status, review_comment, points_awarded, reviewed_by
+    const insertResult = await sequelize.query(
+      `INSERT INTO submission_reviews (
+        submission_id, status, review_comment, points_awarded, reviewed_by, reviewed_at
       ) OUTPUT INSERTED.id VALUES (
-        @submissionId, @status, @reviewComment, @pointsAwarded, @reviewedBy
-      )`);
+        :submissionId, :status, :reviewComment, :pointsAwarded, :reviewedBy, GETDATE()
+      )`,
+      {
+        replacements: { 
+          submissionId,
+          status,
+          reviewComment,
+          pointsAwarded,
+          reviewedBy
+        },
+        type: QueryTypes.INSERT
+      }
+    );
 
-    // Fetch and return the created review
-    const result = await mssqlPool.request()
-      .input('id', sql.Int, insertResult.recordset[0].id)
-      .query('SELECT * FROM submission_reviews WHERE id = @id');
+    // Fetch and return the created review using raw SQL
+    const result = await sequelize.query(
+      'SELECT * FROM submission_reviews WHERE id = :id',
+      {
+        replacements: { id: (insertResult[0] as any).id },
+        type: QueryTypes.SELECT
+      }
+    );
 
-    res.json(result.recordset[0]);
+    res.json(result[0]);
   } catch (error) {
     console.error('Error adding review:', error);
     res.status(500).json({ error: 'Failed to add review' });
@@ -363,15 +439,15 @@ router.post('/reviews', async (req, res) => {
 // Reset all data (development only)
 router.delete('/reset-all', async (req, res) => {
   try {
-    if (!mssqlPool) {
-      return res.status(500).json({ error: 'MSSQL not configured' });
+    if (!sequelize) {
+      return res.status(500).json({ error: 'MSSQL Sequelize not configured' });
     }
 
-    // Clear in correct order due to foreign key constraints
-    await mssqlPool.request().query('DELETE FROM submission_reviews');
-    await mssqlPool.request().query('DELETE FROM submissions');
-    await mssqlPool.request().query('DELETE FROM challenge_acceptances');
-    await mssqlPool.request().query('DELETE FROM user_points_history');
+    // Clear in correct order due to foreign key constraints using raw SQL
+    await sequelize.query('DELETE FROM submission_reviews', { type: QueryTypes.DELETE });
+    await sequelize.query('DELETE FROM submissions', { type: QueryTypes.DELETE });
+    await sequelize.query('DELETE FROM challenge_acceptances', { type: QueryTypes.DELETE });
+    await sequelize.query('DELETE FROM user_points_history', { type: QueryTypes.DELETE });
 
     res.json({ success: true, message: 'All data reset successfully' });
   } catch (error) {
