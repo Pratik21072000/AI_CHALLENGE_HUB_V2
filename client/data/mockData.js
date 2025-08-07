@@ -48,6 +48,53 @@ export const mockChallenges = [
   }),
 ];
 
+export const mockAcceptances = [
+  {
+    id: 'acc_001',
+    username: 'employee01',
+    challengeId: 'ch001',
+    challenge_id: 'ch001',
+    status: 'Accepted',
+    committedDate: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    committed_date: new Date(Date.now() + 10 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    acceptedAt: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString(),
+    accepted_at: new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: 'acc_002',
+    username: 'employee02',
+    challengeId: 'ch001',
+    challenge_id: 'ch001',
+    status: 'Submitted',
+    committedDate: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    committed_date: new Date(Date.now() + 12 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    acceptedAt: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString(),
+    accepted_at: new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: 'acc_003',
+    username: 'employee03',
+    challengeId: 'ch002',
+    challenge_id: 'ch002',
+    status: 'Accepted',
+    committedDate: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    committed_date: new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    acceptedAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(),
+    accepted_at: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString()
+  },
+  {
+    id: 'acc_004',
+    username: 'employee01',
+    challengeId: 'ch002',
+    challenge_id: 'ch002',
+    status: 'Under Review',
+    committedDate: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    committed_date: new Date(Date.now() + 18 * 24 * 60 * 60 * 1000).toISOString().split('T')[0],
+    acceptedAt: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString(),
+    accepted_at: new Date(Date.now() - 4 * 24 * 60 * 60 * 1000).toISOString()
+  }
+];
+
 export const mockUsers = [
   createUser({
     id: '1',
