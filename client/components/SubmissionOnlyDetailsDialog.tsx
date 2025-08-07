@@ -2,9 +2,10 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import { ExternalLink, Code, Globe, FileText, Calendar, User, Download } from 'lucide-react';
+import { ExternalLink, Code, Globe, FileText, Calendar, User, Download, Video } from 'lucide-react';
 import { Challenge, ChallengeSubmission } from '@shared/types';
 import { useSubmission } from '@/contexts/SubmissionContext';
+import VideoPlayer from '@/components/VideoPlayer';
 
 interface SubmissionOnlyDetailsDialogProps {
   challenge?: Challenge;
@@ -22,6 +23,21 @@ export default function SubmissionOnlyDetailsDialog({
   onOpenChange
 }: SubmissionOnlyDetailsDialogProps) {
   const { downloadFile } = useSubmission();
+
+  // Helper function to get video URL from localStorage
+  const getVideoUrl = (fileId: string): string | null => {
+    try {
+      const fileData = localStorage.getItem(`challengeHub_file_${fileId}`);
+      if (fileData) {
+        const { content } = JSON.parse(fileData);
+        return content; // base64 data URL
+      }
+    } catch (error) {
+      console.error('Error retrieving video file:', error);
+    }
+    return null;
+  };
+
   // Determine the source of submission details
   let submissionDetails: any = null;
 
@@ -197,6 +213,23 @@ export default function SubmissionOnlyDetailsDialog({
                   {submissionDetails.additionalNotes}
                 </p>
               </div>
+            </div>
+          )}
+
+          {/* Demo Video */}
+          {submission?.videoFile && (
+            <div>
+              <h3 className="text-lg font-semibold mb-3 flex items-center gap-2">
+                <Video className="w-5 h-5" />
+                Demo Video
+              </h3>
+              <VideoPlayer
+                videoUrl={getVideoUrl(submission.videoFile.fileUrl) || ''}
+                fileName={submission.videoFile.fileName}
+                showDownloadButton={true}
+                onDownload={() => downloadFile(submission.videoFile!.fileUrl)}
+                className="mb-6"
+              />
             </div>
           )}
 
