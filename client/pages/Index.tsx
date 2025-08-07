@@ -129,6 +129,26 @@ export default function Index() {
   } = useChallengeStatus();
   const { refreshAcceptances } = useChallengeAcceptance();
 
+  // Listen for challenge changes from other users/roles
+  React.useEffect(() => {
+    const handleChallengeChanges = () => {
+      console.log('🔄 Challenge changes detected - refreshing dashboard...');
+      setScoringRefreshKey(prev => prev + 1);
+      // Force component to re-evaluate challenges
+      window.location.reload();
+    };
+
+    window.addEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
+    window.addEventListener('challengeHub:challengeDeleted', handleChallengeChanges);
+    window.addEventListener('challengeHub:challengesChanged', handleChallengeChanges);
+
+    return () => {
+      window.removeEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
+      window.removeEventListener('challengeHub:challengeDeleted', handleChallengeChanges);
+      window.removeEventListener('challengeHub:challengesChanged', handleChallengeChanges);
+    };
+  }, []);
+
   // Refresh all data when component mounts (user navigates back to dashboard)
   React.useEffect(() => {
     console.log("🔄 Dashboard mounted - refreshing all data");
