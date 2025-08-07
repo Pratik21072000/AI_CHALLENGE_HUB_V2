@@ -47,6 +47,8 @@ export function ChallengeAcceptanceProvider({ children }) {
             // Load ALL acceptances, not just current user's, so dashboard can show active counts across all users
             setAcceptances(parsed);
             console.log('✅ Loaded acceptances from localStorage (error fallback):', parsed.length, 'records for all users');
+            console.log('🔍 Acceptances loaded:', parsed);
+            console.log('🔍 Challenge IDs in loaded acceptances:', parsed.map(acc => acc.challengeId));
           } else {
             setAcceptances([]);
           }
