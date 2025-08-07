@@ -126,7 +126,7 @@ export default function MySubmissions() {
       }
 
       return {
-        id: `${challenge?.id}-${acceptance.username}`,
+        id: acceptance.id || `${challenge?.id}-${acceptance.username}-${acceptance.acceptedAt}`,
         submitterName: getUserDisplayName(acceptance.username),
         submitterUsername: acceptance.username,
         submittedDate: submittedDate || acceptance.acceptedAt,
