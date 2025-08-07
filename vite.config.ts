@@ -8,15 +8,8 @@ export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
-    hmr: {
-      overlay: false, // Disable error overlay to prevent blocking
-      clientPort: 8080,
-      timeout: 60000, // Increase timeout for slower connections
-      skipPingOptimization: true, // Skip ping optimization to prevent fetch errors
-    },
-    ws: {
-      timeout: 30000, // WebSocket timeout
-    },
+    hmr: false, // Completely disable HMR to prevent fetch errors
+    ws: false,  // Disable WebSocket connections
     fs: {
       allow: ["./client", "./shared"],
       deny: [".env", ".env.*", "*.{crt,pem}", "**/.git/**", "server/**"],
