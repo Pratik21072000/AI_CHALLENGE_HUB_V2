@@ -45,6 +45,7 @@ import {
   Trash2,
   Flame,
   FileText,
+  Clock,
 } from "lucide-react";
 import Layout from "@/components/Layout";
 import CreateChallengeDialog from "@/components/CreateChallengeDialog";
@@ -1125,7 +1126,7 @@ export default function Index() {
                           toast({
                             title: result.success
                               ? "✅ Issue Fixed"
-                              : "⚠️ Partial Fix",
+                              : "⚠��� Partial Fix",
                             description: result.message,
                             duration: 5000,
                           });
