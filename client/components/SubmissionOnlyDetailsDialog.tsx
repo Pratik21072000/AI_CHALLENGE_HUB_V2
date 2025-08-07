@@ -282,21 +282,64 @@ export default function SubmissionOnlyDetailsDialog({
                 })}
               </div>
             </div>
-          ) : (
-            // Show debug info when no files are found
-            <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-4">
-              <h3 className="text-lg font-semibold mb-3 text-yellow-800">File Information</h3>
-              <div className="text-sm text-yellow-700 space-y-1">
-                <div>No uploaded files found in submission.</div>
-                {submission && (
-                  <>
-                    <div>• Main file URL: {submission.fileUrl || 'None'}</div>
-                    <div>• File name: {submission.fileName || 'None'}</div>
-                    <div>• Has solution text: {submission.solutionText ? 'Yes' : 'No'}</div>
-                    <div>• Supporting docs: {submission.supportingDocs?.length || 0}</div>
-                  </>
+          ) : submission && (submission.fileName || submission.fileUrl || submission.supportingDocs?.length) ? (
+            // Show individual files when submissionDetails.files is empty but submission has file data
+            <div>
+              <h3 className="text-lg font-semibold mb-3">Uploaded Files</h3>
+              <div className="space-y-2">
+                {/* Main solution file */}
+                {submission.fileName && submission.fileUrl && (
+                  <div className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center">
+                      <FileText className="w-4 h-4 text-gray-400 mr-3" />
+                      <div>
+                        <span className="text-sm font-medium">{submission.fileName}</span>
+                        <div className="text-xs text-gray-500">Main solution file</div>
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => downloadFile(submission.fileUrl)}
+                      className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                    >
+                      <Download className="w-4 h-4 mr-1" />
+                      Download
+                    </Button>
+                  </div>
                 )}
+
+                {/* Supporting documents */}
+                {submission.supportingDocs?.map((doc, index) => (
+                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center">
+                      <FileText className="w-4 h-4 text-gray-400 mr-3" />
+                      <div>
+                        <span className="text-sm font-medium">{doc.fileName}</span>
+                        <div className="text-xs text-gray-500">Supporting document</div>
+                      </div>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => downloadFile(doc.fileUrl)}
+                      className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                    >
+                      <Download className="w-4 h-4 mr-1" />
+                      Download
+                    </Button>
+                  </div>
+                ))}
               </div>
+            </div>
+          ) : (
+            // Show debug info only when genuinely no files are found
+            <div className="text-center py-8">
+              <FileText className="w-16 h-16 text-gray-300 mx-auto mb-4" />
+              <h3 className="text-lg font-semibold text-gray-900 mb-2">No Files Attached</h3>
+              <p className="text-sm text-gray-600">
+                No files were uploaded with this submission.
+              </p>
             </div>
           )}
 
