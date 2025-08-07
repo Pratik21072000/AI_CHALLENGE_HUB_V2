@@ -17,6 +17,21 @@ export const mockChallenges: Challenge[] = [
     lastUpdated: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() // 1 day ago
   },
   {
+    id: 'ch004',
+    title: 'Test Challenge by John Doe',
+    description: 'This is a test challenge created by John Doe to test edit/delete functionality.',
+    fullDescription: 'This challenge is specifically for testing the edit and delete buttons visibility.',
+    expectedOutcome: 'Edit and delete buttons should be visible for the creator.',
+    tags: ['Testing', 'Frontend'],
+    status: 'Open' as ChallengeStatus,
+    points: 500,
+    penaltyPoints: 50,
+    deadline: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 7 days from now
+    createdBy: 'John Doe',
+    createdAt: new Date().toISOString(),
+    lastUpdated: new Date().toISOString()
+  },
+  {
     id: 'ch002',
     title: 'E-commerce API Integration',
     description: 'Integrate with a third-party e-commerce API to create a product catalog with shopping cart functionality.',
