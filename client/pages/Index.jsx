@@ -76,12 +76,7 @@ import {
   fixPointsSystemRendering,
   createSamplePointsData,
 } from "@/utils/pointsSystemFixer";
-import {
-  debugPointsCalculation,
-  debugChallengePoints,
-} from "@/utils/pointsDebugger";
 import { refreshChallengeStatus } from "@/utils/refreshChallengeStatus";
-import { stateSynchronizer } from "@/utils/stateSynchronizer";
 import { ensureDataConsistency } from "@/utils/ensureDataConsistency";
 import { cleanAllWithdrawnData } from "@/utils/ensureCleanAcceptanceState";
 
