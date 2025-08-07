@@ -11,15 +11,16 @@ class MSSQLStorageService {
     try {
       const response = await fetch(`${this.baseUrl}/test`);
       if (response.ok) {
+        const data = await response.json();
         this.isInitialized = true;
-        console.log('✅ MSSQL Storage Service initialized successfully');
+        console.log('✅ MSSQL Sequelize Storage Service initialized successfully:', data);
         return true;
       } else {
-        console.log('⚠️ MSSQL not available, falling back to localStorage');
+        console.log('⚠️ MSSQL Sequelize not available, falling back to localStorage');
         return false;
       }
     } catch (error) {
-      console.log('⚠️ MSSQL connection failed, using localStorage:', error);
+      console.log('⚠️ MSSQL Sequelize connection failed, using localStorage:', error);
       return false;
     }
   }
