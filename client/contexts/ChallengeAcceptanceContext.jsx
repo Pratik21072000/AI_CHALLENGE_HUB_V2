@@ -14,7 +14,13 @@ export function ChallengeAcceptanceProvider({ children }) {
 
       try {
         console.log('🔄 Loading acceptances from MSSQL database...');
-        const response = await fetch(`/api/mssql/acceptances/${user.username}`);
+        const controller = new AbortController();
+        const timeoutId = setTimeout(() => controller.abort(), 3000);
+        const response = await fetch(`/api/mssql/acceptances/${user.username}`, {
+          signal: controller.signal,
+          headers: { 'Content-Type': 'application/json' }
+        });
+        clearTimeout(timeoutId);
         if (response.ok) {
           const data = await response.json();
           setAcceptances(data);
