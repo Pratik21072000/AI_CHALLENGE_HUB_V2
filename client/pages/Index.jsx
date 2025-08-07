@@ -53,7 +53,6 @@ import EditChallengeDialog from "@/components/EditChallengeDialog";
 import ChallengeAcceptanceDialog from "@/components/ChallengeAcceptanceDialog";
 import QuickStateFix from "@/components/QuickStateFix";
 import ChallengeFixGuide from "@/components/ChallengeFixGuide";
-import StateResetControls from "@/components/StateResetControls";
 import DataRefreshButton from "@/components/DataRefreshButton";
 import { useChallenges } from "@/contexts/ChallengesContext";
 import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
@@ -1186,7 +1185,6 @@ export default function Index() {
           <div className="fixed bottom-4 right-4 space-y-2 z-50">
             <QuickStateFix />
             <ChallengeFixGuide />
-            <StateResetControls />
             <DataRefreshButton />
           </div>
         )}
