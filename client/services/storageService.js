@@ -162,20 +162,32 @@ class StorageService {
     const blockingStatuses = ['Accepted', 'Submitted', 'Pending Review', 'Under Review'];
 
     const blockingAcceptance = acceptances.find(acc =>
-      acc.username === username && 
+      acc.username === username &&
       acc.challengeId !== challengeId && // Different challenge
       blockingStatuses.includes(acc.status)
     );
 
     const canAccept = !blockingAcceptance;
-    
+
     console.log(`🔍 canUserAcceptChallenge(${username}, ${challengeId}):`, {
       canAccept,
       blockingAcceptance,
       allUserAcceptances: acceptances.filter(acc => acc.username === username)
     });
-    
+
     return canAccept;
+  }
+
+  // Alias method for backward compatibility
+  canUserAcceptNewChallenge(username) {
+    const acceptances = this.getAcceptances();
+    const blockingStatuses = ['Accepted', 'Submitted', 'Pending Review', 'Under Review'];
+
+    const hasBlockingAcceptance = acceptances.some(acc =>
+      acc.username === username && blockingStatuses.includes(acc.status)
+    );
+
+    return !hasBlockingAcceptance;
   }
 
   // Get user's active challenge
