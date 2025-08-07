@@ -169,7 +169,7 @@ export default function VideoPlayer({
                 {recommendedAction || 'This video file could not be stored due to size limitations.'}
               </p>
               <p className="text-xs text-gray-500 mb-4">
-                File: {fileName} ({((videoPlayerProps as any).fileSize / 1024 / 1024).toFixed(1)}MB)
+                File: {fileName} {fileSize && `(${(fileSize / 1024 / 1024).toFixed(1)}MB)`}
               </p>
               <div className="bg-blue-50 border border-blue-200 rounded-lg p-4 text-left">
                 <h4 className="font-semibold text-blue-800 mb-2">Recommended Solutions:</h4>
