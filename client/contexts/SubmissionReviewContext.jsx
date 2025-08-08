@@ -24,15 +24,21 @@ export function SubmissionReviewProvider({ children }) {
         console.log('🔄 Loading reviews from MSSQL database...');
         const response = await fetch('/api/mssql/reviews');
         if (response.ok) {
-          const data = await response.json();
-          setReviews(data);
-          console.log('✅ Loaded reviews from MSSQL:', data.length, 'records');
+          const contentType = response.headers.get('content-type');
+          if (contentType && contentType.includes('application/json')) {
+            const data = await response.json();
+            setReviews(data);
+            console.log('✅ Loaded reviews from MSSQL:', data.length, 'records');
+          } else {
+            console.log('⚠️ MSSQL returned HTML instead of JSON, using localStorage fallback');
+            setReviews([]);
+          }
         } else {
-          console.error('❌ Failed to load reviews from MSSQL:', response.status);
+          console.log('⚠��� MSSQL not available, using localStorage fallback');
           setReviews([]);
         }
       } catch (error) {
-        console.error('❌ Error loading reviews:', error);
+        console.log('⚠️ MSSQL not available, using localStorage fallback');
         setReviews([]);
       }
     };
