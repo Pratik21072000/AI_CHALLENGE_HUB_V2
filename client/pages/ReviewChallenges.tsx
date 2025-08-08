@@ -42,6 +42,7 @@ import { useSubmission } from "@/contexts/SubmissionContext";
 import { useSubmissionReview } from "@/contexts/SubmissionReviewContext";
 import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
 import { useAuditLog } from "@/contexts/AuditLogContext";
+import { ensureTestSubmissions } from "@/utils/ensureTestSubmissions";
 
 interface ReviewAction {
   type: "approve" | "reject" | "rework";
