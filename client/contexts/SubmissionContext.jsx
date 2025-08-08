@@ -7,33 +7,38 @@ export function SubmissionProvider({ children }) {
   const [submissions, setSubmissions] = useState([]);
   const { user } = useAuth();
 
-  // Load submissions from MSSQL database
+  // Load submissions with localStorage as primary storage
   useEffect(() => {
     const loadSubmissions = async () => {
       try {
-        console.log('🔄 Loading submissions from MSSQL database...');
+        console.log('🔄 Loading submissions from localStorage...');
+        // First try localStorage
+        const stored = localStorage.getItem('challengeHub_submissions');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          setSubmissions(parsed);
+          console.log('✅ Loaded submissions from localStorage:', parsed.length, 'records');
+          return;
+        }
+
+        // Fallback to MSSQL (if available)
         const response = await fetch('/api/mssql/submissions');
         if (response.ok) {
-          const data = await response.json();
-          setSubmissions(data);
-          console.log('✅ Loaded submissions from MSSQL:', data.length, 'records');
-        } else if (response.status === 500) {
-          // MSSQL not available, fall back to localStorage
-          console.log('⚠️ MSSQL not available, falling back to localStorage');
-          const stored = localStorage.getItem('challengeHub_submissions');
-          if (stored) {
-            const parsed = JSON.parse(stored);
-            setSubmissions(parsed);
-            console.log('✅ Loaded submissions from localStorage fallback:', parsed.length, 'records');
+          const contentType = response.headers.get('content-type');
+          if (contentType && contentType.includes('application/json')) {
+            const data = await response.json();
+            setSubmissions(data);
+            console.log('✅ Loaded submissions from MSSQL:', data.length, 'records');
           } else {
+            console.log('⚠️ MSSQL returned HTML instead of JSON, using localStorage fallback');
             setSubmissions([]);
           }
         } else {
-          console.error('❌ Failed to load submissions from MSSQL:', response.status);
+          console.log('⚠️ MSSQL not available, using localStorage fallback');
           setSubmissions([]);
         }
       } catch (error) {
-        console.error('❌ Error loading submissions, falling back to localStorage:', error);
+        console.log('⚠️ MSSQL not available, using localStorage fallback');
         // Fallback to localStorage
         try {
           const stored = localStorage.getItem('challengeHub_submissions');
@@ -45,6 +50,7 @@ export function SubmissionProvider({ children }) {
             setSubmissions([]);
           }
         } catch (fallbackError) {
+          console.error('❌ Error loading submissions from localStorage:', fallbackError);
           setSubmissions([]);
         }
       }
