@@ -896,12 +896,15 @@ export default function Index() {
               <Card key={challenge.id} className="challenge-card hover:shadow-lg transition-shadow duration-200">
                 <CardHeader className="pb-4">
                   <div className="flex justify-between items-start mb-2">
-                    <Badge 
-                      variant={deadlineInfo.isExpired ? "destructive" : deadlineInfo.isUrgent ? "secondary" : "default"}
-                      className="mb-2"
-                    >
-                      {deadlineInfo.text}
-                    </Badge>
+                    {/* Only show deadline badge for Admins */}
+                    {user?.role === "Admin" && (
+                      <Badge
+                        variant={deadlineInfo.isExpired ? "destructive" : deadlineInfo.isUrgent ? "secondary" : "default"}
+                        className="mb-2"
+                      >
+                        {deadlineInfo.text}
+                      </Badge>
+                    )}
                     
                     {/* Management Controls */}
                     {canManageChallenge(challenge) && (
