@@ -548,8 +548,8 @@ export default function ChallengeDetail() {
     }
 
     // Get comprehensive challenge status
-    const challengeStatus = getUserChallengeStatus(user.username, challenge.id);
-    const canAcceptAny = canUserAcceptAnyChallenge(user.username);
+    const challengeStatus = getChallengeStatus(challenge.id, user.username);
+    const canAcceptAny = !hasActiveChallenge(user.username);
 
     // Check if user already has this challenge in any active state
     if (challengeStatus.isActive) {
