@@ -724,21 +724,6 @@ export default function Index() {
       if (!hasTechnology) return false;
     }
 
-    // Apply user status filter (existing filter)
-    if (statusFilter !== "all") {
-      if (statusFilter === "open" && challenge.status !== "OPEN") return false;
-      if (statusFilter === "my-active") {
-        const userChallengeStatus = getUserChallengeStatus(challenge);
-        if (!userChallengeStatus.effectiveStatus ||
-            !['Accepted', 'Submitted', 'Pending Review', 'Under Review'].includes(userChallengeStatus.effectiveStatus)) {
-          return false;
-        }
-      }
-      if (statusFilter === "completed") {
-        const userChallengeStatus = getUserChallengeStatus(challenge);
-        if (userChallengeStatus.effectiveStatus !== "Approved") return false;
-      }
-    }
 
     return true;
   });
