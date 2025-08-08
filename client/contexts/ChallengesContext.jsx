@@ -94,53 +94,32 @@ export function ChallengesProvider({ children }) {
     }
   };
 
-  // Add challenge to database with localStorage fallback
+  // Add challenge to localStorage
   const addChallenge = async (challenge) => {
     try {
-      // Try to save directly to MSSQL via API
-      const savedChallenge = await apiService.createChallenge(challenge);
+      console.log('💾 Saving challenge to localStorage:', challenge.title);
+
+      // Save to localStorage
+      const stored = JSON.parse(localStorage.getItem('challengeHub_challenges') || '[]');
+      stored.unshift(challenge);
+      localStorage.setItem('challengeHub_challenges', JSON.stringify(stored));
 
       // Update local state
       setChallenges(prev => {
-        const updated = sortChallengesByLatest([savedChallenge, ...prev]);
-        console.log('✅ Challenge created in MSSQL:', savedChallenge.title);
+        const updated = sortChallengesByLatest([challenge, ...prev]);
+        console.log('✅ Challenge created in localStorage:', challenge.title);
         return updated;
       });
 
-      return savedChallenge;
+      return challenge;
     } catch (error) {
-      console.error('❌ Error adding challenge to MSSQL, falling back to localStorage:', error);
-
-      // Fallback to localStorage
-      try {
-        // Save to localStorage
-        const stored = JSON.parse(localStorage.getItem('challengeHub_challenges') || '[]');
-        stored.unshift(challenge);
-        localStorage.setItem('challengeHub_challenges', JSON.stringify(stored));
-
-        // Update local state
-        setChallenges(prev => {
-          const updated = sortChallengesByLatest([challenge, ...prev]);
-          console.log('⚠️ Challenge created in localStorage fallback:', challenge.title);
-          return updated;
-        });
-
-        toast({
-          title: "Challenge Created (Offline)",
-          description: "Challenge saved locally. Will sync when database is available.",
-          variant: "default",
-        });
-
-        return challenge;
-      } catch (fallbackError) {
-        console.error('❌ Fallback to localStorage also failed:', fallbackError);
-        toast({
-          title: "Error Creating Challenge",
-          description: "Failed to create challenge. Please try again.",
-          variant: "destructive",
-        });
-        throw fallbackError;
-      }
+      console.error('❌ Error saving challenge to localStorage:', error);
+      toast({
+        title: "Error Creating Challenge",
+        description: "Failed to save challenge to storage.",
+        variant: "destructive",
+      });
+      throw error;
     }
   };
 
