@@ -759,7 +759,7 @@ export default function Index() {
   // Reset page when filters change
   useEffect(() => {
     setCurrentPage(1);
-  }, [searchQuery, statusFilter, sortBy]);
+  }, [searchQuery, statusFilter, challengeStatusFilter, technologyFilter, sortBy]);
 
   return (
     <Layout>
