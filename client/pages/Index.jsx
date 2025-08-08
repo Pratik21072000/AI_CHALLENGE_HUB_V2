@@ -677,21 +677,61 @@ export default function Index() {
     const matchesSearch = challenge.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          challenge.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
                          challenge.tags.some(tag => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-    
-    if (statusFilter === "all") return matchesSearch;
-    if (statusFilter === "open") return matchesSearch && challenge.status === "OPEN";
-    if (statusFilter === "my-active") {
+
+    // Apply search filter
+    if (!matchesSearch) return false;
+
+    // Apply challenge status filter (All Status dropdown)
+    if (challengeStatusFilter !== "all") {
       const userChallengeStatus = getUserChallengeStatus(challenge);
-      return matchesSearch && 
-             userChallengeStatus.effectiveStatus && 
-             ['Accepted', 'Submitted', 'Pending Review', 'Under Review'].includes(userChallengeStatus.effectiveStatus);
+      switch (challengeStatusFilter) {
+        case "open":
+          if (challenge.status !== "OPEN") return false;
+          break;
+        case "in-progress":
+          if (!userChallengeStatus.effectiveStatus ||
+              !['Accepted', 'Submitted', 'Pending Review', 'Under Review'].includes(userChallengeStatus.effectiveStatus)) {
+            return false;
+          }
+          break;
+        case "completed":
+          if (userChallengeStatus.effectiveStatus !== "Approved") return false;
+          break;
+        case "pending":
+          if (!userChallengeStatus.effectiveStatus ||
+              !['Submitted', 'Pending Review', 'Under Review'].includes(userChallengeStatus.effectiveStatus)) {
+            return false;
+          }
+          break;
+      }
     }
-    if (statusFilter === "completed") {
-      const userChallengeStatus = getUserChallengeStatus(challenge);
-      return matchesSearch && userChallengeStatus.effectiveStatus === "Approved";
+
+    // Apply technology filter (All Technologies dropdown)
+    if (technologyFilter !== "all") {
+      const hasTechnology = challenge.tags.some(tag =>
+        tag.toLowerCase().includes(technologyFilter.toLowerCase()) ||
+        technologyFilter.toLowerCase().includes(tag.toLowerCase())
+      );
+      if (!hasTechnology) return false;
     }
-    
-    return matchesSearch;
+
+    // Apply user status filter (existing filter)
+    if (statusFilter !== "all") {
+      if (statusFilter === "open" && challenge.status !== "OPEN") return false;
+      if (statusFilter === "my-active") {
+        const userChallengeStatus = getUserChallengeStatus(challenge);
+        if (!userChallengeStatus.effectiveStatus ||
+            !['Accepted', 'Submitted', 'Pending Review', 'Under Review'].includes(userChallengeStatus.effectiveStatus)) {
+          return false;
+        }
+      }
+      if (statusFilter === "completed") {
+        const userChallengeStatus = getUserChallengeStatus(challenge);
+        if (userChallengeStatus.effectiveStatus !== "Approved") return false;
+      }
+    }
+
+    return true;
   });
 
   const sortedChallenges = [...filteredChallenges].sort((a, b) => {
