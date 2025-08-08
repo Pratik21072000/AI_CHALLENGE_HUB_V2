@@ -870,16 +870,10 @@ export default function Index() {
           </CardContent>
         </Card>
 
-        {/* Create Challenge Button - Only show to Management/Admin */}
-        {(user?.role === "Management" || user?.role === "Admin") && (
-          <div className="mb-6 flex justify-between items-center">
-            <h2 className="text-2xl font-semibold text-gray-900">Available Challenges</h2>
-            <Button onClick={() => setIsCreateDialogOpen(true)}>
-              <Star className="w-4 h-4 mr-2" />
-              Create Challenge
-            </Button>
-          </div>
-        )}
+        {/* Section Header */}
+        <div className="mb-6">
+          <h2 className="text-2xl font-semibold text-gray-900">Available Challenges</h2>
+        </div>
 
         {/* Challenge Cards */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
