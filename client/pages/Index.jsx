@@ -1061,18 +1061,20 @@ export default function Index() {
                       )}
                     </div>
 
-                    {/* Like Button */}
-                    <div className="flex justify-center">
-                      <Button
-                        variant="ghost"
-                        size="sm"
-                        onClick={() => toggleLike(challenge.id)}
-                        className={`${hasUserLiked ? 'text-red-500' : 'text-gray-500'} hover:text-red-600`}
-                      >
-                        <ThumbsUp className={`w-4 h-4 mr-1 ${hasUserLiked ? 'fill-current' : ''}`} />
-                        {hasUserLiked ? 'Liked' : 'Like'}
-                      </Button>
-                    </div>
+                    {/* Like Button - Only show for completed challenges */}
+                    {userChallengeStatus.displayStatus === "completed" && (
+                      <div className="flex justify-center">
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => toggleLike(challenge.id)}
+                          className={`${hasUserLiked ? 'text-red-500' : 'text-gray-500'} hover:text-red-600`}
+                        >
+                          <ThumbsUp className={`w-4 h-4 mr-1 ${hasUserLiked ? 'fill-current' : ''}`} />
+                          {hasUserLiked ? 'Liked' : 'Like'}
+                        </Button>
+                      </div>
+                    )}
                   </div>
                 </CardFooter>
               </Card>
