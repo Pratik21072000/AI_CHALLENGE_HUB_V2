@@ -830,7 +830,7 @@ export default function Index() {
         {/* Filter Challenges Section */}
         <Card className="mb-8">
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
               {/* Search Input */}
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -842,7 +842,43 @@ export default function Index() {
                 />
               </div>
 
-              {/* Status Filter */}
+              {/* All Status Filter */}
+              <Select value={challengeStatusFilter} onValueChange={setChallengeStatusFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="All Status" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Status</SelectItem>
+                  <SelectItem value="open">Open</SelectItem>
+                  <SelectItem value="in-progress">In Progress</SelectItem>
+                  <SelectItem value="completed">Completed</SelectItem>
+                  <SelectItem value="pending">Pending</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {/* All Technologies Filter */}
+              <Select value={technologyFilter} onValueChange={setTechnologyFilter}>
+                <SelectTrigger>
+                  <SelectValue placeholder="All Technologies" />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">All Technologies</SelectItem>
+                  <SelectItem value="javascript">JavaScript</SelectItem>
+                  <SelectItem value="react">React</SelectItem>
+                  <SelectItem value="nodejs">Node.js</SelectItem>
+                  <SelectItem value="python">Python</SelectItem>
+                  <SelectItem value="typescript">TypeScript</SelectItem>
+                  <SelectItem value="angular">Angular</SelectItem>
+                  <SelectItem value="vue">Vue.js</SelectItem>
+                  <SelectItem value="docker">Docker</SelectItem>
+                  <SelectItem value="aws">AWS</SelectItem>
+                  <SelectItem value="mongodb">MongoDB</SelectItem>
+                  <SelectItem value="mysql">MySQL</SelectItem>
+                  <SelectItem value="express">Express</SelectItem>
+                </SelectContent>
+              </Select>
+
+              {/* User Type Filter */}
               <Select value={statusFilter} onValueChange={setStatusFilter}>
                 <SelectTrigger>
                   <SelectValue placeholder="Filter by status" />
