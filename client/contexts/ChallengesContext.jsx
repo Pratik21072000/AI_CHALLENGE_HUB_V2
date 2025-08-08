@@ -152,58 +152,68 @@ export function ChallengesProvider({ children }) {
     return await addChallenge(newChallenge);
   };
 
-  // Update challenge in database
+  // Update challenge in localStorage
   const updateChallenge = async (id, updatedChallenge) => {
     try {
-      // Update in MSSQL via API
-      const updated = { 
-        ...updatedChallenge, 
-        lastUpdated: new Date().toISOString() 
+      console.log('💾 Updating challenge in localStorage:', id);
+
+      const updated = {
+        ...updatedChallenge,
+        lastUpdated: new Date().toISOString()
       };
-      
-      await apiService.updateChallenge(id, updated);
-      
+
+      // Update in localStorage
+      const stored = JSON.parse(localStorage.getItem('challengeHub_challenges') || '[]');
+      const updatedStored = stored.map(challenge =>
+        challenge.id === id ? { ...challenge, ...updated } : challenge
+      );
+      localStorage.setItem('challengeHub_challenges', JSON.stringify(updatedStored));
+
       // Update local state
       setChallenges(prev => {
         const updatedList = prev.map(challenge =>
           challenge.id === id ? { ...challenge, ...updated } : challenge
         );
         const sortedUpdated = sortChallengesByLatest(updatedList);
-        console.log('✅ Challenge updated in MSSQL:', id);
+        console.log('✅ Challenge updated in localStorage:', id);
         return sortedUpdated;
       });
     } catch (error) {
-      console.error('❌ Error updating challenge in MSSQL:', error);
+      console.error('❌ Error updating challenge in localStorage:', error);
       toast({
         title: "Error Updating Challenge",
-        description: "Failed to update challenge in database.",
+        description: "Failed to update challenge in storage.",
         variant: "destructive",
       });
       throw error;
     }
   };
 
-  // Delete challenge from database
+  // Delete challenge from localStorage
   const deleteChallenge = async (id) => {
     try {
-      // Delete from MSSQL via API
-      await apiService.deleteChallenge(id);
-      
+      console.log('💾 Deleting challenge from localStorage:', id);
+
+      // Delete from localStorage
+      const stored = JSON.parse(localStorage.getItem('challengeHub_challenges') || '[]');
+      const updated = stored.filter(challenge => challenge.id !== id);
+      localStorage.setItem('challengeHub_challenges', JSON.stringify(updated));
+
       // Update local state
       setChallenges(prev => {
         const updated = prev.filter(challenge => challenge.id !== id);
-        console.log('✅ Challenge deleted from MSSQL:', id);
+        console.log('✅ Challenge deleted from localStorage:', id);
         return updated;
       });
-      
-      // Clean up related data in MSSQL
-      await cleanupChallengeRelatedData(id);
-      
+
+      // Clean up related data in localStorage
+      cleanupChallengeRelatedDataLocal(id);
+
     } catch (error) {
-      console.error('❌ Error deleting challenge from MSSQL:', error);
+      console.error('❌ Error deleting challenge from localStorage:', error);
       toast({
         title: "Error Deleting Challenge",
-        description: "Failed to delete challenge from database.",
+        description: "Failed to delete challenge from storage.",
         variant: "destructive",
       });
       throw error;
