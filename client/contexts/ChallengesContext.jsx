@@ -250,36 +250,7 @@ export function ChallengesProvider({ children }) {
     return challenges.find(challenge => challenge.id === id);
   };
 
-  const acceptChallenge = async (challengeId, userId, committedDate) => {
-    try {
-      // Accept challenge in MSSQL via API
-      const response = await fetch('/api/mssql/accept-challenge', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ 
-          username: userId, 
-          challengeId, 
-          committedDate 
-        })
-      });
-      
-      if (response.ok) {
-        const acceptance = await response.json();
-        console.log('✅ Challenge accepted in MSSQL:', acceptance);
-        return acceptance;
-      } else {
-        throw new Error('Failed to accept challenge in MSSQL');
-      }
-    } catch (error) {
-      console.error('❌ Error accepting challenge in MSSQL:', error);
-      toast({
-        title: "Error Accepting Challenge",
-        description: "Failed to accept challenge in database.",
-        variant: "destructive",
-      });
-      throw error;
-    }
-  };
+  // Note: Challenge acceptance is handled by ChallengeAcceptanceContext
 
   const reviewChallenge = (challengeId, action, reviewerId, comment) => {
     // Implementation for challenge review using MSSQL
@@ -308,7 +279,6 @@ export function ChallengesProvider({ children }) {
       updateChallenge,
       deleteChallenge,
       getChallenge,
-      acceptChallenge,
       reviewChallenge,
       processExpiredChallenges,
       getUserPoints,
