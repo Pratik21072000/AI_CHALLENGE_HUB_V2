@@ -914,9 +914,9 @@ export default function ChallengeDetail() {
                 <Button
                   size="sm"
                   onClick={handleAcceptChallenge}
-                  disabled={!canUserAcceptAnyChallenge(user?.username || "")}
+                  disabled={hasActiveChallenge(user?.username || "")}
                   className={`px-8 ${
-                    !canUserAcceptAnyChallenge(user?.username || "")
+                    hasActiveChallenge(user?.username || "")
                       ? "bg-gray-400 text-gray-600 cursor-not-allowed"
                       : "bg-blue-600 hover:bg-blue-700 text-white"
                   }`}
