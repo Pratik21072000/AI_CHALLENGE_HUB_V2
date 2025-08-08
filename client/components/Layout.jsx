@@ -241,6 +241,13 @@ export default function Layout({ children }) {
                   <span>Scoring Config</span>
                 </Link>
               )}
+
+              {/* Create Challenge Button - Visible to Employee and Manager roles */}
+              {(hasAccess('Employee') || hasAccess('Management')) && (
+                <div className="py-4">
+                  <CreateChallengeDialog />
+                </div>
+              )}
             </div>
 
           </div>
