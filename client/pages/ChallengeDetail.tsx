@@ -325,7 +325,7 @@ export default function ChallengeDetail() {
 
   // Use API-based acceptance status with fallback to context
   const userChallengeStatus = user
-    ? getUserChallengeStatus(user.username, challenge.id)
+    ? getChallengeStatus(challenge.id, user.username)
     : null;
 
   // Check if user has any active challenge (for preventing multiple acceptances)
