@@ -78,7 +78,7 @@ export function SubmissionReviewProvider({ children }) {
 
       return newReview;
     } catch (error) {
-      console.error('��� Error adding review:', error);
+      console.error('❌ Error adding review:', error);
       return null;
     }
   };
@@ -251,7 +251,16 @@ export function SubmissionReviewProvider({ children }) {
 
   const refreshReviews = async () => {
     try {
-      console.log('🔄 Refreshing reviews from MSSQL database...');
+      console.log('🔄 Refreshing reviews from localStorage...');
+      const storedReviews = localStorage.getItem('challengeHub_reviews');
+      if (storedReviews) {
+        const parsed = JSON.parse(storedReviews);
+        setReviews(parsed);
+        console.log('✅ Refreshed reviews from localStorage:', parsed.length, 'records');
+        return;
+      }
+
+      // Fallback to MSSQL
       const response = await fetch('/api/mssql/reviews');
       if (response.ok) {
         const data = await response.json();
@@ -261,7 +270,7 @@ export function SubmissionReviewProvider({ children }) {
         console.error('❌ Failed to refresh reviews from MSSQL');
       }
     } catch (error) {
-      console.error('❌ Error refreshing reviews from MSSQL:', error);
+      console.error('❌ Error refreshing reviews:', error);
     }
   };
 
@@ -272,7 +281,11 @@ export function SubmissionReviewProvider({ children }) {
     getReviewForSubmission,
     getUserReviews,
     getSubmissionReview,
-    refreshReviews
+    refreshReviews,
+    // Add the missing review action functions
+    approveSubmission,
+    rejectSubmission,
+    requestRework
   };
 
   return (
