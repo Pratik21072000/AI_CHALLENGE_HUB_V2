@@ -242,11 +242,13 @@ export default function Layout({ children }) {
                 </Link>
               )}
 
-              {/* Create Challenge Button - Visible to Employee and Manager roles */}
+            </div>
+
+            {/* Right side - Create Challenge Button */}
+            <div className="flex items-center">
+              {/* Create Challenge Button - Fixed on right side for Employee and Manager roles */}
               {(hasAccess('Employee') || hasAccess('Management')) && (
-                <div className="py-4">
-                  <CreateChallengeDialog />
-                </div>
+                <CreateChallengeDialog />
               )}
             </div>
 
