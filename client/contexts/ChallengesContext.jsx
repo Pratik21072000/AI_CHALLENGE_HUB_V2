@@ -220,23 +220,29 @@ export function ChallengesProvider({ children }) {
     }
   };
 
-  // Helper function to clean up challenge-related data in MSSQL
-  const cleanupChallengeRelatedData = async (challengeId) => {
+  // Helper function to clean up challenge-related data in localStorage
+  const cleanupChallengeRelatedDataLocal = (challengeId) => {
     try {
-      // Use MSSQL API to clean up related data
-      const response = await fetch('/api/mssql/cleanup-challenge', {
-        method: 'DELETE',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ challengeId })
-      });
-      
-      if (response.ok) {
-        console.log(`🧹 Cleaned up all data related to challenge ${challengeId} in MSSQL`);
-      } else {
-        console.warn('⚠️ Failed to cleanup challenge data in MSSQL');
-      }
+      console.log(`🧹 Cleaning up localStorage data for challenge ${challengeId}`);
+
+      // Clean up acceptances
+      const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+      const filteredAcceptances = acceptances.filter(acc => acc.challengeId !== challengeId);
+      localStorage.setItem('challengeHub_acceptances', JSON.stringify(filteredAcceptances));
+
+      // Clean up submissions
+      const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+      const filteredSubmissions = submissions.filter(sub => sub.challengeId !== challengeId);
+      localStorage.setItem('challengeHub_submissions', JSON.stringify(filteredSubmissions));
+
+      // Clean up reviews
+      const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+      const filteredReviews = reviews.filter(rev => rev.challengeId !== challengeId);
+      localStorage.setItem('challengeHub_reviews', JSON.stringify(filteredReviews));
+
+      console.log(`✅ Cleaned up all localStorage data for challenge ${challengeId}`);
     } catch (error) {
-      console.error('❌ Error cleaning up challenge-related data in MSSQL:', error);
+      console.error('❌ Error cleaning up challenge-related data in localStorage:', error);
     }
   };
 
