@@ -852,9 +852,9 @@ export default function Index() {
         {/* Filter Challenges Section */}
         <Card className="mb-8">
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <div className="flex flex-col sm:flex-row gap-4 items-stretch sm:items-center">
               {/* Search Input */}
-              <div className="relative">
+              <div className="relative flex-1">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
                 <Input
                   placeholder="Search challenges..."
@@ -865,33 +865,37 @@ export default function Index() {
               </div>
 
               {/* All Status Filter */}
-              <Select value={challengeStatusFilter} onValueChange={setChallengeStatusFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All Status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Status</SelectItem>
-                  <SelectItem value="open">Open</SelectItem>
-                  <SelectItem value="in-progress">In Progress</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                  <SelectItem value="pending">Pending</SelectItem>
-                </SelectContent>
-              </Select>
+              <div className="w-full sm:w-48">
+                <Select value={challengeStatusFilter} onValueChange={setChallengeStatusFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Status" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Status</SelectItem>
+                    <SelectItem value="open">Open</SelectItem>
+                    <SelectItem value="in-progress">In Progress</SelectItem>
+                    <SelectItem value="completed">Completed</SelectItem>
+                    <SelectItem value="pending">Pending</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
 
               {/* All Technologies Filter */}
-              <Select value={technologyFilter} onValueChange={setTechnologyFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="All Technologies" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Technologies</SelectItem>
-                  {availableTechnologies.map((tech) => (
-                    <SelectItem key={tech} value={tech.toLowerCase()}>
-                      {tech}
-                    </SelectItem>
-                  ))}
-                </SelectContent>
-              </Select>
+              <div className="w-full sm:w-48">
+                <Select value={technologyFilter} onValueChange={setTechnologyFilter}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="All Technologies" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">All Technologies</SelectItem>
+                    {availableTechnologies.map((tech) => (
+                      <SelectItem key={tech} value={tech.toLowerCase()}>
+                        {tech}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
             </div>
           </CardContent>
         </Card>
