@@ -260,6 +260,16 @@ export default function MySubmissions() {
         // Update acceptance status to submitted
         updateAcceptanceStatus(user.username, selectedChallengeId, 'Submitted');
 
+        // Also update the submission status to "Under Review" for manager visibility
+        const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+        const updatedSubmissions = submissions.map(sub => {
+          if (sub.username === user.username && sub.challengeId === selectedChallengeId) {
+            return { ...sub, status: 'Under Review' };
+          }
+          return sub;
+        });
+        localStorage.setItem('challengeHub_submissions', JSON.stringify(updatedSubmissions));
+
         toast({
           title: "Solution Submitted!",
           description: "Your solution has been submitted for review. Status updated to 'In Review'."
