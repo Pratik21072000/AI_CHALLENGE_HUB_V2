@@ -851,7 +851,7 @@ export default function ChallengeDetail() {
         </div>
 
         {/* Active Challenge Warning */}
-        {user && !canUserAcceptAnyChallenge(user.username) && !isAccepted && (
+        {user && hasActiveChallenge(user.username) && !isAccepted && (
           <div className="mb-6 p-4 bg-blue-50 border border-blue-200 rounded-lg">
             <div className="flex items-center">
               <CheckCircle className="w-5 h-5 text-blue-600 mr-2" />
