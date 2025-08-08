@@ -268,14 +268,19 @@ export function SubmissionReviewProvider({ children }) {
       // Fallback to MSSQL
       const response = await fetch('/api/mssql/reviews');
       if (response.ok) {
-        const data = await response.json();
-        setReviews(data);
-        console.log('✅ Refreshed reviews from MSSQL:', data.length, 'records');
+        const contentType = response.headers.get('content-type');
+        if (contentType && contentType.includes('application/json')) {
+          const data = await response.json();
+          setReviews(data);
+          console.log('✅ Refreshed reviews from MSSQL:', data.length, 'records');
+        } else {
+          console.log('⚠️ MSSQL returned HTML instead of JSON during refresh');
+        }
       } else {
-        console.error('❌ Failed to refresh reviews from MSSQL');
+        console.log('⚠️ MSSQL not available during refresh');
       }
     } catch (error) {
-      console.error('❌ Error refreshing reviews:', error);
+      console.log('⚠️ MSSQL not available during refresh');
     }
   };
 
