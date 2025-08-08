@@ -77,9 +77,9 @@ export default function ChallengeDetail() {
   } = useSubmission();
   const { reviews } = useSubmissionReview();
   const {
-    getUserChallengeStatus,
-    canUserAcceptAnyChallenge,
-    getUserActiveChallengeName,
+    getChallengeStatus,
+    hasActiveChallenge,
+    getActiveChallenge,
   } = useChallengeStatus();
 
   const [isSubmitDialogOpen, setIsSubmitDialogOpen] = useState(false);
