@@ -914,18 +914,11 @@ export default function Index() {
                 </SelectTrigger>
                 <SelectContent>
                   <SelectItem value="all">All Technologies</SelectItem>
-                  <SelectItem value="javascript">JavaScript</SelectItem>
-                  <SelectItem value="react">React</SelectItem>
-                  <SelectItem value="nodejs">Node.js</SelectItem>
-                  <SelectItem value="python">Python</SelectItem>
-                  <SelectItem value="typescript">TypeScript</SelectItem>
-                  <SelectItem value="angular">Angular</SelectItem>
-                  <SelectItem value="vue">Vue.js</SelectItem>
-                  <SelectItem value="docker">Docker</SelectItem>
-                  <SelectItem value="aws">AWS</SelectItem>
-                  <SelectItem value="mongodb">MongoDB</SelectItem>
-                  <SelectItem value="mysql">MySQL</SelectItem>
-                  <SelectItem value="express">Express</SelectItem>
+                  {availableTechnologies.map((tech) => (
+                    <SelectItem key={tech} value={tech.toLowerCase()}>
+                      {tech}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
 
