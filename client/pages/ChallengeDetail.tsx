@@ -331,7 +331,7 @@ export default function ChallengeDetail() {
   // Check if user has any active challenge (for preventing multiple acceptances)
   const hasAnyActiveChallenge = acceptanceStatus
     ? acceptanceStatus.hasActiveChallenge
-    : !canUserAcceptAnyChallenge(user?.username || "");
+    : hasActiveChallenge(user?.username || "");
 
   // Check if challenge is in a completed/final state (approved, rejected, needs rework)
   // Exclude withdrawn to allow re-acceptance
