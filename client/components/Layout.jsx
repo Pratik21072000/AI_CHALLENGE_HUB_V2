@@ -115,7 +115,12 @@ export default function Layout({ children }) {
 
             {/* Navigation and User */}
             <div className="flex items-center space-x-4">
-              
+
+              {/* Create Challenge Button - Visible to Employee and Manager roles */}
+              {(hasAccess('Employee') || hasAccess('Management')) && (
+                <CreateChallengeDialog />
+              )}
+
               <Avatar className="w-8 h-8">
                 <AvatarImage src="/placeholder.svg" />
                 <AvatarFallback>{user?.displayName.split(' ').map(n => n[0]).join('') || 'U'}</AvatarFallback>
