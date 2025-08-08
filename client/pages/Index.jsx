@@ -195,6 +195,17 @@ export default function Index() {
   const currentUser = user?.displayName || "John Doe";
   const currentUsername = user?.username || "employee01";
 
+  // Get unique technologies from all challenges
+  const getAvailableTechnologies = () => {
+    const allTags = challenges.reduce((acc, challenge) => {
+      return acc.concat(challenge.tags || []);
+    }, []);
+    const uniqueTags = [...new Set(allTags)].sort();
+    return uniqueTags;
+  };
+
+  const availableTechnologies = getAvailableTechnologies();
+
   // Helper function to get all active user count for dashboard
   const getAllActiveUserCount = () => {
     if (user.role === "Management" || user.role === "Admin") {
