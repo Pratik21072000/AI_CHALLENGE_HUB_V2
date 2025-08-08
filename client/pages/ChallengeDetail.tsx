@@ -563,7 +563,8 @@ export default function ChallengeDetail() {
 
     // Check if user can accept any new challenge
     if (!canAcceptAny) {
-      const activeChallengeId = getUserActiveChallengeName(user.username);
+      const activeChallenge = getActiveChallenge(user.username);
+      const activeChallengeId = activeChallenge?.challengeId;
 
       // Throttle toast to prevent spam (only show once every 5 seconds)
       const now = Date.now();
