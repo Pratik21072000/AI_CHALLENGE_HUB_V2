@@ -77,11 +77,13 @@ export function SubmissionProvider({ children }) {
           username: user.username,
           challengeId,
           challenge_id: challengeId,
+          shortDescription: formData.shortDescription,
           description: formData.shortDescription,
           technologies: formData.technologies,
           sourceCodeUrl: formData.sourceCodeUrl,
           hostedAppUrl: formData.hostedAppUrl,
           submitted: true,
+          status: 'Submitted',
           submittedAt: new Date().toISOString(),
           submitted_at: new Date().toISOString()
         };
