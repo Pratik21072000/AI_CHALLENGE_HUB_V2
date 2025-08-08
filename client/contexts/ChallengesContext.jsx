@@ -67,19 +67,26 @@ export function ChallengesProvider({ children }) {
     loadChallenges();
   }, []);
 
-  // Refresh challenges from database
+  // Refresh challenges from localStorage
   const refreshChallenges = async () => {
     try {
       setLoading(true);
-      const apiChallenges = await apiService.getAllChallenges();
-      const sortedChallenges = sortChallengesByLatest(apiChallenges);
-      setChallenges(sortedChallenges);
-      console.log('✅ Refreshed challenges from MSSQL:', sortedChallenges.length, 'records');
+      console.log('🔄 Refreshing challenges from localStorage...');
+      const stored = localStorage.getItem('challengeHub_challenges');
+      if (stored) {
+        const parsed = JSON.parse(stored);
+        const sortedChallenges = sortChallengesByLatest(parsed);
+        setChallenges(sortedChallenges);
+        console.log('✅ Refreshed challenges from localStorage:', sortedChallenges.length, 'records');
+      } else {
+        console.log('⚠️ No challenges found in localStorage');
+        setChallenges([]);
+      }
     } catch (error) {
       console.error('❌ Error refreshing challenges:', error);
       toast({
         title: "Error Refreshing Challenges",
-        description: "Failed to refresh challenges from database.",
+        description: "Failed to refresh challenges from storage.",
         variant: "destructive",
       });
     } finally {
