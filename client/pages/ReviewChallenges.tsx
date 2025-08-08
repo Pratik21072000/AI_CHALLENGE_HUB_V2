@@ -247,6 +247,17 @@ export default function ReviewChallenges() {
   const pendingSubmissions = getSubmissionsForReview();
   const pendingChallenges = getChallengesForApproval();
 
+  // Debug logging for manager review page
+  React.useEffect(() => {
+    console.log('🔍 ReviewChallenges Debug:', {
+      totalSubmissions: submissions.length,
+      submissionsWithSubmittedFlag: submissions.filter(s => s.submitted).length,
+      submissionsWithStatus: submissions.filter(s => s.status).map(s => ({ id: s.id, username: s.username, status: s.status, challengeId: s.challengeId })),
+      pendingSubmissions: pendingSubmissions.length,
+      pendingChallenges: pendingChallenges.length
+    });
+  }, [submissions, pendingSubmissions, pendingChallenges]);
+
   const getUserDisplayName = (username: string) => {
     const nameMap: Record<string, string> = {
       employee01: "John Doe",
