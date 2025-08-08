@@ -881,7 +881,7 @@ export default function Index() {
         {/* Filter Challenges Section */}
         <Card className="mb-8">
           <CardContent>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
               {/* Search Input */}
               <div className="relative">
                 <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-gray-400 h-4 w-4" />
@@ -919,33 +919,6 @@ export default function Index() {
                       {tech}
                     </SelectItem>
                   ))}
-                </SelectContent>
-              </Select>
-
-              {/* User Type Filter */}
-              <Select value={statusFilter} onValueChange={setStatusFilter}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Filter by status" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="all">All Challenges</SelectItem>
-                  <SelectItem value="open">Open Challenges</SelectItem>
-                  <SelectItem value="my-active">My Active</SelectItem>
-                  <SelectItem value="completed">Completed</SelectItem>
-                </SelectContent>
-              </Select>
-
-              {/* Sort Options */}
-              <Select value={sortBy} onValueChange={setSortBy}>
-                <SelectTrigger>
-                  <SelectValue placeholder="Sort by" />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="newest">Newest First</SelectItem>
-                  <SelectItem value="oldest">Oldest First</SelectItem>
-                  <SelectItem value="deadline">Deadline</SelectItem>
-                  <SelectItem value="points-high">Points (High to Low)</SelectItem>
-                  <SelectItem value="points-low">Points (Low to High)</SelectItem>
                 </SelectContent>
               </Select>
             </div>
