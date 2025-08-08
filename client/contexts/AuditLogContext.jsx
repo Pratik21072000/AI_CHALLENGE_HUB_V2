@@ -5,23 +5,52 @@ const AuditLogContext = createContext(undefined);
 export function AuditLogProvider({ children }) {
   const [auditLogs, setAuditLogs] = useState([]);
 
-  // Load audit logs from MSSQL database
+  // Load audit logs with localStorage fallback
   useEffect(() => {
     const loadAuditLogs = async () => {
       try {
-        console.log('🔄 Loading audit logs from MSSQL database...');
+        console.log('🔄 Loading audit logs from localStorage...');
+        // First try localStorage
+        const stored = localStorage.getItem('challengeHub_audit_logs');
+        if (stored) {
+          const parsed = JSON.parse(stored);
+          setAuditLogs(parsed);
+          console.log('✅ Loaded audit logs from localStorage:', parsed.length, 'records');
+          return;
+        }
+
+        // Fallback to MSSQL (if available)
         const response = await fetch('/api/mssql/audit-logs');
         if (response.ok) {
-          const data = await response.json();
-          setAuditLogs(data);
-          console.log('✅ Loaded audit logs from MSSQL:', data.length, 'records');
+          const contentType = response.headers.get('content-type');
+          if (contentType && contentType.includes('application/json')) {
+            const data = await response.json();
+            setAuditLogs(data);
+            console.log('✅ Loaded audit logs from MSSQL:', data.length, 'records');
+          } else {
+            console.log('⚠️ MSSQL returned HTML instead of JSON, using localStorage fallback');
+            setAuditLogs([]);
+          }
         } else {
-          console.error('❌ Failed to load audit logs from MSSQL:', response.status);
+          console.log('⚠️ MSSQL not available, using localStorage fallback');
           setAuditLogs([]);
         }
       } catch (error) {
-        console.error('❌ Error loading audit logs from MSSQL:', error);
-        setAuditLogs([]);
+        console.log('⚠️ MSSQL not available, using localStorage fallback');
+        // Fallback to localStorage
+        try {
+          const stored = localStorage.getItem('challengeHub_audit_logs');
+          if (stored) {
+            const parsed = JSON.parse(stored);
+            setAuditLogs(parsed);
+            console.log('✅ Loaded audit logs from localStorage (error fallback):', parsed.length, 'records');
+          } else {
+            setAuditLogs([]);
+          }
+        } catch (fallbackError) {
+          console.error('❌ Error loading audit logs from localStorage:', fallbackError);
+          setAuditLogs([]);
+        }
       }
     };
 
