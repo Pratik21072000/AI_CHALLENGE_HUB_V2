@@ -729,20 +729,8 @@ export default function Index() {
   });
 
   const sortedChallenges = [...filteredChallenges].sort((a, b) => {
-    switch (sortBy) {
-      case "newest":
-        return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
-      case "oldest":
-        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
-      case "deadline":
-        return new Date(a.deadline).getTime() - new Date(b.deadline).getTime();
-      case "points-high":
-        return b.points - a.points;
-      case "points-low":
-        return a.points - b.points;
-      default:
-        return 0;
-    }
+    // Default sort by newest first
+    return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
   });
 
   // Pagination
