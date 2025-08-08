@@ -258,7 +258,7 @@ export default function MySubmissions() {
 
       if (submissionSuccess) {
         // Update acceptance status to submitted
-        updateAcceptanceStatus(user.username, selectedChallengeId, 'Submitted');
+        updateAcceptanceStatus(selectedChallengeId, user.username, 'Submitted');
 
         // Also update the submission status to "Under Review" for manager visibility
         const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
