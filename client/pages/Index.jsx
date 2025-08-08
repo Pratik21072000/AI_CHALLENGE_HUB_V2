@@ -102,10 +102,8 @@ export default function Index() {
   const [expandedDescriptions, setExpandedDescriptions] = useState({});
   const [likedChallenges, setLikedChallenges] = useState({});
   const [searchQuery, setSearchQuery] = useState("");
-  const [statusFilter, setStatusFilter] = useState("all");
   const [challengeStatusFilter, setChallengeStatusFilter] = useState("all");
   const [technologyFilter, setTechnologyFilter] = useState("all");
-  const [sortBy, setSortBy] = useState("newest");
   const [currentPage, setCurrentPage] = useState(1);
   const [deleteDialog, setDeleteDialog] = useState({ isOpen: false, challenge: null });
 
