@@ -1,5 +1,6 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { useAuth } from './AuthContext';
+import { useChallengeAcceptance } from './ChallengeAcceptanceContext';
 
 const SubmissionReviewContext = createContext(undefined);
 
@@ -7,10 +8,20 @@ export function SubmissionReviewProvider({ children }) {
   const [reviews, setReviews] = useState([]);
   const { user } = useAuth();
 
-  // Load reviews from MSSQL database
+  // Load reviews from localStorage (fallback to MSSQL)
   useEffect(() => {
     const loadReviews = async () => {
       try {
+        // First try localStorage
+        const storedReviews = localStorage.getItem('challengeHub_reviews');
+        if (storedReviews) {
+          const parsed = JSON.parse(storedReviews);
+          setReviews(parsed);
+          console.log('✅ Loaded reviews from localStorage:', parsed.length, 'records');
+          return;
+        }
+
+        // Fallback to MSSQL database
         console.log('🔄 Loading reviews from MSSQL database...');
         const response = await fetch('/api/mssql/reviews');
         if (response.ok) {
@@ -22,7 +33,7 @@ export function SubmissionReviewProvider({ children }) {
           setReviews([]);
         }
       } catch (error) {
-        console.error('❌ Error loading reviews from MSSQL:', error);
+        console.error('❌ Error loading reviews:', error);
         setReviews([]);
       }
     };
