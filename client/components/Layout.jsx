@@ -243,12 +243,6 @@ export default function Layout({ children }) {
               )}
             </div>
 
-            {/* Create Challenge Button on Right - Visible to both Employees and Management */}
-            {(hasAccess('Employee') || hasAccess('Management')) && (
-              <div className="py-4">
-                <CreateChallengeDialog />
-              </div>
-            )}
           </div>
         </div>
       </nav>
