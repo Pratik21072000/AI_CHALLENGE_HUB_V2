@@ -965,16 +965,10 @@ export default function Index() {
                     )}
                   </div>
 
-                  {/* Creator and Points */}
-                  <div className="flex justify-between items-center mb-3">
-                    <div className="flex items-center text-sm text-gray-600">
-                      <User className="w-4 h-4 mr-1" />
-                      <span>Created By {challenge.createdBy}</span>
-                    </div>
-                    <div className="flex items-center text-sm font-semibold text-green-600">
-                      <Award className="w-4 h-4 mr-1" />
-                      <span>{challenge.points} pts</span>
-                    </div>
+                  {/* Creator */}
+                  <div className="flex items-center text-sm text-gray-600 mb-3">
+                    <User className="w-4 h-4 mr-1" />
+                    <span>Created By {challenge.createdBy}</span>
                   </div>
                 </CardHeader>
 
