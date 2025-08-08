@@ -248,6 +248,15 @@ export default function ReviewChallenges() {
   const pendingSubmissions = getSubmissionsForReview();
   const pendingChallenges = getChallengesForApproval();
 
+  // Ensure test submissions exist for debugging
+  React.useEffect(() => {
+    const testDataAdded = ensureTestSubmissions();
+    if (testDataAdded) {
+      // Refresh the page data if test data was added
+      window.location.reload();
+    }
+  }, []);
+
   // Debug logging for manager review page
   React.useEffect(() => {
     console.log('🔍 ReviewChallenges Debug:', {
