@@ -59,36 +59,45 @@ export function AuditLogProvider({ children }) {
 
   const addAuditLog = async (logEntry) => {
     try {
-      console.log('🔄 Adding audit log to MSSQL database...');
-      const response = await fetch('/api/mssql/audit-logs', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          challengeId: logEntry.challengeId,
-          challengeTitle: logEntry.challengeTitle,
-          employeeName: logEntry.employeeName,
-          employeeUsername: logEntry.employeeUsername,
-          action: logEntry.action,
-          reviewerName: logEntry.reviewerName,
-          reviewerUsername: logEntry.reviewerUsername,
-          comments: logEntry.comments,
-          reason: logEntry.reason,
-          pointsAwarded: logEntry.pointsAwarded
-        })
-      });
+      const newLogEntry = {
+        id: `audit_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`,
+        challengeId: logEntry.challengeId,
+        challengeTitle: logEntry.challengeTitle,
+        employeeName: logEntry.employeeName,
+        employeeUsername: logEntry.employeeUsername,
+        action: logEntry.action,
+        reviewerName: logEntry.reviewerName,
+        reviewerUsername: logEntry.reviewerUsername,
+        comments: logEntry.comments,
+        reason: logEntry.reason,
+        pointsAwarded: logEntry.pointsAwarded,
+        timestamp: new Date().toISOString()
+      };
 
-      if (response.ok) {
-        const newLog = await response.json();
-        setAuditLogs(prev => [...prev, newLog]);
-        console.log('✅ Audit log added to MSSQL:', newLog);
-        return newLog;
-      } else {
-        const error = await response.json();
-        console.error('❌ Failed to add audit log to MSSQL:', error);
-        return null;
+      // Save to localStorage
+      const stored = JSON.parse(localStorage.getItem('challengeHub_audit_logs') || '[]');
+      stored.unshift(newLogEntry); // Add to beginning for newest first
+      localStorage.setItem('challengeHub_audit_logs', JSON.stringify(stored));
+      setAuditLogs(stored);
+      console.log('✅ Added audit log to localStorage:', newLogEntry);
+
+      // Try to save to MSSQL as backup (optional)
+      try {
+        const response = await fetch('/api/mssql/audit-logs', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(newLogEntry)
+        });
+        if (response.ok) {
+          console.log('✅ Audit log also saved to MSSQL');
+        }
+      } catch (mssqlError) {
+        console.log('⚠️ MSSQL backup failed, but localStorage saved successfully');
       }
+
+      return newLogEntry;
     } catch (error) {
-      console.error('❌ Error adding audit log to MSSQL:', error);
+      console.error('❌ Error adding audit log:', error);
       return null;
     }
   };
