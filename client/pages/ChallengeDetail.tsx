@@ -862,7 +862,7 @@ export default function ChallengeDetail() {
                 </p>
                 <p className="role-description text-blue-700 mt-1">
                   Complete your current challenge (
-                  {getUserActiveChallengeName(user.username)}) to accept another
+                  {getActiveChallenge(user.username)?.challengeId || 'Unknown'}) to accept another
                   one.
                 </p>
               </div>
