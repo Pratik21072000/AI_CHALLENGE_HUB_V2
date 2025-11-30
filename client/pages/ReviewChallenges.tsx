@@ -1,12 +1,19 @@
-import React, { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Badge } from '@/components/ui/badge';
-import { Avatar, AvatarFallback } from '@/components/ui/avatar';
-import { Textarea } from '@/components/ui/textarea';
-import { Input } from '@/components/ui/input';
-import { Label } from '@/components/ui/label';
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import React, { useState, useEffect } from "react";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
+import { Badge } from "@/components/ui/badge";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { Textarea } from "@/components/ui/textarea";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import {
   CheckCircle,
   XCircle,
@@ -17,17 +24,28 @@ import {
   Globe,
   FileText,
   Clock,
-  AlertTriangle
-} from 'lucide-react';
-import Layout from '@/components/Layout';
-import { useAuth } from '@/contexts/AuthContext';
-import { useChallenges } from '@/contexts/ChallengesContext';
-import { useSubmission } from '@/contexts/SubmissionContext';
-import { useSubmissionReview } from '@/contexts/SubmissionReviewContext';
-import { useChallengeAcceptance } from '@/contexts/ChallengeAcceptanceContext';
+  AlertTriangle,
+  History,
+  ChevronDown,
+  Video,
+  Edit,
+  Trash2,
+} from "lucide-react";
+import Layout from "@/components/Layout";
+import ManagerAuditHistory from "@/components/ManagerAuditHistory";
+import VideoPlayer from "@/components/VideoPlayer";
+import EditChallengeDialog from "@/components/EditChallengeDialog";
+import AuditLogView from "@/components/AuditLogView";
+import { useAuth } from "@/contexts/AuthContext";
+import { useChallenges } from "@/contexts/ChallengesContext";
+import { useSubmission } from "@/contexts/SubmissionContext";
+import { useSubmissionReview } from "@/contexts/SubmissionReviewContext";
+import { useChallengeAcceptance } from "@/contexts/ChallengeAcceptanceContext";
+import { useAuditLog } from "@/contexts/AuditLogContext";
+import { ensureTestSubmissions } from "@/utils/ensureTestSubmissions";
 
 interface ReviewAction {
-  type: 'approve' | 'reject' | 'rework';
+  type: "approve" | "reject" | "rework";
   submissionId: string;
   challengeId: string;
   username: string;
@@ -37,29 +55,146 @@ interface ReviewAction {
 export default function ReviewChallenges() {
   const { user } = useAuth();
   const { challenges } = useChallenges();
-  const { submissions } = useSubmission();
-  const { approveSubmission, rejectSubmission, requestRework } = useSubmissionReview();
+  const { submissions, downloadFile } = useSubmission();
+  const { approveSubmission, rejectSubmission, requestRework } =
+    useSubmissionReview();
   const { getAllUserAcceptances } = useChallengeAcceptance();
+  const { addAuditLog } = useAuditLog();
+
+  // Listen for challenge changes (without page reload)
+  React.useEffect(() => {
+    const handleChallengeChanges = () => {
+      console.log('🔄 Challenge changes detected in ReviewChallenges - contexts will auto-update');
+      // Let the contexts handle the updates automatically, no need to reload
+    };
+
+    window.addEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
+    window.addEventListener('challengeHub:challengeDeleted', handleChallengeChanges);
+
+    return () => {
+      window.removeEventListener('challengeHub:challengeUpdated', handleChallengeChanges);
+      window.removeEventListener('challengeHub:challengeDeleted', handleChallengeChanges);
+    };
+  }, []);
+
+  // Helper function to get video URL from localStorage
+  const getVideoUrl = (fileId: string): string | null => {
+    try {
+      const fileData = localStorage.getItem(`challengeHub_file_${fileId}`);
+      if (fileData) {
+        const { content } = JSON.parse(fileData);
+        return content; // base64 data URL
+      }
+    } catch (error) {
+      console.error("Error retrieving video file:", error);
+    }
+    return null;
+  };
+
+  // Check if current user can edit/delete a challenge
+  const canManageChallenge = (challenge: any): boolean => {
+    if (!user || !challenge) return false;
+
+    // Admins can manage all challenges
+    if (user.role === "Admin") return true;
+
+    // Challenge creator can manage their own challenges
+    return (
+      challenge.createdBy === user.name || challenge.createdBy === user.username
+    );
+  };
+
+  // Handle challenge deletion
+  const handleDeleteChallenge = (
+    challengeId: string,
+    challengeTitle: string,
+  ) => {
+    setDeleteDialog({
+      open: true,
+      challengeId,
+      challengeTitle,
+    });
+  };
+
+  // Confirm challenge deletion
+  const confirmDeleteChallenge = async () => {
+    if (!deleteDialog.challengeId) return;
+
+    setIsDeletingChallenge(true);
+    try {
+      // Here you would typically call an API to delete the challenge
+      // For now, we'll show a message since we're using mock data
+      console.log("Deleting challenge:", deleteDialog.challengeId);
+
+      // In a real app, you'd call something like:
+      // await challengeService.deleteChallenge(deleteDialog.challengeId);
+
+      alert(
+        "Challenge deletion is not implemented in this demo. In a real application, this would permanently delete the challenge and all associated submissions.",
+      );
+
+      setDeleteDialog({ open: false, challengeId: null, challengeTitle: "" });
+    } catch (error) {
+      console.error("Failed to delete challenge:", error);
+      alert("Failed to delete challenge. Please try again.");
+    } finally {
+      setIsDeletingChallenge(false);
+    }
+  };
+
+  // Handle challenge editing
+  const handleEditChallenge = (challengeId: string) => {
+    setEditChallengeDialog({
+      open: true,
+      challengeId,
+    });
+  };
 
   const [reviewDialog, setReviewDialog] = useState<{
     open: boolean;
     action: ReviewAction | null;
   }>({
     open: false,
-    action: null
+    action: null,
   });
-  const [reviewComment, setReviewComment] = useState('');
-  const [customPenalty, setCustomPenalty] = useState<string>('75');
+  const [reviewComment, setReviewComment] = useState("");
+  const [customPenalty, setCustomPenalty] = useState<string>("75");
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isAuditLogExpanded, setIsAuditLogExpanded] = useState(false);
+
+  // Challenge management state
+  const [deleteDialog, setDeleteDialog] = useState<{
+    open: boolean;
+    challengeId: string | null;
+    challengeTitle: string;
+  }>({
+    open: false,
+    challengeId: null,
+    challengeTitle: "",
+  });
+  const [isDeletingChallenge, setIsDeletingChallenge] = useState(false);
+
+  // Edit challenge state
+  const [editChallengeDialog, setEditChallengeDialog] = useState<{
+    open: boolean;
+    challengeId: string | null;
+  }>({
+    open: false,
+    challengeId: null,
+  });
 
   // Access control - only managers can access this page
-  if (!user || (user.role !== 'Management' && user.role !== 'Admin')) {
+  if (!user || (user.role !== "Management" && user.role !== "Admin")) {
     return (
       <Layout>
         <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
           <div className="text-center">
-            <h1 className="text-2xl font-bold text-gray-900 mb-4">Access Denied</h1>
-            <p className="text-gray-600 mb-4">Only managers can access the review page.</p>
+            <h1 className="text-2xl font-bold text-gray-900 mb-4">
+              Access Denied
+            </h1>
+            <p className="text-gray-600 mb-4">
+              Only managers can access the review page.
+            </p>
           </div>
         </div>
       </Layout>
@@ -68,32 +203,44 @@ export default function ReviewChallenges() {
 
   // Get submissions that are ready for review (submitted but not yet reviewed)
   const getSubmissionsForReview = () => {
-    const submittedSubmissions = submissions.filter(sub =>
-      sub.submitted && (sub.status === 'Submitted' || sub.status === 'Under Review')
+    const submittedSubmissions = submissions.filter(
+      (sub) =>
+        sub.submitted &&
+        (sub.status === "Submitted" || sub.status === "Under Review" || sub.status === "Pending Review"),
     );
 
-    return submittedSubmissions.map(submission => {
-      const challenge = challenges.find(c => c.id === submission.challengeId);
-      const allAcceptances = getAllUserAcceptances(submission.username);
-      const acceptance = allAcceptances.find(acc => acc.challengeId === submission.challengeId);
+    return submittedSubmissions
+      .map((submission) => {
+        const challenge = challenges.find(
+          (c) => c.id === submission.challengeId,
+        );
+        const allAcceptances = getAllUserAcceptances(submission.username);
+        const acceptance = allAcceptances.find(
+          (acc) => acc.challengeId === submission.challengeId,
+        );
 
-      return {
-        submission,
-        challenge,
-        acceptance,
-        submittedDate: new Date(submission.submittedAt),
-        committedDate: acceptance ? new Date(acceptance.committedDate) : null,
-        isLate: acceptance ? new Date(submission.submittedAt) > new Date(acceptance.committedDate) : false
-      };
-    }).sort((a, b) => b.submittedDate.getTime() - a.submittedDate.getTime());
+        return {
+          submission,
+          challenge,
+          acceptance,
+          submittedDate: new Date(submission.submittedAt),
+          committedDate: acceptance ? new Date(acceptance.committedDate) : null,
+          isLate: acceptance
+            ? new Date(submission.submittedAt) >
+              new Date(acceptance.committedDate)
+            : false,
+        };
+      })
+      .sort((a, b) => b.submittedDate.getTime() - a.submittedDate.getTime());
   };
 
   // Get challenges that need approval (created by employees)
   const getChallengesForApproval = () => {
-    return challenges.filter(challenge => challenge.status === 'Pending Approval')
-      .map(challenge => ({
+    return challenges
+      .filter((challenge) => challenge.status === "Pending Approval")
+      .map((challenge) => ({
         challenge,
-        createdDate: new Date(challenge.createdAt || Date.now())
+        createdDate: new Date(challenge.createdAt || Date.now()),
       }))
       .sort((a, b) => b.createdDate.getTime() - a.createdDate.getTime());
   };
@@ -101,28 +248,53 @@ export default function ReviewChallenges() {
   const pendingSubmissions = getSubmissionsForReview();
   const pendingChallenges = getChallengesForApproval();
 
+  // Ensure test submissions exist for debugging
+  React.useEffect(() => {
+    const testDataAdded = ensureTestSubmissions();
+    if (testDataAdded) {
+      // Refresh the page data if test data was added
+      window.location.reload();
+    }
+  }, []);
+
+  // Debug logging for manager review page
+  React.useEffect(() => {
+    console.log('🔍 ReviewChallenges Debug:', {
+      totalSubmissions: submissions.length,
+      submissionsWithSubmittedFlag: submissions.filter(s => s.submitted).length,
+      submissionsWithStatus: submissions.filter(s => s.status).map(s => ({ id: s.id, username: s.username, status: s.status, challengeId: s.challengeId })),
+      pendingSubmissions: pendingSubmissions.length,
+      pendingChallenges: pendingChallenges.length
+    });
+  }, [submissions, pendingSubmissions, pendingChallenges]);
+
   const getUserDisplayName = (username: string) => {
     const nameMap: Record<string, string> = {
-      'employee01': 'John Doe',
-      'employee02': 'Lisa Thompson',
-      'employee03': 'Mike Chen',
-      'manager01': 'Sarah Wilson'
+      employee01: "John Doe",
+      employee02: "Lisa Thompson",
+      employee03: "Mike Chen",
+      manager01: "Sarah Wilson",
     };
     return nameMap[username] || username;
   };
 
-  const handleReviewAction = (type: 'approve' | 'reject' | 'rework', submissionData: any) => {
+  const handleReviewAction = (
+    type: "approve" | "reject" | "rework",
+    submissionData: any,
+  ) => {
     setReviewDialog({
       open: true,
       action: {
         type,
-        submissionId: submissionData.submission.id || `${submissionData.submission.username}-${submissionData.submission.challengeId}`,
+        submissionId:
+          submissionData.submission.id ||
+          `${submissionData.submission.username}-${submissionData.submission.challengeId}`,
         challengeId: submissionData.submission.challengeId,
         username: submissionData.submission.username,
-        comment: ''
-      }
+        comment: "",
+      },
     });
-    setReviewComment('');
+    setReviewComment("");
   };
 
   const handleConfirmReview = async () => {
@@ -135,42 +307,68 @@ export default function ReviewChallenges() {
       const { type, submissionId, challengeId, username } = reviewDialog.action;
 
       switch (type) {
-        case 'approve':
+        case "approve":
           success = await approveSubmission(submissionId, reviewComment);
           break;
-        case 'reject':
+        case "reject":
           success = await rejectSubmission(submissionId, reviewComment);
           break;
-        case 'rework':
+        case "rework":
           const penalty = parseInt(customPenalty) || 75;
           success = await requestRework(submissionId, reviewComment, penalty);
           break;
       }
 
       if (success) {
+        // Find the challenge and employee details for audit log
+        const challenge = challenges.find(c => c.id === challengeId);
+        const employeeName = getUserDisplayName(username);
+
+        // Add audit log entry
+        addAuditLog({
+          challengeId,
+          challengeTitle: challenge?.title || 'Unknown Challenge',
+          employeeName,
+          employeeUsername: username,
+          action: type === 'approve' ? 'Approved' : type === 'reject' ? 'Denied' : 'Rework',
+          reviewerName: user.displayName || user.username,
+          reviewerUsername: user.username,
+          comments: reviewComment.trim() || undefined,
+          reason: type !== 'approve' ? reviewComment.trim() : undefined,
+          pointsAwarded: type === 'approve' ? challenge?.points : undefined
+        });
+
         setReviewDialog({ open: false, action: null });
-        setReviewComment('');
-        setCustomPenalty('75');
+        setReviewComment("");
+        setCustomPenalty("75");
       }
     } catch (error) {
-      console.error('Review submission error:', error);
+      console.error("Review submission error:", error);
     } finally {
       setIsSubmitting(false);
     }
   };
 
-  const handleChallengeApproval = async (challengeId: string, action: 'approve' | 'reject') => {
+  const handleChallengeApproval = async (
+    challengeId: string,
+    action: "approve" | "reject",
+  ) => {
     if (!user) return;
 
     try {
       // Update challenge status
-      const newStatus = action === 'approve' ? 'Open' : 'Rejected';
+      const newStatus = action === "approve" ? "Open" : "Rejected";
 
       // For now, update locally (in a real app, this would be an API call)
-      const updatedChallenges = challenges.map(challenge =>
+      const updatedChallenges = challenges.map((challenge) =>
         challenge.id === challengeId
-          ? { ...challenge, status: newStatus as any, reviewedBy: user.displayName, reviewedAt: new Date().toISOString() }
-          : challenge
+          ? {
+              ...challenge,
+              status: newStatus as any,
+              reviewedBy: user.displayName,
+              reviewedAt: new Date().toISOString(),
+            }
+          : challenge,
       );
 
       console.log(`✅ Challenge ${action}d:`, challengeId);
@@ -179,29 +377,28 @@ export default function ReviewChallenges() {
       setTimeout(() => {
         window.location.reload();
       }, 1000);
-
     } catch (error) {
-      console.error('Challenge approval error:', error);
+      console.error("Challenge approval error:", error);
     }
   };
 
-  const getActionButton = (type: 'approve' | 'reject' | 'rework') => {
+  const getActionButton = (type: "approve" | "reject" | "rework") => {
     const configs = {
       approve: {
         icon: CheckCircle,
-        label: 'Approve',
-        className: 'bg-green-600 hover:bg-green-700 text-white'
+        label: "Approve",
+        className: "bg-green-600 hover:bg-green-700 text-white",
       },
       reject: {
         icon: XCircle,
-        label: 'Reject',
-        className: 'bg-red-600 hover:bg-red-700 text-white'
+        label: "Reject",
+        className: "bg-red-600 hover:bg-red-700 text-white",
       },
       rework: {
         icon: RotateCcw,
-        label: 'Request Rework',
-        className: 'bg-orange-600 hover:bg-orange-700 text-white'
-      }
+        label: "Request Rework",
+        className: "bg-orange-600 hover:bg-orange-700 text-white",
+      },
     };
 
     const config = configs[type];
@@ -224,7 +421,9 @@ export default function ReviewChallenges() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="role-card-title font-bold text-gray-900 mb-2">Review Management</h1>
+          <h1 className="role-card-title font-bold text-gray-900 mb-2">
+            Review Management
+          </h1>
           <p className="role-description text-gray-600">
             Review submitted solutions and approve employee-created challenges
           </p>
@@ -235,15 +434,23 @@ export default function ReviewChallenges() {
           <Card>
             <CardContent className="p-6 text-center">
               <FileText className="w-8 h-8 text-blue-500 mx-auto mb-3" />
-              <div className="text-3xl font-bold text-gray-900 mb-1">{pendingChallenges.length}</div>
-              <div className="role-description text-gray-600">Challenge Approvals</div>
+              <div className="text-3xl font-bold text-gray-900 mb-1">
+                {pendingChallenges.length}
+              </div>
+              <div className="role-description text-gray-600">
+                Challenge Approvals
+              </div>
             </CardContent>
           </Card>
           <Card>
             <CardContent className="p-6 text-center">
               <Clock className="w-8 h-8 text-orange-500 mx-auto mb-3" />
-              <div className="text-3xl font-bold text-gray-900 mb-1">{pendingSubmissions.length}</div>
-              <div className="role-description text-gray-600">Pending Reviews</div>
+              <div className="text-3xl font-bold text-gray-900 mb-1">
+                {pendingSubmissions.length}
+              </div>
+              <div className="role-description text-gray-600">
+                Pending Reviews
+              </div>
             </CardContent>
           </Card>
 
@@ -251,9 +458,11 @@ export default function ReviewChallenges() {
             <CardContent className="p-6 text-center">
               <AlertTriangle className="w-8 h-8 text-red-500 mx-auto mb-3" />
               <div className="text-3xl font-bold text-gray-900 mb-1">
-                {pendingSubmissions.filter(s => s.isLate).length}
+                {pendingSubmissions.filter((s) => s.isLate).length}
               </div>
-              <div className="role-description text-gray-600">Late Submissions</div>
+              <div className="role-description text-gray-600">
+                Late Submissions
+              </div>
             </CardContent>
           </Card>
 
@@ -261,34 +470,79 @@ export default function ReviewChallenges() {
             <CardContent className="p-6 text-center">
               <CheckCircle className="w-8 h-8 text-green-500 mx-auto mb-3" />
               <div className="text-3xl font-bold text-gray-900 mb-1">
-                {pendingSubmissions.filter(s => !s.isLate).length}
+                {pendingSubmissions.filter((s) => !s.isLate).length}
               </div>
               <div className="role-description text-gray-600">On Time</div>
             </CardContent>
           </Card>
         </div>
 
+        {/* Audit Log Toggle Button */}
+        <div className="mb-8">
+          <div className="flex items-center justify-end mb-6">
+            <Button
+              onClick={() => setIsAuditLogExpanded(!isAuditLogExpanded)}
+              variant="secondary"
+              size="lg"
+              className={`rounded-full transition-all duration-300 shadow-sm hover:shadow-md transform hover:scale-105 ${
+                isAuditLogExpanded
+                  ? "bg-blue-100 border-blue-300 text-blue-800"
+                  : "bg-gray-50 border-gray-200 text-gray-700 hover:bg-gray-100"
+              }`}
+            >
+              {isAuditLogExpanded ? (
+                <>
+                  <ChevronDown className="w-4 h-4 mr-2" />
+                  Hide Audit Log
+                </>
+              ) : (
+                <>
+                  <FileText className="w-4 h-4 mr-2" />
+                  Audit Log
+                </>
+              )}
+            </Button>
+          </div>
+
+          {/* Conditional Audit Log Section - Only show when expanded */}
+          {isAuditLogExpanded && (
+            <div className="pt-4">
+              <AuditLogView />
+            </div>
+          )}
+        </div>
+
         {/* Pending Challenge Approvals */}
         {pendingChallenges.length > 0 && (
           <div className="mb-8">
-            <h2 className="text-xl font-bold text-gray-900 mb-4">Pending Challenge Approvals</h2>
+            <h2 className="text-xl font-bold text-gray-900 mb-4">
+              Pending Challenge Approvals
+            </h2>
             <div className="space-y-4">
               {pendingChallenges.map((item) => (
-                <Card key={item.challenge.id} className="border-l-4 border-l-blue-500">
+                <Card
+                  key={item.challenge.id}
+                  className="border-l-4 border-l-blue-500"
+                >
                   <CardHeader>
                     <div className="flex items-start justify-between">
                       <div className="space-y-2">
                         <div className="flex items-center space-x-3">
                           <Avatar className="h-10 w-10">
                             <AvatarFallback className="bg-green-500 text-white">
-                              {item.challenge.createdBy.split(' ').map(n => n[0]).join('')}
+                              {item.challenge.createdBy
+                                .split(" ")
+                                .map((n) => n[0])
+                                .join("")}
                             </AvatarFallback>
                           </Avatar>
                           <div>
                             <h3 className="font-semibold text-gray-900">
                               {item.challenge.createdBy}
                             </h3>
-                            <p className="text-sm text-gray-600">Challenge Creator</p>
+                            <p className="text-sm text-gray-600">
+                              Challenge Creator
+                            </p>
                           </div>
                         </div>
                         <h4 className="text-lg font-medium text-gray-900">
@@ -297,7 +551,10 @@ export default function ReviewChallenges() {
                       </div>
 
                       <div className="text-right space-y-2">
-                        <Badge variant="secondary" className="bg-blue-50 text-blue-700">
+                        <Badge
+                          variant="secondary"
+                          className="bg-blue-50 text-blue-700"
+                        >
                           Pending Approval
                         </Badge>
                         <div className="text-sm text-gray-500">
@@ -310,7 +567,9 @@ export default function ReviewChallenges() {
                   <CardContent className="space-y-4">
                     {/* Challenge Description */}
                     <div>
-                      <Label className="font-medium text-gray-700">Description:</Label>
+                      <Label className="font-medium text-gray-700">
+                        Description:
+                      </Label>
                       <p className="mt-1 text-gray-900 bg-gray-50 p-3 rounded">
                         {item.challenge.description}
                       </p>
@@ -318,7 +577,9 @@ export default function ReviewChallenges() {
 
                     {/* Expected Outcome */}
                     <div>
-                      <Label className="font-medium text-gray-700">Expected Outcome:</Label>
+                      <Label className="font-medium text-gray-700">
+                        Expected Outcome:
+                      </Label>
                       <p className="mt-1 text-gray-900 bg-gray-50 p-3 rounded">
                         {item.challenge.expectedOutcome}
                       </p>
@@ -326,28 +587,45 @@ export default function ReviewChallenges() {
 
                     {/* Tech Stack */}
                     <div>
-                      <Label className="font-medium text-gray-700">Technologies:</Label>
+                      <Label className="font-medium text-gray-700">
+                        Technologies:
+                      </Label>
                       <div className="mt-1 flex flex-wrap gap-1">
-                        {item.challenge.tags && item.challenge.tags.length > 0 ? (
+                        {item.challenge.tags &&
+                        item.challenge.tags.length > 0 ? (
                           item.challenge.tags.map((tech, index) => (
-                            <Badge key={index} variant="outline" className="text-xs">
+                            <Badge
+                              key={index}
+                              variant="outline"
+                              className="text-xs"
+                            >
                               {tech}
                             </Badge>
                           ))
                         ) : (
-                          <span className="text-gray-500 text-sm">No technologies specified</span>
+                          <span className="text-gray-500 text-sm">
+                            No technologies specified
+                          </span>
                         )}
                       </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                       <div>
-                        <Label className="font-medium text-gray-700">Points:</Label>
-                        <p className="text-lg font-semibold text-green-600">{item.challenge.points}</p>
+                        <Label className="font-medium text-gray-700">
+                          Points:
+                        </Label>
+                        <p className="text-lg font-semibold text-green-600">
+                          {item.challenge.points}
+                        </p>
                       </div>
                       <div>
-                        <Label className="font-medium text-gray-700">Penalty:</Label>
-                        <p className="text-lg font-semibold text-red-600">{item.challenge.penaltyPoints || 0}</p>
+                        <Label className="font-medium text-gray-700">
+                          Penalty:
+                        </Label>
+                        <p className="text-lg font-semibold text-red-600">
+                          {item.challenge.penaltyPoints || 0}
+                        </p>
                       </div>
                     </div>
 
@@ -356,7 +634,9 @@ export default function ReviewChallenges() {
                       <Button
                         size="sm"
                         className="bg-green-600 hover:bg-green-700 text-white"
-                        onClick={() => handleChallengeApproval(item.challenge.id, 'approve')}
+                        onClick={() =>
+                          handleChallengeApproval(item.challenge.id, "approve")
+                        }
                       >
                         <CheckCircle className="w-4 h-4 mr-1" />
                         Approve Challenge
@@ -365,7 +645,9 @@ export default function ReviewChallenges() {
                       <Button
                         size="sm"
                         className="bg-red-600 hover:bg-red-700 text-white"
-                        onClick={() => handleChallengeApproval(item.challenge.id, 'reject')}
+                        onClick={() =>
+                          handleChallengeApproval(item.challenge.id, "reject")
+                        }
                       >
                         <XCircle className="w-4 h-4 mr-1" />
                         Reject Challenge
@@ -380,44 +662,57 @@ export default function ReviewChallenges() {
 
         {/* Submissions List */}
         <div className="space-y-6">
-          <h2 className="text-xl font-bold text-gray-900 mb-4">Submission Reviews</h2>
+          <h2 className="text-xl font-bold text-gray-900 mb-4">
+            Submission Reviews
+          </h2>
           {pendingSubmissions.length === 0 ? (
             <Card>
               <CardContent className="p-12 text-center">
                 <CheckCircle className="w-16 h-16 text-gray-300 mx-auto mb-4" />
-                <h3 className="role-card-title font-medium text-gray-900 mb-2">No Pending Reviews</h3>
+                <h3 className="role-card-title font-medium text-gray-900 mb-2">
+                  No Pending Reviews
+                </h3>
                 <p className="role-description text-gray-500 max-w-sm mx-auto">
-                  All submissions have been reviewed. New submissions will appear here when submitted.
+                  All submissions have been reviewed. New submissions will
+                  appear here when submitted.
                 </p>
               </CardContent>
             </Card>
           ) : (
             pendingSubmissions.map((item) => (
-              <Card key={`${item.submission.username}-${item.submission.challengeId}`} className="border-l-4 border-l-orange-500">
+              <Card
+                key={`${item.submission.username}-${item.submission.challengeId}`}
+                className="border-l-4 border-l-orange-500"
+              >
                 <CardHeader>
                   <div className="flex items-start justify-between">
                     <div className="space-y-2">
                       <div className="flex items-center space-x-3">
                         <Avatar className="h-10 w-10">
                           <AvatarFallback className="bg-blue-500 text-white">
-                            {getUserDisplayName(item.submission.username).split(' ').map(n => n[0]).join('')}
+                            {getUserDisplayName(item.submission.username)
+                              .split(" ")
+                              .map((n) => n[0])
+                              .join("")}
                           </AvatarFallback>
                         </Avatar>
                         <div>
                           <h3 className="font-semibold text-gray-900">
                             {getUserDisplayName(item.submission.username)}
                           </h3>
-                          <p className="text-sm text-gray-600">{item.submission.username}</p>
+                          <p className="text-sm text-gray-600">
+                            {item.submission.username}
+                          </p>
                         </div>
                       </div>
                       <h4 className="text-lg font-medium text-gray-900">
-                        {item.challenge?.title || 'Unknown Challenge'}
+                        {item.challenge?.title || "Unknown Challenge"}
                       </h4>
                     </div>
-                    
+
                     <div className="text-right space-y-2">
-                      <Badge variant={item.isLate ? 'destructive' : 'default'}>
-                        {item.isLate ? 'Late Submission' : 'On Time'}
+                      <Badge variant={item.isLate ? "destructive" : "default"}>
+                        {item.isLate ? "Late Submission" : "On Time"}
                       </Badge>
                       <div className="text-sm text-gray-500">
                         Submitted: {item.submittedDate.toLocaleDateString()}
@@ -434,24 +729,37 @@ export default function ReviewChallenges() {
                 <CardContent className="space-y-4">
                   {/* Solution Description */}
                   <div>
-                    <Label className="font-medium text-gray-700">Solution Description:</Label>
+                    <Label className="font-medium text-gray-700">
+                      Solution Description:
+                    </Label>
                     <p className="mt-1 text-gray-900 bg-gray-50 p-3 rounded">
-                      {item.submission.shortDescription || 'No description provided'}
+                      {item.submission.shortDescription ||
+                        "No description provided"}
                     </p>
                   </div>
 
                   {/* Tech Stack */}
                   <div>
-                    <Label className="font-medium text-gray-700">Technologies:</Label>
+                    <Label className="font-medium text-gray-700">
+                      Technologies:
+                    </Label>
                     <div className="mt-1 flex flex-wrap gap-1">
                       {item.submission.technologies ? (
-                        item.submission.technologies.split(',').map((tech, index) => (
-                          <Badge key={index} variant="outline" className="text-xs">
-                            {tech.trim()}
-                          </Badge>
-                        ))
+                        item.submission.technologies
+                          .split(",")
+                          .map((tech, index) => (
+                            <Badge
+                              key={index}
+                              variant="outline"
+                              className="text-xs"
+                            >
+                              {tech.trim()}
+                            </Badge>
+                          ))
                       ) : (
-                        <span className="text-gray-500 text-sm">No technologies specified</span>
+                        <span className="text-gray-500 text-sm">
+                          No technologies specified
+                        </span>
                       )}
                     </div>
                   </div>
@@ -473,7 +781,9 @@ export default function ReviewChallenges() {
                           {item.submission.sourceCodeUrl}
                         </a>
                       ) : (
-                        <span className="text-gray-500 text-sm">Not provided</span>
+                        <span className="text-gray-500 text-sm">
+                          Not provided
+                        </span>
                       )}
                     </div>
 
@@ -492,45 +802,182 @@ export default function ReviewChallenges() {
                           {item.submission.hostedAppUrl}
                         </a>
                       ) : (
-                        <span className="text-gray-500 text-sm">Not provided</span>
+                        <span className="text-gray-500 text-sm">
+                          Not provided
+                        </span>
                       )}
                     </div>
                   </div>
+
+                  {/* Demo Video */}
+                  {item.submission.videoFile && (
+                    <div>
+                      <Label className="font-medium text-gray-700 flex items-center gap-1 mb-2">
+                        <Video className="w-4 h-4" />
+                        Demo Video:
+                      </Label>
+                      <VideoPlayer
+                        videoUrl={
+                          getVideoUrl(item.submission.videoFile.fileUrl) ||
+                          item.submission.videoFile.fileUrl ||
+                          ""
+                        }
+                        fileName={item.submission.videoFile.fileName}
+                        showDownloadButton={
+                          !item.submission.videoFile.isPlaceholder
+                        }
+                        onDownload={() =>
+                          downloadFile(item.submission.videoFile!.fileUrl)
+                        }
+                        className="max-w-2xl"
+                        isPlaceholder={item.submission.videoFile.isPlaceholder}
+                        recommendedAction={
+                          item.submission.videoFile.recommendedAction
+                        }
+                        fileSize={item.submission.videoFile.fileSize}
+                      />
+                    </div>
+                  )}
+
+                  {/* Uploaded Files */}
+                  {(item.submission.fileName ||
+                    item.submission.supportingDocs?.length) && (
+                    <div>
+                      <Label className="font-medium text-gray-700 flex items-center gap-1 mb-2">
+                        <FileText className="w-4 h-4" />
+                        Uploaded Files:
+                      </Label>
+                      <div className="space-y-2">
+                        {/* Main solution file */}
+                        {item.submission.fileName &&
+                          item.submission.fileUrl && (
+                            <div className="flex items-center justify-between p-3 border rounded-lg bg-gray-50">
+                              <div className="flex items-center">
+                                <FileText className="w-4 h-4 text-gray-400 mr-3" />
+                                <div>
+                                  <span className="text-sm font-medium">
+                                    {item.submission.fileName}
+                                  </span>
+                                  <div className="text-xs text-gray-500">
+                                    Main solution file
+                                  </div>
+                                </div>
+                              </div>
+                              <Button
+                                size="sm"
+                                variant="ghost"
+                                onClick={() =>
+                                  downloadFile(item.submission.fileUrl)
+                                }
+                                className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                              >
+                                <FileText className="w-4 h-4 mr-1" />
+                                Download
+                              </Button>
+                            </div>
+                          )}
+
+                        {/* Supporting documents */}
+                        {item.submission.supportingDocs?.map((doc, index) => (
+                          <div
+                            key={index}
+                            className="flex items-center justify-between p-3 border rounded-lg bg-gray-50"
+                          >
+                            <div className="flex items-center">
+                              <FileText className="w-4 h-4 text-gray-400 mr-3" />
+                              <div>
+                                <span className="text-sm font-medium">
+                                  {doc.fileName}
+                                </span>
+                                <div className="text-xs text-gray-500">
+                                  Supporting document
+                                </div>
+                              </div>
+                            </div>
+                            <Button
+                              size="sm"
+                              variant="ghost"
+                              onClick={() => downloadFile(doc.fileUrl)}
+                              className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                            >
+                              <FileText className="w-4 h-4 mr-1" />
+                              Download
+                            </Button>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
 
                   {/* Action Buttons */}
                   <div className="flex items-center gap-2 pt-4 border-t">
                     <Button
                       size="sm"
                       variant="outline"
-                      onClick={() => window.open(`/submission/${item.submission.challengeId}/${item.submission.username}`, '_blank')}
+                      onClick={() =>
+                        window.open(
+                          `/challenge/${item.submission.challengeId}`,
+                          "_blank",
+                        )
+                      }
                     >
                       <Eye className="w-4 h-4 mr-1" />
-                      View Details
+                      View Challenge Details
                     </Button>
-                    
+
+                    {/* Challenge Management Buttons - Only for creators */}
+                    {item.challenge && canManageChallenge(item.challenge) && (
+                      <>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() => handleEditChallenge(item.challenge.id)}
+                          className="text-blue-600 border-blue-300 hover:bg-blue-50"
+                        >
+                          <Edit className="w-4 h-4 mr-1" />
+                          Edit Challenge
+                        </Button>
+
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={() =>
+                            handleDeleteChallenge(
+                              item.challenge.id,
+                              item.challenge.title,
+                            )
+                          }
+                          className="text-red-600 border-red-300 hover:bg-red-50"
+                        >
+                          <Trash2 className="w-4 h-4 mr-1" />
+                          Delete Challenge
+                        </Button>
+                      </>
+                    )}
+
                     <div className="flex gap-2 ml-auto">
                       <Button
                         size="sm"
                         className="bg-green-600 hover:bg-green-700 text-white"
-                        onClick={() => handleReviewAction('approve', item)}
+                        onClick={() => handleReviewAction("approve", item)}
                       >
                         <CheckCircle className="w-4 h-4 mr-1" />
                         Approve
                       </Button>
-                      
+
                       <Button
                         size="sm"
                         className="bg-orange-600 hover:bg-orange-700 text-white"
-                        onClick={() => handleReviewAction('rework', item)}
+                        onClick={() => handleReviewAction("rework", item)}
                       >
                         <RotateCcw className="w-4 h-4 mr-1" />
                         Rework
                       </Button>
-                      
+
                       <Button
                         size="sm"
                         className="bg-red-600 hover:bg-red-700 text-white"
-                        onClick={() => handleReviewAction('reject', item)}
+                        onClick={() => handleReviewAction("reject", item)}
                       >
                         <XCircle className="w-4 h-4 mr-1" />
                         Reject
@@ -544,13 +991,20 @@ export default function ReviewChallenges() {
         </div>
 
         {/* Review Confirmation Dialog */}
-        <Dialog open={reviewDialog.open} onOpenChange={(open) => !isSubmitting && setReviewDialog({ open, action: reviewDialog.action })}>
+        <Dialog
+          open={reviewDialog.open}
+          onOpenChange={(open) =>
+            !isSubmitting &&
+            setReviewDialog({ open, action: reviewDialog.action })
+          }
+        >
           <DialogContent>
             <DialogHeader>
               <DialogTitle>
-                {reviewDialog.action?.type === 'approve' && 'Approve Submission'}
-                {reviewDialog.action?.type === 'reject' && 'Reject Submission'}
-                {reviewDialog.action?.type === 'rework' && 'Request Rework'}
+                {reviewDialog.action?.type === "approve" &&
+                  "Approve Submission"}
+                {reviewDialog.action?.type === "reject" && "Reject Submission"}
+                {reviewDialog.action?.type === "rework" && "Request Rework"}
               </DialogTitle>
               <DialogDescription>
                 Provide feedback for the employee regarding their submission.
@@ -560,18 +1014,21 @@ export default function ReviewChallenges() {
             <div className="space-y-4 py-4">
               <div>
                 <Label htmlFor="comment">
-                  {reviewDialog.action?.type === 'approve' && 'Feedback (Optional)'}
-                  {reviewDialog.action?.type === 'reject' && 'Reason for Rejection *'}
-                  {reviewDialog.action?.type === 'rework' && 'Required Changes *'}
+                  {reviewDialog.action?.type === "approve" &&
+                    "Feedback (Optional)"}
+                  {reviewDialog.action?.type === "reject" &&
+                    "Reason for Rejection *"}
+                  {reviewDialog.action?.type === "rework" &&
+                    "Required Changes *"}
                 </Label>
                 <Textarea
                   id="comment"
                   placeholder={
-                    reviewDialog.action?.type === 'approve'
+                    reviewDialog.action?.type === "approve"
                       ? "Great work! Your solution meets all requirements..."
-                      : reviewDialog.action?.type === 'reject'
-                      ? "The solution doesn't meet the requirements because..."
-                      : "Please make the following changes to your solution..."
+                      : reviewDialog.action?.type === "reject"
+                        ? "The solution doesn't meet the requirements because..."
+                        : "Please make the following changes to your solution..."
                   }
                   value={reviewComment}
                   onChange={(e) => setReviewComment(e.target.value)}
@@ -580,11 +1037,9 @@ export default function ReviewChallenges() {
               </div>
 
               {/* Custom Penalty Input for Rework */}
-              {reviewDialog.action?.type === 'rework' && (
+              {reviewDialog.action?.type === "rework" && (
                 <div>
-                  <Label htmlFor="penalty">
-                    Custom Penalty Points *
-                  </Label>
+                  <Label htmlFor="penalty">Custom Penalty Points *</Label>
                   <Input
                     id="penalty"
                     type="number"
@@ -596,7 +1051,8 @@ export default function ReviewChallenges() {
                     className="w-32"
                   />
                   <p className="text-sm text-gray-600 mt-1">
-                    Enter penalty amount to deduct from 500 points (e.g., 75 = 425 final points)
+                    Enter penalty amount to deduct from 500 points (e.g., 75 =
+                    425 final points)
                   </p>
                 </div>
               )}
@@ -612,13 +1068,17 @@ export default function ReviewChallenges() {
               </Button>
               <Button
                 onClick={handleConfirmReview}
-                disabled={isSubmitting || (reviewDialog.action?.type !== 'approve' && !reviewComment.trim())}
+                disabled={
+                  isSubmitting ||
+                  (reviewDialog.action?.type !== "approve" &&
+                    !reviewComment.trim())
+                }
                 className={
-                  reviewDialog.action?.type === 'approve' 
-                    ? 'bg-green-600 hover:bg-green-700'
-                    : reviewDialog.action?.type === 'reject'
-                    ? 'bg-red-600 hover:bg-red-700'
-                    : 'bg-orange-600 hover:bg-orange-700'
+                  reviewDialog.action?.type === "approve"
+                    ? "bg-green-600 hover:bg-green-700"
+                    : reviewDialog.action?.type === "reject"
+                      ? "bg-red-600 hover:bg-red-700"
+                      : "bg-orange-600 hover:bg-orange-700"
                 }
               >
                 {isSubmitting ? (
@@ -628,16 +1088,99 @@ export default function ReviewChallenges() {
                   </>
                 ) : (
                   <>
-                    {reviewDialog.action?.type === 'approve' && <CheckCircle className="w-4 h-4 mr-2" />}
-                    {reviewDialog.action?.type === 'reject' && <XCircle className="w-4 h-4 mr-2" />}
-                    {reviewDialog.action?.type === 'rework' && <RotateCcw className="w-4 h-4 mr-2" />}
-                    Confirm {reviewDialog.action?.type === 'approve' ? 'Approval' : reviewDialog.action?.type === 'reject' ? 'Rejection' : 'Rework Request'}
+                    {reviewDialog.action?.type === "approve" && (
+                      <CheckCircle className="w-4 h-4 mr-2" />
+                    )}
+                    {reviewDialog.action?.type === "reject" && (
+                      <XCircle className="w-4 h-4 mr-2" />
+                    )}
+                    {reviewDialog.action?.type === "rework" && (
+                      <RotateCcw className="w-4 h-4 mr-2" />
+                    )}
+                    Confirm{" "}
+                    {reviewDialog.action?.type === "approve"
+                      ? "Approval"
+                      : reviewDialog.action?.type === "reject"
+                        ? "Rejection"
+                        : "Rework Request"}
                   </>
                 )}
               </Button>
             </DialogFooter>
           </DialogContent>
         </Dialog>
+
+        {/* Delete Challenge Confirmation Dialog */}
+        <Dialog
+          open={deleteDialog.open}
+          onOpenChange={(open) =>
+            setDeleteDialog((prev) => ({ ...prev, open }))
+          }
+        >
+          <DialogContent>
+            <DialogHeader>
+              <DialogTitle className="flex items-center gap-2 text-red-600">
+                <Trash2 className="w-5 h-5" />
+                Delete Challenge
+              </DialogTitle>
+              <DialogDescription>
+                Are you sure you want to delete the challenge "
+                <strong>{deleteDialog.challengeTitle}</strong>"?
+                <br />
+                <br />
+                <span className="text-red-600 font-medium">
+                  This action cannot be undone. All associated submissions and
+                  reviews will also be deleted.
+                </span>
+              </DialogDescription>
+            </DialogHeader>
+            <DialogFooter>
+              <Button
+                variant="outline"
+                onClick={() =>
+                  setDeleteDialog({
+                    open: false,
+                    challengeId: null,
+                    challengeTitle: "",
+                  })
+                }
+                disabled={isDeletingChallenge}
+              >
+                Cancel
+              </Button>
+              <Button
+                variant="destructive"
+                onClick={confirmDeleteChallenge}
+                disabled={isDeletingChallenge}
+              >
+                {isDeletingChallenge ? (
+                  <>
+                    <div className="animate-spin rounded-full h-4 w-4 border-b-2 border-white mr-2"></div>
+                    Deleting...
+                  </>
+                ) : (
+                  <>
+                    <Trash2 className="w-4 h-4 mr-2" />
+                    Delete Challenge
+                  </>
+                )}
+              </Button>
+            </DialogFooter>
+          </DialogContent>
+        </Dialog>
+
+        {/* Edit Challenge Dialog */}
+        {editChallengeDialog.challengeId && (
+          <EditChallengeDialog
+            challenge={
+              challenges.find((c) => c.id === editChallengeDialog.challengeId)!
+            }
+            isOpen={editChallengeDialog.open}
+            onOpenChange={(open) =>
+              setEditChallengeDialog((prev) => ({ ...prev, open }))
+            }
+          />
+        )}
       </div>
     </Layout>
   );

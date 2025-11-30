@@ -1,0 +1,214 @@
+import { useState, useEffect } from 'react';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Settings, RefreshCw, Save } from 'lucide-react';
+import { toast } from '@/hooks/use-toast';
+import { useAuth } from '@/contexts/AuthContext';
+import { Navigate } from 'react-router-dom';
+import { scoringService } from '@/services/scoringService';
+import Layout from '@/components/Layout';
+
+interface ScoringConfig {
+  challengeBasePoints: number;
+  missedDeadlinePenalty: number;
+}
+
+const DEFAULT_CONFIG: ScoringConfig = {
+  challengeBasePoints: 500,
+  missedDeadlinePenalty: 50
+};
+
+export default function ScoringConfig() {
+  const { hasAccess } = useAuth();
+  const [config, setConfig] = useState<ScoringConfig>(DEFAULT_CONFIG);
+  const [isLoading, setIsLoading] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // Redirect if user doesn't have management access
+  if (!hasAccess('Management')) {
+    return <Navigate to="/" replace />;
+  }
+
+  // Load scoring configuration on component mount
+  useEffect(() => {
+    loadScoringConfig();
+  }, []);
+
+  const loadScoringConfig = async () => {
+    setIsLoading(true);
+    try {
+      const loadedConfig = scoringService.getScoringConfig();
+      setConfig(loadedConfig);
+    } catch (error) {
+      console.error('Error loading scoring config:', error);
+      toast({
+        title: "Error Loading Configuration",
+        description: "Failed to load scoring configuration. Using default values.",
+        variant: "destructive"
+      });
+      setConfig(DEFAULT_CONFIG);
+    } finally {
+      setIsLoading(false);
+    }
+  };
+
+  const handleInputChange = (field: keyof ScoringConfig, value: string) => {
+    const numericValue = parseInt(value) || 0;
+    setConfig(prev => ({
+      ...prev,
+      [field]: numericValue
+    }));
+  };
+
+  const handleResetToDefaults = () => {
+    setConfig(DEFAULT_CONFIG);
+    toast({
+      title: "Reset to Defaults",
+      description: "Configuration values have been reset to default values.",
+    });
+  };
+
+  const handleSaveConfiguration = async () => {
+    setIsSaving(true);
+    try {
+      // Validate input values
+      if (config.challengeBasePoints <= 0) {
+        throw new Error('Challenge Base Points must be greater than 0');
+      }
+      if (config.missedDeadlinePenalty < 0) {
+        throw new Error('Missed Deadline Penalty cannot be negative');
+      }
+
+      // Save configuration using scoring service
+      const saved = scoringService.saveScoringConfig(config);
+      if (!saved) {
+        throw new Error('Failed to save configuration');
+      }
+
+      // Update all existing submission points with new configuration
+      scoringService.updateAllSubmissionPoints();
+
+      toast({
+        title: "✅ Configuration Saved",
+        description: "Scoring configuration updated and all submission points recalculated successfully.",
+      });
+
+      // Trigger custom event for other components to refresh
+      window.dispatchEvent(new CustomEvent('challengeHub:scoringConfigUpdated'));
+    } catch (error) {
+      console.error('Error saving scoring config:', error);
+      toast({
+        title: "Error Saving Configuration",
+        description: error instanceof Error ? error.message : "Failed to save scoring configuration.",
+        variant: "destructive"
+      });
+    } finally {
+      setIsSaving(false);
+    }
+  };
+
+  return (
+    <Layout>
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
+      <div className="mb-8">
+        <div className="flex items-center gap-3 mb-2">
+          <Settings className="w-8 h-8 text-blue-600" />
+          <h1 className="role-card-title font-bold text-gray-900">Scoring Configuration</h1>
+        </div>
+        <p className="role-description text-gray-600">Configure point values for challenge creation and penalty rules</p>
+      </div>
+
+        <Card className="max-w-4xl">
+        <CardHeader>
+          <CardTitle>Point System Configuration</CardTitle>
+          <CardDescription>
+            Set the base points and penalty values that will be used to calculate challenge scores
+          </CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          {isLoading ? (
+            <div className="flex items-center justify-center py-8">
+              <RefreshCw className="w-6 h-6 animate-spin mr-2" />
+              <span>Loading configuration...</span>
+            </div>
+          ) : (
+            <>
+              {/* Challenge Base Points */}
+              <div className="space-y-2">
+                <Label htmlFor="challengeBasePoints" className="text-sm font-medium">
+                  Challenge Base Points
+                </Label>
+                <Input
+                  id="challengeBasePoints"
+                  type="number"
+                  min="1"
+                  placeholder="500"
+                  value={config.challengeBasePoints}
+                  onChange={(e) => handleInputChange('challengeBasePoints', e.target.value)}
+                  className="max-w-xs"
+                />
+                <p className="text-sm text-gray-600">
+                  Points assigned when a challenge is created
+                </p>
+              </div>
+
+              {/* Missed Deadline Penalty */}
+              <div className="space-y-2">
+                <Label htmlFor="missedDeadlinePenalty" className="text-sm font-medium">
+                  Missed Deadline Penalty
+                </Label>
+                <Input
+                  id="missedDeadlinePenalty"
+                  type="number"
+                  min="0"
+                  placeholder="50"
+                  value={config.missedDeadlinePenalty}
+                  onChange={(e) => handleInputChange('missedDeadlinePenalty', e.target.value)}
+                  className="max-w-xs"
+                />
+                <p className="text-sm text-gray-600">
+                  Points deducted if submission is after committed date
+                </p>
+              </div>
+
+
+
+
+
+
+
+              {/* Action Buttons */}
+              <div className="flex gap-3 pt-6">
+                <Button
+                  variant="outline"
+                  onClick={handleResetToDefaults}
+                  disabled={isSaving}
+                  className="flex items-center gap-2"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Reset to Defaults
+                </Button>
+
+                <Button
+                  onClick={handleSaveConfiguration}
+                  disabled={isSaving}
+                  className="flex items-center gap-2 bg-green-600 hover:bg-green-700"
+                >
+                  {isSaving ? (
+                    <RefreshCw className="w-4 h-4 animate-spin" />
+                  ) : (
+                    <Save className="w-4 h-4" />
+                  )}
+                  {isSaving ? 'Saving...' : 'Save Configuration'}
+                </Button>
+              </div>
+            </>
+          )}
+        </CardContent>
+        </Card>
+      </div>
+    </Layout>
+  );
+}

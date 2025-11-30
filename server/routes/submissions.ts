@@ -1,27 +1,44 @@
 import { RequestHandler } from "express";
-import { 
-  ChallengeSubmission, 
+import {
+  ChallengeSubmission,
   SubmissionReview,
-  SubmitSolutionRequest, 
+  SubmitSolutionRequest,
   SubmitSolutionResponse,
   ReviewSubmissionRequest,
   ReviewSubmissionResponse,
-  ErrorResponse 
+  AuditLogEntry,
+  GetAuditLogResponse,
+  ErrorResponse
 } from "@shared/api";
 
 // In-memory database (replace with real DB in production)
 let submissions: ChallengeSubmission[] = [];
 let reviews: SubmissionReview[] = [];
+let auditLogs: AuditLogEntry[] = [];
+
+// Helper function to filter submissions based on retention policy
+const filterRetainedSubmissions = (submissionList: ChallengeSubmission[]) => {
+  const now = new Date();
+  return submissionList.filter(sub => {
+    // Keep submissions that don't have a retention date yet (not reviewed)
+    if (!sub.retentionUntil) return true;
+
+    // Keep submissions that are still within retention period
+    return new Date(sub.retentionUntil) > now;
+  });
+};
 
 // GET /api/submissions - Get all submissions (with optional user filter)
 export const getAllSubmissions: RequestHandler = (req, res) => {
   const { userId } = req.query;
-  
-  let filteredSubmissions = submissions;
+
+  // First filter by retention policy
+  let filteredSubmissions = filterRetainedSubmissions(submissions);
+
   if (userId) {
-    filteredSubmissions = submissions.filter(sub => sub.username === userId);
+    filteredSubmissions = filteredSubmissions.filter(sub => sub.username === userId);
   }
-  
+
   res.status(200).json({
     success: true,
     data: filteredSubmissions
@@ -199,24 +216,45 @@ export const reviewSubmission: RequestHandler = (req, res) => {
   review.reviewedAt = new Date().toISOString();
   review.reviewComment = comment;
   review.pointsAwarded = pointsAwarded;
-  
+
   // Update submission status
   submission.status = newStatus;
-  
+
+  // Set retention period for traceability (challenges remain visible for 7 days after review)
+  const retentionDate = new Date();
+  retentionDate.setDate(retentionDate.getDate() + 7);
+  submission.retentionUntil = retentionDate.toISOString();
+
+  // Create audit log entry
+  const auditEntry: AuditLogEntry = {
+    id: `audit${Date.now()}`,
+    challengeId: submission.challengeId,
+    action: action,
+    performedBy: reviewerUsername,
+    timestamp: new Date().toISOString(),
+    optionalComments: comment,
+    awardedPoints: pointsAwarded,
+    submissionId: submission.id,
+    targetUsername: submission.username
+  };
+
+  auditLogs.push(auditEntry);
+
   const response: ReviewSubmissionResponse = {
     success: true,
     review,
     message: `Submission ${action}ed successfully`
   };
-  
+
   res.status(200).json(response);
 };
 
 // GET /api/submissions/user/:username - Get user's submissions
 export const getUserSubmissions: RequestHandler = (req, res) => {
   const { username } = req.params;
-  const userSubmissions = submissions.filter(sub => sub.username === username);
-  
+  const userSubmissions = filterRetainedSubmissions(submissions)
+    .filter(sub => sub.username === username);
+
   res.status(200).json({
     success: true,
     data: userSubmissions
@@ -226,10 +264,46 @@ export const getUserSubmissions: RequestHandler = (req, res) => {
 // GET /api/submissions/challenge/:challengeId - Get challenge submissions
 export const getChallengeSubmissions: RequestHandler = (req, res) => {
   const { challengeId } = req.params;
-  const challengeSubmissions = submissions.filter(sub => sub.challengeId === challengeId);
-  
+  const challengeSubmissions = filterRetainedSubmissions(submissions)
+    .filter(sub => sub.challengeId === challengeId);
+
   res.status(200).json({
     success: true,
     data: challengeSubmissions
   });
+};
+
+// GET /api/submissions/audit/:challengeId - Get audit log for a challenge
+export const getAuditLog: RequestHandler = (req, res) => {
+  const { challengeId } = req.params;
+
+  if (!challengeId) {
+    const error: ErrorResponse = {
+      success: false,
+      error: 'BAD_REQUEST',
+      message: 'Challenge ID is required'
+    };
+    return res.status(400).json(error);
+  }
+
+  let challengeAuditLogs: AuditLogEntry[];
+
+  if (challengeId === 'all') {
+    // Get all audit logs across all challenges
+    challengeAuditLogs = auditLogs
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  } else {
+    // Get audit logs for this specific challenge
+    challengeAuditLogs = auditLogs
+      .filter(log => log.challengeId === challengeId)
+      .sort((a, b) => new Date(b.timestamp).getTime() - new Date(a.timestamp).getTime());
+  }
+
+  const response: GetAuditLogResponse = {
+    success: true,
+    data: challengeAuditLogs,
+    message: `Found ${challengeAuditLogs.length} audit entries`
+  };
+
+  res.status(200).json(response);
 };

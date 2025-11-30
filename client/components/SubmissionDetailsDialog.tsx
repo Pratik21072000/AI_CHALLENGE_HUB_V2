@@ -2,8 +2,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Separator } from '@/components/ui/separator';
-import { ExternalLink, Code, Globe, FileText, Calendar, User } from 'lucide-react';
+import { ExternalLink, Code, Globe, FileText, Calendar, User, Download } from 'lucide-react';
 import { Challenge } from '@shared/types';
+import { useSubmission } from '@/contexts/SubmissionContext';
 
 interface SubmissionDetailsDialogProps {
   challenge: Challenge;
@@ -11,11 +12,13 @@ interface SubmissionDetailsDialogProps {
   onOpenChange: (open: boolean) => void;
 }
 
-export default function SubmissionDetailsDialog({ 
-  challenge, 
-  isOpen, 
-  onOpenChange 
+export default function SubmissionDetailsDialog({
+  challenge,
+  isOpen,
+  onOpenChange
 }: SubmissionDetailsDialogProps) {
+  const { downloadFile } = useSubmission();
+
   if (!challenge.submissionDetails) {
     return (
       <Dialog open={isOpen} onOpenChange={onOpenChange}>
@@ -153,9 +156,20 @@ export default function SubmissionDetailsDialog({
               <h3 className="text-lg font-semibold mb-3">Uploaded Files</h3>
               <div className="space-y-2">
                 {submissionDetails.files.map((fileName, index) => (
-                  <div key={index} className="flex items-center p-3 border rounded-lg">
-                    <FileText className="w-4 h-4 text-gray-400 mr-3" />
-                    <span className="text-sm">{fileName}</span>
+                  <div key={index} className="flex items-center justify-between p-3 border rounded-lg">
+                    <div className="flex items-center">
+                      <FileText className="w-4 h-4 text-gray-400 mr-3" />
+                      <span className="text-sm">{fileName}</span>
+                    </div>
+                    <Button
+                      size="sm"
+                      variant="ghost"
+                      onClick={() => downloadFile(fileName)}
+                      className="text-blue-600 hover:text-blue-700 hover:bg-blue-50"
+                    >
+                      <Download className="w-4 h-4 mr-1" />
+                      Download
+                    </Button>
                   </div>
                 ))}
               </div>

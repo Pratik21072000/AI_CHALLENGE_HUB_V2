@@ -5,6 +5,8 @@ import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { 
   Eye, 
   FileText, 
@@ -37,7 +39,7 @@ interface ReviewSubmissionCardProps {
   submission: ReviewSubmissionData;
   onApprove: (submissionId: string, comment?: string) => void;
   onReject: (submissionId: string, comment: string) => void;
-  onRework: (submissionId: string, comment: string) => void;
+  onRework: (submissionId: string, comment: string, penalty?: number) => void;
   isProcessing?: boolean;
 }
 
@@ -72,6 +74,7 @@ export default function ReviewSubmissionCard({
   const [isReworkDialogOpen, setIsReworkDialogOpen] = useState(false);
   const [rejectComment, setRejectComment] = useState('');
   const [reworkComment, setReworkComment] = useState('');
+  const [reworkPenalty, setReworkPenalty] = useState(50);
   
   const StatusIcon = statusConfig[submission.status]?.icon || Clock;
   
@@ -107,8 +110,9 @@ export default function ReviewSubmissionCard({
 
   const handleRework = () => {
     if (reworkComment.trim()) {
-      onRework(submission.id, reworkComment.trim());
+      onRework(submission.id, reworkComment.trim(), reworkPenalty);
       setReworkComment('');
+      setReworkPenalty(50); // Reset to default
       setIsReworkDialogOpen(false);
     }
   };
@@ -237,12 +241,39 @@ export default function ReviewSubmissionCard({
                         </DialogDescription>
                       </DialogHeader>
                       <div className="space-y-4">
-                        <Textarea
-                          placeholder="Explain what needs to be improved..."
-                          value={reworkComment}
-                          onChange={(e) => setReworkComment(e.target.value)}
-                          rows={4}
-                        />
+                        <div>
+                          <Label htmlFor="reworkComment" className="text-sm font-medium">
+                            Feedback for Employee
+                          </Label>
+                          <Textarea
+                            id="reworkComment"
+                            placeholder="Explain what needs to be improved..."
+                            value={reworkComment}
+                            onChange={(e) => setReworkComment(e.target.value)}
+                            rows={4}
+                            className="mt-1"
+                          />
+                        </div>
+
+                        <div>
+                          <Label htmlFor="reworkPenalty" className="text-sm font-medium">
+                            Point Penalty
+                          </Label>
+                          <Input
+                            id="reworkPenalty"
+                            type="number"
+                            min="0"
+                            max="500"
+                            placeholder="50"
+                            value={reworkPenalty}
+                            onChange={(e) => setReworkPenalty(parseInt(e.target.value) || 0)}
+                            className="mt-1 max-w-xs"
+                          />
+                          <p className="text-xs text-gray-600 mt-1">
+                            Points to deduct from base score (default: 50, max: 500)
+                          </p>
+                        </div>
+
                         <div className="flex justify-end gap-2">
                           <Button variant="outline" onClick={() => setIsReworkDialogOpen(false)}>
                             Cancel

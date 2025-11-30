@@ -1,6 +1,6 @@
-// Unified Storage Service - Prioritizes MySQL over localStorage for cross-device sync
+// Unified Storage Service - Prioritizes MSSQL over localStorage for cross-device sync
 import type { ChallengeAcceptance, ChallengeSubmission, SubmissionReview } from '@shared/types';
-import { mysqlStorageService } from './mysqlStorageService';
+import { mssqlStorageService } from './mssqlStorageService';
 import { localStorageService } from './localStorageService';
 
 export interface StorageData {
@@ -28,38 +28,38 @@ class StorageService {
     // Always ensure localStorage is working first
     localStorageService.getStorageSummary();
 
-    // Try to initialize MySQL as secondary/sync option
+    // Try to initialize MSSQL as secondary/sync option
     try {
-      const mysqlSuccess = await mysqlStorageService.initialize();
-      if (mysqlSuccess) {
-        console.log('✅ MySQL storage available - enabling cross-device sync');
-        // Auto-migrate existing localStorage data to MySQL
-        await this.migrateToMySQL();
+      const mssqlSuccess = await mssqlStorageService.initialize();
+      if (mssqlSuccess) {
+        console.log('✅ MSSQL storage available - enabling cross-device sync');
+        // Auto-migrate existing localStorage data to MSSQL
+        await this.migrateToMSSQL();
       } else {
-        console.log('⚠️ MySQL not available - using localStorage as primary storage');
+        console.log('⚠️ MSSQL not available - using localStorage as primary storage');
       }
     } catch (error) {
-      console.warn('⚠️ MySQL initialization failed, using localStorage:', error);
+      console.warn('⚠️ MSSQL initialization failed, using localStorage:', error);
     }
 
     this.initialized = true;
     console.log('✅ Storage service initialized');
   }
 
-  // Migrate localStorage data to MySQL
-  async migrateToMySQL(): Promise<void> {
+  // Migrate localStorage data to MSSQL
+  async migrateToMSSQL(): Promise<void> {
     try {
-      console.log('🔄 Migrating localStorage data to MySQL...');
-      await mysqlStorageService.migrateFromLocalStorage();
+      console.log('🔄 Migrating localStorage data to MSSQL...');
+      await mssqlStorageService.migrateFromLocalStorage();
       console.log('✅ Migration completed - data now synced across devices');
     } catch (error) {
       console.error('❌ Migration failed:', error);
     }
   }
 
-  // Check if MySQL is active
-  isUsingMySQL(): boolean {
-    return mysqlStorageService.isActive();
+  // Check if MSSQL is active
+  isUsingMSSQL(): boolean {
+    return mssqlStorageService.isAvailable();
   }
 
   // Get current user
@@ -73,19 +73,19 @@ class StorageService {
     return localStorageService.getAcceptances();
   }
 
-  // Async version that uses MySQL
+  // Async version that uses MSSQL
   async getAcceptancesAsync(): Promise<ChallengeAcceptance[]> {
-    return await mysqlStorageService.getAcceptances();
+    return await mssqlStorageService.getAllAcceptances();
   }
 
   addAcceptance(acceptance: ChallengeAcceptance): boolean {
     // Use localStorage as primary storage
     const success = localStorageService.addAcceptance(acceptance);
 
-    // Also try to sync to MySQL if available (non-blocking)
-    if (this.isUsingMySQL()) {
-      mysqlStorageService.addAcceptance(acceptance).catch(error => {
-        console.warn('⚠️ MySQL sync failed for acceptance:', error);
+    // Also try to sync to MSSQL if available (non-blocking)
+    if (this.isUsingMSSQL()) {
+      mssqlStorageService.acceptChallenge(acceptance.username, acceptance.challengeId, acceptance.committedDate).catch(error => {
+        console.warn('⚠️ MSSQL sync failed for acceptance:', error);
       });
     }
 
@@ -162,8 +162,8 @@ class StorageService {
   }
 
   updateAcceptanceStatus(username: string, challengeId: string, status: string): boolean {
-    // Update in MySQL async (non-blocking)
-    mysqlStorageService.updateAcceptanceStatus(username, challengeId, status);
+    // Update in MSSQL async (non-blocking)
+    mssqlStorageService.updateAcceptanceStatus(username, challengeId, status);
 
     // Also update localStorage cache
     try {
@@ -175,7 +175,7 @@ class StorageService {
       if (index >= 0) {
         acceptances[index].status = status as any;
         localStorage.setItem(this.STORAGE_KEYS.acceptances, JSON.stringify(acceptances));
-        console.log('✅ Acceptance status updated in both MySQL and localStorage:', { username, challengeId, status });
+        console.log('✅ Acceptance status updated in both MSSQL and localStorage:', { username, challengeId, status });
 
         // Log whether this frees up the user to accept new challenges
         if (this.isChallengeCompleted(status)) {

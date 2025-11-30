@@ -3,6 +3,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import RetentionIndicator from '@/components/RetentionIndicator';
 import {
   Eye,
   FileText,
@@ -30,6 +31,8 @@ export interface SubmissionCardData {
   hasSubmission: boolean;
   shortDescription?: string;
   challenge?: any; // Optional challenge reference for sorting
+  retentionUntil?: string; // For showing retention period
+  pointsEarned?: number; // Points earned for approved submissions
 }
 
 interface SubmissionCardProps {
@@ -169,21 +172,27 @@ export default function SubmissionCard({
               )}
             </div>
 
-            {/* Technology Tags */}
-            {submission.techTags && Array.isArray(submission.techTags) && submission.techTags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {submission.techTags.slice(0, 4).map((tech, index) => (
-                  <Badge key={index} variant="outline" className="text-xs px-2 py-1">
-                    {tech || 'Unknown'}
-                  </Badge>
-                ))}
-                {submission.techTags.length > 4 && (
-                  <Badge variant="outline" className="text-xs px-2 py-1">
-                    +{submission.techTags.length - 4} more
-                  </Badge>
-                )}
-              </div>
-            )}
+            {/* Technology Tags and Retention Indicator */}
+            <div className="flex flex-wrap gap-2 items-center">
+              {submission.techTags && Array.isArray(submission.techTags) && submission.techTags.length > 0 && (
+                <>
+                  {submission.techTags.slice(0, 4).map((tech, index) => (
+                    <Badge key={index} variant="outline" className="text-xs px-2 py-1">
+                      {tech || 'Unknown'}
+                    </Badge>
+                  ))}
+                  {submission.techTags.length > 4 && (
+                    <Badge variant="outline" className="text-xs px-2 py-1">
+                      +{submission.techTags.length - 4} more
+                    </Badge>
+                  )}
+                </>
+              )}
+              <RetentionIndicator
+                retentionUntil={submission.retentionUntil}
+                status={submission.status}
+              />
+            </div>
 
             {/* Action Buttons */}
             <div className="flex gap-2 pt-2 flex-wrap">
@@ -277,11 +286,14 @@ export default function SubmissionCard({
                 {submission.status}
               </Badge>
               
-              {/* Thumbs-up for approved submissions */}
-              {submission.status === 'Approved' && (
-                <Button variant="ghost" size="sm" className="text-green-600 hover:text-green-800 p-1">
-                  <ThumbsUp className="w-4 h-4" />
-                </Button>
+              {/* Points display for approved submissions */}
+              {submission.status === 'Approved' && submission.pointsEarned && (
+                <div className="flex items-center space-x-1 bg-green-100 px-2 py-1 rounded">
+                  <ThumbsUp className="w-4 h-4 text-green-600" />
+                  <span className="text-sm font-medium text-green-700">
+                    +{submission.pointsEarned} pts
+                  </span>
+                </div>
               )}
             </div>
           </div>

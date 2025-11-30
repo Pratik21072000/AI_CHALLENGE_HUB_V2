@@ -1,4 +1,4 @@
-import { Challenge, User } from '@shared/types';
+import { Challenge, User, ChallengeStatus } from '@shared/types';
 
 export const mockChallenges: Challenge[] = [
   {
@@ -17,6 +17,21 @@ export const mockChallenges: Challenge[] = [
     lastUpdated: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString() // 1 day ago
   },
   {
+    id: 'ch004',
+    title: 'Test Challenge by John Doe',
+    description: 'This is a test challenge created by John Doe to test edit/delete functionality.',
+    fullDescription: 'This challenge is specifically for testing the edit and delete buttons visibility.',
+    expectedOutcome: 'Edit and delete buttons should be visible for the creator.',
+    tags: ['Testing', 'Frontend'],
+    status: 'Open' as ChallengeStatus,
+    points: 500,
+    penaltyPoints: 50,
+    deadline: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 7 days from now
+    createdBy: 'John Doe',
+    createdAt: new Date().toISOString(),
+    lastUpdated: new Date().toISOString()
+  },
+  {
     id: 'ch002',
     title: 'E-commerce API Integration',
     description: 'Integrate with a third-party e-commerce API to create a product catalog with shopping cart functionality.',
@@ -31,21 +46,6 @@ export const mockChallenges: Challenge[] = [
     createdAt: new Date(Date.now() - 1 * 24 * 60 * 60 * 1000).toISOString(), // 1 day ago
     lastUpdated: new Date(Date.now() - 12 * 60 * 60 * 1000).toISOString() // 12 hours ago
   },
-  {
-    id: 'ch003',
-    title: 'Mobile App with Push Notifications',
-    description: 'Develop a mobile application using React Native with real-time push notification capabilities.',
-    fullDescription: 'Create a cross-platform mobile app that can send and receive push notifications, with user authentication and offline data synchronization.',
-    expectedOutcome: 'A mobile app available for both iOS and Android that successfully implements push notifications and works offline.',
-    tags: ['React Native', 'Mobile Development', 'Push Notifications', 'Firebase'],
-    status: 'Open' as ChallengeStatus,
-    points: 1800,
-    penaltyPoints: 200,
-    deadline: new Date(Date.now() + 28 * 24 * 60 * 60 * 1000).toISOString().split('T')[0], // 28 days from now
-    createdBy: 'Sarah Wilson',
-    createdAt: new Date().toISOString(), // Now - this is the latest challenge
-    lastUpdated: new Date().toISOString()
-  }
 ];
 
 export const mockUsers: User[] = [

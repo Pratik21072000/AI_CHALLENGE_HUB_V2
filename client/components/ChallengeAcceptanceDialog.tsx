@@ -74,7 +74,7 @@ export default function ChallengeAcceptanceDialog({
         <div className="space-y-4 py-4">
           {/* Date Input */}
           <div className="space-y-2">
-            <Label htmlFor="committed-date" className="text-sm font-medium">
+            <Label htmlFor="committed-date" className="text-xs font-medium">
               Completion Date *
             </Label>
             <Input

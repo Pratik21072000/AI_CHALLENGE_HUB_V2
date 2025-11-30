@@ -10,6 +10,8 @@ import {
   ReviewSubmissionRequest,
   ReviewSubmissionResponse,
   GetUserDataResponse,
+  AuditLogEntry,
+  GetAuditLogResponse,
   ErrorResponse
 } from '@shared/api';
 import { createClient } from '@supabase/supabase-js';
@@ -304,6 +306,14 @@ class ApiService {
 
   async getAllUsers(): Promise<any[]> {
     const response = await this.request<{ success: boolean; data: any[] }>('/api/users');
+    return response.data;
+  }
+
+  // Audit Log APIs
+  async getAuditLog(challengeId: string): Promise<AuditLogEntry[]> {
+    const response = await this.request<GetAuditLogResponse>(
+      `/api/submissions/audit/${challengeId}`
+    );
     return response.data;
   }
 }

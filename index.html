@@ -9,6 +9,39 @@
   <body>
     <div id="root"></div>
 
-    <script type="module" src="/client/main.tsx"></script>
+    <!-- Immediate error suppression for network/analytics errors -->
+    <script>
+      // Suppress fetch errors from analytics and HMR immediately
+      window.addEventListener('error', function(event) {
+        if (event.error && event.error.message &&
+            (event.error.message.includes('Failed to fetch') ||
+             event.error.message.includes('NetworkError')) &&
+            (event.error.stack &&
+             (event.error.stack.includes('fullstory') ||
+              event.error.stack.includes('fs.js') ||
+              event.error.stack.includes('edge.fullstory.com') ||
+              event.error.stack.includes('vite/client')))) {
+          console.warn('🔇 Early suppression of network error:', event.error.message);
+          event.preventDefault();
+          return false;
+        }
+      });
+
+      window.addEventListener('unhandledrejection', function(event) {
+        if (event.reason && event.reason.message &&
+            (event.reason.message.includes('Failed to fetch') ||
+             event.reason.message.includes('NetworkError')) &&
+            (event.reason.stack &&
+             (event.reason.stack.includes('fullstory') ||
+              event.reason.stack.includes('fs.js') ||
+              event.reason.stack.includes('edge.fullstory.com') ||
+              event.reason.stack.includes('vite/client')))) {
+          console.warn('🔇 Early suppression of network rejection:', event.reason.message);
+          event.preventDefault();
+        }
+      });
+    </script>
+
+    <script type="module" src="/client/main.jsx"></script>
   </body>
 </html>

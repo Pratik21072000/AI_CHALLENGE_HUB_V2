@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback } from '@/components/ui/avatar';
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Trophy, Crown, Medal, Star, Info, Users, Award, CheckCircle, X, RotateCcw, TrendingUp } from 'lucide-react';
+import { Trophy, Crown, Medal, Star, Info, Users, Award, CheckCircle, X, RotateCcw, TrendingUp, RefreshCw } from 'lucide-react';
 import Layout from '@/components/Layout';
 import { useAuth } from '@/contexts/AuthContext';
 import { useChallengeAcceptance } from '@/contexts/ChallengeAcceptanceContext';
@@ -12,6 +12,7 @@ import { useSubmission } from '@/contexts/SubmissionContext';
 import { useSubmissionReview } from '@/contexts/SubmissionReviewContext';
 import { useChallenges } from '@/contexts/ChallengesContext';
 import { onLeaderboardRefresh } from '@/utils/leaderboardRefresh';
+import { localStorageLeaderboard, LeaderboardUser, LeaderboardStats } from '@/services/localStorageLeaderboard';
 
 interface LeaderboardEntry {
   username: string;
@@ -50,21 +51,137 @@ export default function NewLeaderboard() {
   const { getChallenge } = useChallenges();
   const [timeFilter, setTimeFilter] = useState<TimeFilter>('all-time');
   const [refreshKey, setRefreshKey] = useState(0);
+  const [localStorageLeaderboardData, setLocalStorageLeaderboardData] = useState<LeaderboardUser[]>([]);
+  const [leaderboardStats, setLeaderboardStats] = useState<LeaderboardStats>({ totalUsers: 0, totalSubmissions: 0, totalPoints: 0 });
+  const [useLocalStorageLeaderboard, setUseLocalStorageLeaderboard] = useState(true);
 
-  // Auto-refresh on data changes
+  // Auto-refresh on data changes (with debouncing to prevent infinite loops)
   useEffect(() => {
-    setRefreshKey(prev => prev + 1);
+    const timeout = setTimeout(() => {
+      setRefreshKey(prev => prev + 1);
+    }, 100); // Debounce to prevent rapid updates
+
+    return () => clearTimeout(timeout);
   }, [acceptances.length, submissions.length, reviews.length]);
+
+  // Load localStorage leaderboard data
+  const loadLocalStorageLeaderboard = () => {
+    try {
+      let leaderboardData = localStorageLeaderboard.generateLeaderboard();
+      const stats = localStorageLeaderboard.getLeaderboardStats();
+
+      // If no localStorage data exists, try to import from context data
+      if (leaderboardData.length === 0 && stats.totalSubmissions === 0) {
+        console.log('🔄 No localStorage leaderboard data found, attempting import from context...');
+        const importResult = localStorageLeaderboard.importFromContexts();
+
+        if (importResult.imported > 0) {
+          console.log(`✅ Imported ${importResult.imported} submissions from context data`);
+          leaderboardData = localStorageLeaderboard.generateLeaderboard();
+        } else {
+          // Force creation of sample data if import fails
+          console.log('⚠️ No data to import, creating sample data for demonstration');
+          try {
+            // Create sample submission data based on current context data if available
+            const acceptances = JSON.parse(localStorage.getItem('challengeHub_acceptances') || '[]');
+            const reviews = JSON.parse(localStorage.getItem('challengeHub_reviews') || '[]');
+
+            if (acceptances.length > 0 || reviews.length > 0) {
+              acceptances.forEach((acc: any) => {
+                const review = reviews.find((rev: any) =>
+                  rev.challengeId === acc.challengeId && rev.username === acc.username
+                );
+
+                if (review && review.status !== 'Pending Review') {
+                  let status: 'Approved' | 'Rework' | 'Denied' = 'Approved';
+                  let reworkPenalty: number | undefined;
+
+                  switch (review.status) {
+                    case 'Approved':
+                      status = 'Approved';
+                      break;
+                    case 'Needs Rework':
+                      status = 'Rework';
+                      reworkPenalty = review.pointsAwarded ? (500 - review.pointsAwarded) : 100;
+                      break;
+                    case 'Rejected':
+                      status = 'Denied';
+                      break;
+                  }
+
+                  const submittedDate = new Date().toISOString().split('T')[0];
+                  const committedDate = new Date(acc.committedDate).toISOString().split('T')[0];
+
+                  localStorageLeaderboard.storeSubmission(acc.username, acc.challengeId, {
+                    status,
+                    submittedDate,
+                    committedDate,
+                    reworkPenalty,
+                    challengeTitle: `Challenge ${acc.challengeId}`
+                  });
+                }
+              });
+
+              leaderboardData = localStorageLeaderboard.generateLeaderboard();
+              console.log(`🎯 Created ${leaderboardData.length} leaderboard entries from context data`);
+            }
+          } catch (error) {
+            console.error('❌ Failed to create sample data:', error);
+          }
+        }
+      }
+
+      setLocalStorageLeaderboardData(leaderboardData);
+      setLeaderboardStats(localStorageLeaderboard.getLeaderboardStats());
+
+      console.log('🏆 Loaded localStorage leaderboard:', {
+        users: leaderboardData.length,
+        totalPoints: stats.totalPoints,
+        totalSubmissions: stats.totalSubmissions
+      });
+    } catch (error) {
+      console.error('❌ Failed to load localStorage leaderboard:', error);
+      setLocalStorageLeaderboardData([]);
+    }
+  };
+
+  // Load on mount and listen for data changes
+  useEffect(() => {
+    loadLocalStorageLeaderboard();
+
+    const handleLeaderboardChange = () => {
+      console.log('🔄 Leaderboard data changed, reloading...');
+      loadLocalStorageLeaderboard();
+    };
+
+    const handleLeaderboardRebuilt = (event: CustomEvent) => {
+      console.log('🏗️ Leaderboard rebuilt:', event.detail);
+      loadLocalStorageLeaderboard();
+    };
+
+    window.addEventListener('leaderboard:dataChanged', handleLeaderboardChange);
+    window.addEventListener('leaderboard:rebuilt', handleLeaderboardRebuilt as EventListener);
+
+    return () => {
+      window.removeEventListener('leaderboard:dataChanged', handleLeaderboardChange);
+      window.removeEventListener('leaderboard:rebuilt', handleLeaderboardRebuilt as EventListener);
+    };
+  }, []);
 
   // Listen for leaderboard-specific refresh events
   useEffect(() => {
     const cleanup = onLeaderboardRefresh((reason) => {
       console.log('🏆 Leaderboard refreshing:', reason);
       setRefreshKey(prev => prev + 1);
+
+      // Also refresh localStorage leaderboard
+      if (useLocalStorageLeaderboard) {
+        loadLocalStorageLeaderboard();
+      }
     });
 
     return cleanup;
-  }, []);
+  }, [useLocalStorageLeaderboard]);
 
   // User display name and initials mapping
   const getUserInfo = (username: string) => {
@@ -164,8 +281,8 @@ export default function NewLeaderboard() {
     return records.sort((a, b) => new Date(b.submittedDate).getTime() - new Date(a.submittedDate).getTime());
   };
 
-  // Generate leaderboard data from SQL-like submission data
-  const leaderboardData = useMemo(() => {
+  // Generate leaderboard data from SQL-like submission data (context data)
+  const contextLeaderboardData = useMemo(() => {
     const userStats = new Map<string, {
       totalPoints: number;
       challengesCompleted: number;
@@ -239,12 +356,38 @@ export default function NewLeaderboard() {
     return entries;
   }, [acceptances, submissions, reviews, timeFilter, refreshKey]);
 
+  // Convert localStorage data to match LeaderboardEntry format
+  const convertedLocalStorageData: LeaderboardEntry[] = localStorageLeaderboardData.map(lsUser => {
+    const userInfo = getUserInfo(lsUser.userId);
+    return {
+      username: lsUser.userId,
+      displayName: lsUser.name,
+      initials: userInfo.initials,
+      rank: lsUser.rank,
+      totalPoints: lsUser.totalPoints,
+      challengesCompleted: lsUser.challengesCompleted,
+      departmentRole: userInfo.departmentRole,
+      statusBreakdown: {
+        approved: lsUser.submissions.filter(s => s.status === 'Approved').length,
+        rework: lsUser.submissions.filter(s => s.status === 'Rework').length,
+        rejected: lsUser.submissions.filter(s => s.status === 'Denied').length
+      }
+    };
+  });
+
+  // Select data source based on toggle
+  const leaderboardData = useLocalStorageLeaderboard ? convertedLocalStorageData : contextLeaderboardData;
+
   // Split data into top 3 and others
   const topThree = leaderboardData.slice(0, 3);
   const otherRanks = leaderboardData.slice(3);
 
   // Calculate total stats
-  const totalStats = {
+  const totalStats = useLocalStorageLeaderboard ? {
+    participants: leaderboardStats.totalUsers,
+    totalPoints: leaderboardStats.totalPoints,
+    totalChallenges: leaderboardStats.totalSubmissions
+  } : {
     participants: leaderboardData.length,
     totalPoints: leaderboardData.reduce((sum, entry) => sum + entry.totalPoints, 0),
     totalChallenges: leaderboardData.reduce((sum, entry) => sum + entry.challengesCompleted, 0)
@@ -275,35 +418,124 @@ export default function NewLeaderboard() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Header Section */}
-        <div className="mb-8 text-center">
-          <h1 className="text-4xl font-bold text-gray-900 mb-3">🏆 Leaderboard</h1>
-          <p className="text-lg text-gray-600 mb-4">
-            Track your progress and see how you rank among your peers in completing challenges
-          </p>
-          
-          {/* Scoring Rules Tooltip */}
-          <div className="flex items-center justify-center gap-2 mb-6">
-            <span className="text-sm text-gray-500">Scoring Rules:</span>
-            <TooltipProvider>
-              <Tooltip>
-                <TooltipTrigger>
-                  <Info className="w-4 h-4 text-blue-500 hover:text-blue-700 cursor-help" />
-                </TooltipTrigger>
-                <TooltipContent className="max-w-xs">
-                  <div className="text-sm space-y-1">
-                    <div className="font-semibold mb-2">Points Calculation:</div>
-                    <div>✅ Approved (On Time): 500 pts</div>
-                    <div>⏰ Approved (Late): 450 pts</div>
-                    <div>🔄 Needs Rework: 500 - manager penalty</div>
-                    <div>❌ Rejected: 0 pts</div>
-                    <div className="mt-2 text-xs text-gray-400">
-                      Based on actual reviewed submissions from SQL database
-                    </div>
-                  </div>
-                </TooltipContent>
-              </Tooltip>
-            </TooltipProvider>
+        <div className="mb-8">
+          <div className="flex items-center justify-between mb-4">
+            <div>
+              <h1 className="role-card-title font-bold text-gray-900 mb-2">🏆 Leaderboard</h1>
+              <p className="role-description text-gray-600">
+                Track your progress and see how you rank among your peers in completing challenges
+              </p>
+            </div>
+
+            {/* Leaderboard Source Toggle */}
+            <div className="flex items-center gap-4">
+              <div className="flex items-center gap-2">
+                <label className="text-sm font-medium text-gray-700">Data Source:</label>
+                <select
+                  value={useLocalStorageLeaderboard ? 'localStorage' : 'context'}
+                  onChange={(e) => setUseLocalStorageLeaderboard(e.target.value === 'localStorage')}
+                  className="border border-gray-300 rounded px-3 py-1 text-sm"
+                >
+                  <option value="localStorage">localStorage (New)</option>
+                  <option value="context">Context Data (Legacy)</option>
+                </select>
+              </div>
+
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => {
+                  if (useLocalStorageLeaderboard) {
+                    loadLocalStorageLeaderboard();
+                  } else {
+                    setRefreshKey(prev => prev + 1);
+                  }
+                }}
+                className="flex items-center gap-2"
+              >
+                <RefreshCw className="w-4 h-4" />
+                Refresh
+              </Button>
+            </div>
           </div>
+
+          {/* Leaderboard Stats */}
+          {useLocalStorageLeaderboard && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-3 gap-4 p-4 bg-blue-50 border border-blue-200 rounded-lg">
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalUsers}</div>
+                  <div className="text-sm text-blue-700">Total Users</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalSubmissions}</div>
+                  <div className="text-sm text-blue-700">Total Submissions</div>
+                </div>
+                <div className="text-center">
+                  <div className="text-2xl font-bold text-blue-900">{leaderboardStats.totalPoints}</div>
+                  <div className="text-sm text-blue-700">Total Points Awarded</div>
+                </div>
+              </div>
+
+              {/* Debug Controls */}
+              {false && (
+                <div className="p-4 bg-yellow-50 border border-yellow-200 rounded-lg">
+                  <h3 className="font-semibold text-yellow-800 mb-2">🛠️ Debug Controls</h3>
+                  <div className="flex gap-2 flex-wrap">
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const result = localStorageLeaderboard.importFromContexts();
+                        loadLocalStorageLeaderboard();
+                        alert(`Import completed: ${result.imported} imported, ${result.errors} errors`);
+                      }}
+                      className="text-green-600 border-green-200 hover:bg-green-50"
+                    >
+                      Import from Context
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        const cleared = localStorageLeaderboard.clearAllSubmissions();
+                        loadLocalStorageLeaderboard();
+                        alert(`Cleared ${cleared} submission entries`);
+                      }}
+                      className="text-red-600 border-red-200 hover:bg-red-50"
+                    >
+                      Clear All Data
+                    </Button>
+                    <Button
+                      size="sm"
+                      variant="outline"
+                      onClick={() => {
+                        // Create sample submission data for testing
+                        localStorageLeaderboard.storeSubmission('employee01', 'ch1', {
+                          status: 'Approved',
+                          submittedDate: '2024-01-15',
+                          committedDate: '2024-01-16',
+                          challengeTitle: 'Sample Challenge 1'
+                        });
+                        localStorageLeaderboard.storeSubmission('employee02', 'ch2', {
+                          status: 'Rework',
+                          submittedDate: '2024-01-17',
+                          committedDate: '2024-01-16',
+                          reworkPenalty: 75,
+                          challengeTitle: 'Sample Challenge 2'
+                        });
+                        loadLocalStorageLeaderboard();
+                        alert('Added sample data for testing');
+                      }}
+                      className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                    >
+                      Add Sample Data
+                    </Button>
+                  </div>
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {/* Time Filter Tabs */}
@@ -406,9 +638,41 @@ export default function NewLeaderboard() {
               <div className="text-center py-12">
                 <Trophy className="w-16 h-16 text-gray-400 mx-auto mb-4" />
                 <h3 className="text-xl font-medium text-gray-900 mb-2">No Rankings Available</h3>
-                <p className="text-gray-500">
-                  Complete and get your challenges reviewed to appear on the leaderboard!
-                </p>
+                {useLocalStorageLeaderboard ? (
+                  <div>
+                    <p className="text-gray-500 mb-4">
+                      No rankings available. Submit and review challenges to see rankings.
+                    </p>
+                    <div className="flex justify-center gap-2">
+                      <Button
+                        size="sm"
+                        variant="outline"
+                        onClick={() => {
+                          const result = localStorageLeaderboard.importFromContexts();
+                          if (result.imported > 0) {
+                            loadLocalStorageLeaderboard();
+                            alert(`Imported ${result.imported} submissions from context data!`);
+                          } else {
+                            alert('No data to import from context.');
+                          }
+                        }}
+                        className="text-blue-600 border-blue-200 hover:bg-blue-50"
+                      >
+                        Import Existing Data
+                      </Button>
+                    </div>
+                    <div className="mt-4 p-3 bg-yellow-50 border border-yellow-200 rounded-lg">
+                      <p className="text-xs text-yellow-800">
+                        💡 Limitation Note: Leaderboard reflects data only from this browser/session.
+                        Final scoring will sync once backend storage is enabled.
+                      </p>
+                    </div>
+                  </div>
+                ) : (
+                  <p className="text-gray-500">
+                    Complete and get your challenges reviewed to appear on the leaderboard!
+                  </p>
+                )}
               </div>
             ) : (
               <div className="space-y-2">

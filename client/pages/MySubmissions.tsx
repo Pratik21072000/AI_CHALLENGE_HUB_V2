@@ -125,8 +125,14 @@ export default function MySubmissions() {
           status = 'Accepted';
       }
 
+      // Get points for approved submissions
+      let pointsEarned: number | undefined;
+      if (status === 'Approved' && review) {
+        pointsEarned = review.pointsAwarded || challenge?.points;
+      }
+
       return {
-        id: `${challenge?.id}-${acceptance.username}`,
+        id: acceptance.id || `${challenge?.id}-${acceptance.username}-${acceptance.acceptedAt}`,
         submitterName: getUserDisplayName(acceptance.username),
         submitterUsername: acceptance.username,
         submittedDate: submittedDate || acceptance.acceptedAt,
@@ -137,6 +143,7 @@ export default function MySubmissions() {
         status,
         hasSubmission: !!submission?.submitted,
         shortDescription: submission?.shortDescription,
+        pointsEarned,
         challenge // Include challenge reference for sorting
       };
     }).filter(item => item.challengeTitle !== 'Unknown Challenge'); // Only include valid challenges
@@ -251,7 +258,17 @@ export default function MySubmissions() {
 
       if (submissionSuccess) {
         // Update acceptance status to submitted
-        updateAcceptanceStatus(user.username, selectedChallengeId, 'Submitted');
+        updateAcceptanceStatus(selectedChallengeId, user.username, 'Submitted');
+
+        // Also update the submission status to "Under Review" for manager visibility
+        const submissions = JSON.parse(localStorage.getItem('challengeHub_submissions') || '[]');
+        const updatedSubmissions = submissions.map(sub => {
+          if (sub.username === user.username && sub.challengeId === selectedChallengeId) {
+            return { ...sub, status: 'Under Review' };
+          }
+          return sub;
+        });
+        localStorage.setItem('challengeHub_submissions', JSON.stringify(updatedSubmissions));
 
         toast({
           title: "Solution Submitted!",

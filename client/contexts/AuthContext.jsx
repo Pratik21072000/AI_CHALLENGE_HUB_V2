@@ -1,59 +1,43 @@
-import React, { createContext, useContext, useState, useEffect, ReactNode } from 'react';
+import React, { createContext, useContext, useState, useEffect } from 'react';
 
-export type UserRole = 'Employee' | 'Management';
+// User role constants
+export const USER_ROLES = {
+  EMPLOYEE: 'Employee',
+  MANAGEMENT: 'Management'
+};
 
-export interface User {
-  username: string;
-  role: UserRole;
-  displayName: string;
-  department: string;
-}
-
-interface AuthContextType {
-  user: User | null;
-  isAuthenticated: boolean;
-  isLoading: boolean;
-  login: (username: string, password: string) => Promise<boolean>;
-  logout: () => void;
-  hasAccess: (requiredRole?: UserRole) => boolean;
-}
-
-const AuthContext = createContext<AuthContextType | undefined>(undefined);
+const AuthContext = createContext(undefined);
 
 // Mock user credentials
-const MOCK_USERS: Record<string, { password: string; role: UserRole; displayName: string; department: string }> = {
+const MOCK_USERS = {
   'employee01': {
     password: 'pass123',
-    role: 'Employee',
+    role: USER_ROLES.EMPLOYEE,
     displayName: 'John Doe',
     department: 'Engineering'
   },
   'employee02': {
     password: 'pass234',
-    role: 'Employee',
+    role: USER_ROLES.EMPLOYEE,
     displayName: 'Lisa Thompson',
     department: 'Design'
   },
   'employee03': {
     password: 'pass345',
-    role: 'Employee',
+    role: USER_ROLES.EMPLOYEE,
     displayName: 'Mike Chen',
     department: 'Product'
   },
   'manager01': {
     password: 'admin456',
-    role: 'Management',
+    role: USER_ROLES.MANAGEMENT,
     displayName: 'Sarah Wilson',
     department: 'Management'
   }
 };
 
-interface AuthProviderProps {
-  children: ReactNode;
-}
-
-export function AuthProvider({ children }: AuthProviderProps) {
-  const [user, setUser] = useState<User | null>(null);
+export function AuthProvider({ children }) {
+  const [user, setUser] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
 
   // Check for existing session on app load
@@ -73,7 +57,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     setIsLoading(false);
   }, []);
 
-  const login = async (username: string, password: string): Promise<boolean> => {
+  const login = async (username, password) => {
     setIsLoading(true);
     
     // Simulate API call delay
@@ -82,7 +66,7 @@ export function AuthProvider({ children }: AuthProviderProps) {
     const mockUser = MOCK_USERS[username];
     
     if (mockUser && mockUser.password === password) {
-      const userData: User = {
+      const userData = {
         username,
         role: mockUser.role,
         displayName: mockUser.displayName,
@@ -104,16 +88,16 @@ export function AuthProvider({ children }: AuthProviderProps) {
     localStorage.removeItem('challengeHub_user');
   };
 
-  const hasAccess = (requiredRole?: UserRole): boolean => {
+  const hasAccess = (requiredRole) => {
     if (!user) return false;
     if (!requiredRole) return true;
     
     // Management has access to everything, Employee has limited access
-    if (user.role === 'Management') return true;
+    if (user.role === USER_ROLES.MANAGEMENT) return true;
     return user.role === requiredRole;
   };
 
-  const value: AuthContextType = {
+  const value = {
     user,
     isAuthenticated: !!user,
     isLoading,

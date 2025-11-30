@@ -1,10 +1,27 @@
-export type ChallengeStatus = 'Open' | 'Accepted' | 'Submitted' | 'Approved' | 'Rejected' | 'Needs Rework' | 'Withdrawn' | 'Pending Approval' | 'Draft';
+export type ChallengeStatus =
+  | "Open"
+  | "Accepted"
+  | "Submitted"
+  | "Approved"
+  | "Rejected"
+  | "Needs Rework"
+  | "Withdrawn"
+  | "Pending Approval"
+  | "Draft";
 
 export interface ChallengeAcceptance {
   id?: string;
   username: string;
   challengeId: string;
-  status: 'Accepted' | 'Submitted' | 'Pending Review' | 'Under Review' | 'Approved' | 'Rejected' | 'Needs Rework' | 'Withdrawn';
+  status:
+    | "Accepted"
+    | "Submitted"
+    | "Pending Review"
+    | "Under Review"
+    | "Approved"
+    | "Rejected"
+    | "Needs Rework"
+    | "Withdrawn";
   committedDate: string;
   acceptedAt: string;
 }
@@ -27,14 +44,28 @@ export interface ChallengeSubmission {
     fileName: string;
     fileSize: number;
   }[];
-  status: 'Submitted' | 'Under Review' | 'Approved' | 'Rejected' | 'Needs Rework';
+  videoFile?: {
+    fileUrl: string;
+    fileName: string;
+    fileSize: number;
+    mimeType: string;
+    isPlaceholder?: boolean;
+    recommendedAction?: string;
+  };
+  status:
+    | "Submitted"
+    | "Under Review"
+    | "Approved"
+    | "Rejected"
+    | "Needs Rework";
+  retentionUntil?: string; // ISO date string - challenges kept visible until this date for traceability
 }
 
 export interface SubmissionReview {
   submissionId: string;
   challengeId: string;
   username: string;
-  status: 'Pending Review' | 'Approved' | 'Rejected' | 'Needs Rework';
+  status: "Pending Review" | "Approved" | "Rejected" | "Needs Rework";
   reviewedBy?: string;
   reviewedAt?: string;
   reviewComment?: string;
@@ -99,7 +130,7 @@ export interface Submission {
   hostedAppUrl: string;
   documents: string[];
   submittedAt: string;
-  status: 'Pending' | 'Approved' | 'Rejected';
+  status: "Pending" | "Approved" | "Rejected";
   feedback?: string;
   awardedPoints?: number; // Points awarded for this submission
 }
@@ -109,7 +140,7 @@ export interface UserPointsRecord {
   userId: string;
   challengeId: string;
   points: number; // Can be positive (awarded) or negative (penalty)
-  reason: 'approval' | 'late_submission' | 'no_submission' | 'rejection';
+  reason: "approval" | "late_submission" | "no_submission" | "rejection";
   awardedAt: string;
   description: string;
 }
@@ -120,4 +151,16 @@ export interface Badge {
   description: string;
   icon: string;
   points: number;
+}
+
+export interface AuditLogEntry {
+  id: string;
+  challengeId: string;
+  action: "approve" | "reject" | "rework";
+  performedBy: string;
+  timestamp: string;
+  optionalComments?: string;
+  awardedPoints?: number;
+  submissionId?: string;
+  targetUsername?: string;
 }

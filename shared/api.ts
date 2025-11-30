@@ -52,6 +52,7 @@ export interface ChallengeSubmission {
     fileSize: number;
   }[];
   status: 'Submitted' | 'Under Review' | 'Approved' | 'Rejected' | 'Needs Rework';
+  retentionUntil?: string; // ISO date string - challenges kept visible until this date for traceability
 }
 
 export interface SubmissionReview {
@@ -124,4 +125,27 @@ export interface ErrorResponse {
   success: false;
   error: string;
   message: string;
+}
+
+// Audit Log Types
+export interface AuditLogEntry {
+  id: string;
+  challengeId: string;
+  action: 'approve' | 'reject' | 'rework';
+  performedBy: string;
+  timestamp: string;
+  optionalComments?: string;
+  awardedPoints?: number;
+  submissionId?: string;
+  targetUsername?: string;
+}
+
+export interface GetAuditLogRequest {
+  challengeId: string;
+}
+
+export interface GetAuditLogResponse {
+  success: boolean;
+  data: AuditLogEntry[];
+  message?: string;
 }

@@ -1,10 +1,14 @@
 import "./global.css";
 import React, { useEffect } from "react";
-import { DataPersistenceMonitor } from "./utils/dataPersistenceMonitor";
-import DataMigration from "./utils/dataMigration";
+import { DataPersistenceMonitor } from "./utils/dataPersistenceMonitor.js";
 import { storageService } from "./services/storageService";
-import { initializeDemoData } from "./utils/demoDataInitializer";
+import { initializeDemoData } from "./utils/demoDataInitializer.js";
 // Removed problematic data reset utilities that were clearing data on refresh
+
+// Import error suppression for all environments (FullStory can cause errors in production too)
+import('./utils/suppressHmrErrors').then(({ suppressHmrErrors }) => {
+  suppressHmrErrors(); // Suppress network/analytics related fetch errors
+});
 
 // Import utilities for debugging (only in development)
 if (import.meta.env.DEV) {
@@ -15,7 +19,7 @@ if (import.meta.env.DEV) {
   import('./utils/apiTest');
   import('./utils/apiHealthMonitor');
   import('./services/storageService');
-  import('./services/mysqlStorageService');
+  import('./services/mssqlStorageService.js');
   import('./utils/dataMigration');
   import('./utils/supabaseSetup');
   import('./services/supabaseService');
@@ -50,6 +54,13 @@ if (import.meta.env.DEV) {
   import('./utils/acceptanceSynchronizer'); // Sync acceptance data between pages
   import('./utils/immediateDOMFix'); // Immediate DOM-based fix
   import('./utils/acceptanceMonitor'); // Monitor acceptance state for demo reliability
+  import('./utils/resetChallengeStates'); // Challenge state reset utilities
+  import('./utils/crossRoleSync').then(({ initializeCrossRoleSync }) => {
+    initializeCrossRoleSync(); // Enable cross-role synchronization
+  });
+  import('./utils/emergencyStop').then(({ detectRefreshLoop }) => {
+    detectRefreshLoop(); // Detect and prevent refresh loops
+  });
   // Removed problematic auto-refresh utilities
   // executeStorageFix removed to stop continuous refresh
 }
@@ -64,8 +75,9 @@ import { AuthProvider } from "./contexts/AuthContext";
 import { ChallengeAcceptanceProvider } from "./contexts/ChallengeAcceptanceContext";
 import { SubmissionProvider } from "./contexts/SubmissionContext";
 import { SubmissionReviewProvider } from "./contexts/SubmissionReviewContext";
+import { AuditLogProvider } from "./contexts/AuditLogContext";
 import ProtectedRoute from "./components/ProtectedRoute";
-import Index from "./pages/Index";
+import Index from "./pages/Index.jsx";
 import ChallengeDetail from "./pages/ChallengeDetail";
 import ChallengeSubmission from "./pages/ChallengeSubmission";
 import SubmissionViewer from "./pages/SubmissionViewer";
@@ -73,24 +85,41 @@ import Submit from "./pages/Submit";
 import MySubmissions from "./pages/MySubmissions";
 import ReviewChallenges from "./pages/ReviewChallenges";
 import NewLeaderboard from "./pages/NewLeaderboard";
-import Login from "./pages/Login";
+import ScoringConfig from "./pages/ScoringConfig";
+import Login from "./pages/Login.jsx";
 import NotFound from "./pages/NotFound";
 
 const queryClient = new QueryClient();
 
 const App = () => {
-  // Initialize MySQL backend and monitor data persistence
+  // Basic error handling for application errors (network errors handled by suppressHmrErrors)
   useEffect(() => {
-    console.log('🚀 Challenge Hub App Starting - Initializing MySQL Backend');
+    // Log when the app initializes error handling
+    console.log('🛡️ Application error handling initialized');
+  }, []);
 
-    // Initialize demo data for localStorage persistence (without clearing existing data)
-    import('./utils/demoDataInitializer').then(({ initializeDemoData }) => {
-      // Only initialize if no data exists
-      const hasExistingData = localStorage.getItem('challengeHub_challenges') ||
-                              localStorage.getItem('challengeHub_acceptances');
-      if (!hasExistingData) {
-        initializeDemoData();
+  // Initialize MSSQL backend and monitor data persistence
+  useEffect(() => {
+    console.log('🚀 Challenge Hub App Starting - Initializing MSSQL Backend');
+
+    // Check for old submission data format and auto-migrate
+    import('./utils/dataMigration').then(({ checkForOldDataAndRefresh }) => {
+      const needsRefresh = checkForOldDataAndRefresh();
+      if (needsRefresh) {
+        return; // Page will reload, don't continue with other initialization
       }
+    });
+
+    // Make debug utilities available but don't auto-run them
+    import('./utils/debugAndFixState').then(() => {
+      console.log('🛠️ State debugging utilities loaded. Use fixMyState() if needed.');
+    });
+
+    // Initialize demo data for localStorage persistence (force update for active counts fix)
+    import('./utils/demoDataInitializer').then(({ initializeDemoData }) => {
+      // Force initialize to ensure demo acceptances are populated for active counts
+      console.log('🚀 Force initializing demo data for active count fix...');
+      initializeDemoData();
     });
 
     // Validate demo data in development (no auto-refresh)
@@ -102,7 +131,7 @@ const App = () => {
       });
     }
 
-    // Initialize MySQL storage service
+    // Initialize MSSQL storage service
     storageService.initialize().then(() => {
       console.log('✅ Storage service initialized');
 
@@ -120,7 +149,7 @@ const App = () => {
         });
 
         // Enable localStorage debugging
-        (window as any).debugStorage = () => {
+        window.debugStorage = () => {
           console.log('🔍 Current localStorage state:');
           Object.keys(localStorage).filter(key => key.startsWith('challengeHub_')).forEach(key => {
             const value = localStorage.getItem(key);
@@ -132,18 +161,17 @@ const App = () => {
 
         // Run data migration to fix stuck challenges
         if (import.meta.env.DEV) {
-          console.log('🔄 Running data migration check...');
-          DataMigration.autoMigrate();
+          console.log('🔄 Data migration check completed during app initialization');
 
           // Show storage status
           setTimeout(() => {
-            if (storageService.isUsingMySQL()) {
-              console.log('\n🗄️ MYSQL ACTIVE: Data is now synced across devices!');
+            if (storageService.isUsingMSSQL()) {
+              console.log('\n🗄️ MSSQL ACTIVE: Data is now synced across devices!');
               console.log('📱 Changes on this device will appear on other devices automatically.');
-              console.log('🔄 Run "migrateToMySQL()" to migrate existing localStorage data.');
+              console.log('🔄 Run "migrateToMSSQL()" to migrate existing localStorage data.');
             } else {
               console.log('\n💾 LOCALHOST ONLY: Data stored locally (device-specific).');
-              console.log('📋 For cross-device sync, ensure MySQL backend is available.');
+              console.log('📋 For cross-device sync, ensure MSSQL backend is available.');
             }
             console.log('🔍 Run "debugSystem()" to see current data status.');
           }, 3000);
@@ -162,7 +190,8 @@ const App = () => {
             <ChallengeAcceptanceProvider>
               <SubmissionProvider>
                 <SubmissionReviewProvider>
-                  <Toaster />
+                  <AuditLogProvider>
+                    <Toaster />
                   <Sonner />
                   <BrowserRouter>
                     <Routes>
@@ -175,10 +204,12 @@ const App = () => {
                       <Route path="/my-submissions" element={<ProtectedRoute><MySubmissions /></ProtectedRoute>} />
                       <Route path="/review-challenges" element={<ProtectedRoute><ReviewChallenges /></ProtectedRoute>} />
                       <Route path="/leaderboard" element={<ProtectedRoute><NewLeaderboard /></ProtectedRoute>} />
+                      <Route path="/scoring-config" element={<ProtectedRoute><ScoringConfig /></ProtectedRoute>} />
                       {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
                       <Route path="*" element={<NotFound />} />
                     </Routes>
-                  </BrowserRouter>
+                    </BrowserRouter>
+                  </AuditLogProvider>
                 </SubmissionReviewProvider>
               </SubmissionProvider>
             </ChallengeAcceptanceProvider>

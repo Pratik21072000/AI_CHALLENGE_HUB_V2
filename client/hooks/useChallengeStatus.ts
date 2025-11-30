@@ -30,10 +30,10 @@ export const useChallengeStatus = () => {
   // Debug logging to understand data state
   React.useEffect(() => {
     console.log('🔍 useChallengeStatus Data Check:');
-    console.log('  - Acceptances:', acceptances.length, acceptances);
-    console.log('  - Submissions:', submissions.length, submissions);
-    console.log('  - Reviews:', reviews.length, reviews);
-  }, [acceptances, submissions, reviews]);
+    console.log('  - Acceptances:', acceptances.length);
+    console.log('  - Submissions:', submissions.length);
+    console.log('  - Reviews:', reviews.length);
+  }, [acceptances.length, submissions.length, reviews.length]);
 
   // Define status hierarchy according to requirements
   const getEffectiveStatus = (username: string, challengeId: string): ChallengeStatus => {
@@ -97,12 +97,32 @@ export const useChallengeStatus = () => {
 
     if (hasSubmitted && submission) {
       // Check if there's a review for this submission
-      const reviewKey = `${username}-${challengeId}`;
-      const review = getSubmissionReview(reviewKey);
+      // Try multiple possible review key formats
+      const reviewKey1 = `${username}-${challengeId}`;
+      const reviewKey2 = challengeId;
+
+      let review = getSubmissionReview(reviewKey1);
+      if (!review) {
+        // Try alternative lookup by challengeId and username
+        review = reviews.find(r =>
+          r.challengeId === challengeId &&
+          r.username === username
+        );
+      }
+      if (!review) {
+        // Try lookup by submissionId
+        review = reviews.find(r =>
+          r.submissionId === reviewKey1 ||
+          r.submissionId === `${challengeId}-${username}` ||
+          r.submissionId === submission?.id
+        );
+      }
 
       console.log(`🔍 Detailed review lookup for ${username}-${challengeId}:`, {
-        reviewKey,
+        reviewKey1,
+        reviewKey2,
         review,
+        foundReviewMethod: review ? 'found' : 'not found',
         allReviews: reviews,
         submissionData: submission,
         hasSubmitted,
@@ -111,52 +131,57 @@ export const useChallengeStatus = () => {
 
       if (review) {
         // Review exists - use review status to determine final state
-        switch (review.status) {
-          case 'Approved':
-            return {
-              challengeId,
-              username,
-              effectiveStatus: 'Approved',
-              isActive: false,
-              canAcceptNew: true, // Can accept new challenges after approval
-              displayText: 'Completed',
-              displayStatus: 'completed'
-            };
+        // Make status matching case-insensitive and handle various formats
+        const reviewStatus = (review.status || '').toLowerCase().trim();
 
-          case 'Rejected':
-            return {
-              challengeId,
-              username,
-              effectiveStatus: 'Rejected',
-              isActive: false,
-              canAcceptNew: true, // Can accept new challenges after rejection
-              displayText: 'Accept',
-              displayStatus: 'available' // Change to available so Accept button shows
-            };
+        console.log(`🔍 Processing review status: "${review.status}" -> "${reviewStatus}"`);
 
-          case 'Needs Rework':
-            return {
-              challengeId,
-              username,
-              effectiveStatus: 'Needs Rework',
-              isActive: false,
-              canAcceptNew: true, // Can accept new challenges - rework is considered completed
-              displayText: 'Accept',
-              displayStatus: 'available' // Change to available so Accept button shows
-            };
-
-          case 'Pending Review':
-          default:
-            return {
-              challengeId,
-              username,
-              effectiveStatus: 'Under Review',
-              isActive: true,
-              canAcceptNew: false,
-              displayText: 'Under Review',
-              displayStatus: 'active'
-            };
+        if (reviewStatus === 'approved' || reviewStatus === 'approve') {
+          return {
+            challengeId,
+            username,
+            effectiveStatus: 'Approved',
+            isActive: false,
+            canAcceptNew: true, // Can accept new challenges after approval
+            displayText: 'Completed',
+            displayStatus: 'completed'
+          };
         }
+
+        if (reviewStatus === 'rejected' || reviewStatus === 'reject' || reviewStatus === 'denied') {
+          return {
+            challengeId,
+            username,
+            effectiveStatus: 'Rejected',
+            isActive: false,
+            canAcceptNew: true, // Can accept new challenges after rejection
+            displayText: 'Accept',
+            displayStatus: 'available' // Change to available so Accept button shows
+          };
+        }
+
+        if (reviewStatus === 'needs rework' || reviewStatus === 'rework') {
+          return {
+            challengeId,
+            username,
+            effectiveStatus: 'Needs Rework',
+            isActive: false,
+            canAcceptNew: true, // Can accept new challenges - rework is considered completed
+            displayText: 'Accept',
+            displayStatus: 'available' // Change to available so Accept button shows
+          };
+        }
+
+        // Default case - still under review or pending
+        return {
+          challengeId,
+          username,
+          effectiveStatus: 'Under Review',
+          isActive: true,
+          canAcceptNew: false,
+          displayText: 'Under Review',
+          displayStatus: 'active'
+        };
       } else {
         // Submitted but no review yet - still active
         return {

@@ -76,7 +76,8 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
         expectedOutcome: pendingData.acceptanceCriteria,
         techStack: techArray,
         points: 500, // Default 500 points
-        penaltyPoints: 50 // Default 50 penalty
+        penaltyPoints: 50, // Default 50 penalty
+        attachments: selectedFiles.map(file => file.name) // Save file names as attachments
       });
 
       // Also call the optional callback if provided
@@ -137,7 +138,7 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
         </DialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-6">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
             {/* Title */}
             <FormField
               control={form.control}
@@ -151,9 +152,14 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    A clear, descriptive title for your challenge
+                  <FormDescription className="text-sm text-gray-600">
+                    A clear, descriptive title for your challenge (minimum 10 characters)
                   </FormDescription>
+                  <div className="mt-1 text-right">
+                    <span className={`text-xs font-medium ${field.value?.length < 10 ? 'text-red-500' : 'text-green-600'}`}>
+                      {field.value?.length || 0} characters {field.value?.length >= 10 ? '✓' : `(need ${10 - (field.value?.length || 0)} more)`}
+                    </span>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -169,13 +175,18 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
                   <FormControl>
                     <Textarea
                       placeholder="Describe the challenge, requirements, and what participants should accomplish..."
-                      className="min-h-32"
+                      className="min-h-24"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
+                  <FormDescription className="text-sm text-gray-600">
                     A comprehensive description of the challenge (minimum 50 characters)
                   </FormDescription>
+                  <div className="mt-1 text-right">
+                    <span className={`text-xs font-medium ${field.value?.length < 50 ? 'text-red-500' : 'text-green-600'}`}>
+                      {field.value?.length || 0} characters {field.value?.length >= 50 ? '✓' : `(need ${50 - (field.value?.length || 0)} more)`}
+                    </span>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
@@ -191,19 +202,22 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
                   <FormControl>
                     <Textarea
                       placeholder="What should the final solution achieve or deliver..."
-                      className="min-h-24"
+                      className="min-h-20"
                       {...field}
                     />
                   </FormControl>
-                  <FormDescription>
-                    Define what success looks like for this challenge
+                  <FormDescription className="text-sm text-gray-600">
+                    Define what success looks like for this challenge (minimum 30 characters)
                   </FormDescription>
+                  <div className="mt-1 text-right">
+                    <span className={`text-xs font-medium ${field.value?.length < 30 ? 'text-red-500' : 'text-green-600'}`}>
+                      {field.value?.length || 0} characters {field.value?.length >= 30 ? '✓' : `(need ${30 - (field.value?.length || 0)} more)`}
+                    </span>
+                  </div>
                   <FormMessage />
                 </FormItem>
               )}
             />
-
-
 
             {/* Preferred Technologies / Skills */}
             <FormField
@@ -227,18 +241,18 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
             />
 
             {/* File Upload */}
-            <div className="space-y-4">
+            <div className="space-y-3">
               <div>
                 <label className="text-sm font-medium leading-none">Supporting Documents</label>
-                <p className="text-sm text-muted-foreground mt-1">
+                <p className="text-sm text-muted-foreground">
                   Upload requirements, specifications, or reference materials
                 </p>
               </div>
-              
-              <div className="border-2 border-dashed border-gray-300 rounded-lg p-6">
+
+              <div className="border-2 border-dashed border-gray-300 rounded-lg p-4">
                 <div className="text-center">
-                  <Upload className="mx-auto h-12 w-12 text-gray-400" />
-                  <div className="mt-4">
+                  <Upload className="mx-auto h-8 w-8 text-gray-400" />
+                  <div className="mt-2">
                     <label htmlFor="challenge-file-upload" className="cursor-pointer">
                       <span className="mt-2 block text-sm font-medium text-gray-900">
                         Upload files
@@ -286,7 +300,7 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
             </div>
 
             {/* Submit Buttons */}
-            <div className="flex justify-end space-x-4 pt-6">
+            <div className="flex justify-end space-x-4 pt-4">
               <Button type="button" variant="outline" onClick={() => setIsOpen(false)}>
                 Cancel
               </Button>
@@ -315,7 +329,7 @@ export default function CreateChallengeDialog({ onChallengeCreated }: CreateChal
             Are you sure you want to create this challenge?
           </DialogDescription>
         </DialogHeader>
-        <div className="flex justify-end space-x-4 pt-6">
+        <div className="flex justify-end space-x-4 pt-4">
           <Button
             variant="outline"
             onClick={() => {
